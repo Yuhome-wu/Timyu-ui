@@ -118,24 +118,40 @@ function main() {
   const tokensCss = fs.readFileSync(TOKENS_CSS_PATH, 'utf8');
   const blocks = parseTopLevelCssBlocks(tokensCss);
   const dsVars = new Map();
+  const darkVars = new Map();
   let rootBlockCount = 0;
 
   for (const block of blocks) {
     const selectors = block.selector.split(',').map((s) => s.trim());
     const isRoot = selectors.includes(':root');
+    const isDark = selectors.includes('.dark');
     if (isRoot) rootBlockCount++;
 
     for (const { name, value } of extractVarsFromBody(block.body)) {
       if (!name.startsWith('--ds-')) {
         errors.push(`[Prefix Violation] tokens.css (${block.selector}) defines non-"--ds-" variable "${name}"`);
       }
-      if (!isRoot) {
-        errors.push(`[Scope Violation] tokens.css defines "${name}" outside :root (${block.selector})`);
+      if (!isRoot && !isDark) {
+        errors.push(`[Scope Violation] tokens.css defines "${name}" outside :root/.dark (${block.selector})`);
+        continue;
       }
-      if (dsVars.has(name)) {
-        errors.push(`[Duplicate Token Declaration] tokens.css redeclares "${name}"`);
+      if (isRoot) {
+        if (dsVars.has(name)) {
+          errors.push(`[Duplicate Token Declaration] tokens.css :root redeclares "${name}"`);
+        }
+        dsVars.set(name, value);
+      } else if (isDark) {
+        if (darkVars.has(name)) {
+          errors.push(`[Duplicate Token Declaration] tokens.css .dark redeclares "${name}"`);
+        }
+        darkVars.set(name, value);
       }
-      dsVars.set(name, value);
+    }
+  }
+
+  for (const name of darkVars.keys()) {
+    if (!dsVars.has(name)) {
+      errors.push(`[Orphan Dark Token] tokens.css .dark defines "${name}" which does not exist in :root`);
     }
   }
 

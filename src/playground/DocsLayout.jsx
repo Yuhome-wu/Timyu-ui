@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -12,6 +12,7 @@ import {
   Sparkles,
   Type,
 } from 'lucide-react';
+import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import {
   Sheet,
   SheetContent,
@@ -113,6 +114,15 @@ function SidebarNav({ activeSection, onSelect }) {
 export default function DocsLayout({ activeSection, onSelectSection, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    const saved = window.localStorage.getItem('theme');
+    if (saved === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else if (saved === 'light') {
+      document.documentElement.classList.remove('dark');
+    }
+  }, []);
+
   const currentMeta =
     DOC_SECTIONS.find((s) => s.id === activeSection) || DOC_SECTIONS[0];
 
@@ -137,7 +147,7 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
         style={{
           zIndex: 'var(--ds-z-sticky)',
           borderColor: 'var(--ds-border-default)',
-          backgroundColor: 'rgba(255, 255, 255, 0.92)',
+          backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 88%, transparent)',
         }}
       >
         <div
@@ -190,8 +200,8 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
                       color: 'var(--ds-accent-teal)',
                     }}
                   >
-                    <span className="sm:hidden">V1.0</span>
-                    <span className="hidden sm:inline">V1.0 · Light Canonical</span>
+                    <span className="sm:hidden">V1.1</span>
+                    <span className="hidden sm:inline">V1.1 · Light / Dark</span>
                   </span>
                 </div>
                 <p
@@ -215,6 +225,16 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
             >
               当前板块：{currentMeta.index} {currentMeta.label}
             </span>
+            <AnimatedThemeToggler
+              aria-label="切换浅色与深色模式"
+              title="切换浅色 / 深色模式"
+              className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--ds-radius-control)] border transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer [&_svg]:size-4"
+              style={{
+                borderColor: 'var(--ds-border-default)',
+                backgroundColor: 'var(--ds-surface-card)',
+                color: 'var(--ds-text-primary)',
+              }}
+            />
           </div>
         </div>
       </header>
