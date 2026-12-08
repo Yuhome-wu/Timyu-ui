@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { RotateCcw } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, Wand2 } from 'lucide-react';
 import {
   AnimatedCircularProgressBar,
   AnimatedList,
@@ -8,11 +8,9 @@ import {
   BlurFade,
   BorderBeam,
   Button,
-  Grainient,
   MagicCard,
   NumberTicker,
   RippleButton,
-  ShapeGrid,
   Switch,
 } from '../../design-system/primitives/index.js';
 import { dsFeedbackToast } from '../../design-system/patterns/index.js';
@@ -20,37 +18,11 @@ import { MOTION_FEED_FIXTURES } from '../../design-system/fixtures/components.fi
 import { MOTION_TOKENS } from '../../design-system/tokens/index.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
 
-export default function MotionSection() {
+export default function MotionSection({ onNavigate }) {
   const [replaySeed, setReplaySeed] = useState(0);
   const [reducedPreview, setReducedPreview] = useState(false);
   const [activePill, setActivePill] = useState('overview');
   const [ringValue, setRingValue] = useState(72);
-  const [gridShape, setGridShape] = useState('square');
-  const [grainPreset, setGrainPreset] = useState('amber');
-
-  const GRAINIENT_PRESETS = {
-    amber: {
-      label: '暖琥珀',
-      colors: ['#120f17', '#2a0f0a', '#9a3412', '#f97316', '#fed7aa'],
-      lightMode: false,
-    },
-    teal: {
-      label: '青绿深海',
-      colors: ['#090d10', '#102a30', '#155e75', '#2ca59d', '#99f6e4'],
-      lightMode: false,
-    },
-    violet: {
-      label: '极光紫',
-      colors: ['#0c0a18', '#2e1065', '#6d28d9', '#a78bfa', '#e9d5ff'],
-      lightMode: false,
-    },
-    ivory: {
-      label: '浅色云雾',
-      colors: ['#fafafa', '#e8f7f5', '#cbd5e1', '#99f6e4', '#fef3c7'],
-      lightMode: true,
-    },
-  };
-  const currentGrain = GRAINIENT_PRESETS[grainPreset] || GRAINIENT_PRESETS.amber;
 
   return (
     <div className="space-y-6">
@@ -351,131 +323,41 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
         </div>
       </ComponentPreviewBox>
 
-      {/* 3. React Bits ShapeGrid Interactive Background */}
-      <ComponentPreviewBox
-        title="React Bits · ShapeGrid 动态几何网格背景"
-        description="交互式 Canvas 几何网格背景，支持多种图形、方向滚动与鼠标悬停高亮（自动跟随浅/深色主题）"
-        controls={
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            {['square', 'hexagon', 'circle', 'triangle'].map((shape) => (
-              <Button
-                key={shape}
-                size="sm"
-                variant={gridShape === shape ? 'default' : 'outline'}
-                className="h-7 px-2.5 text-xs"
-                onClick={() => setGridShape(shape)}
-              >
-                {shape}
-              </Button>
-            ))}
-          </div>
-        }
-        usage={[
-          '适合用于 Hero 首屏、登录页或展示卡片的轻量级动态背景层，文字内容层需保持 z-10 以上并确保对比度。',
-          '默认自动跟随浅/深色切换网格线（#e5e7eb / #27272a）与青绿悬停高亮（#2ca59d）；减少动态模式下将 speed 设为 0。',
-        ]}
-        code={`import { ShapeGrid } from '@/design-system/primitives';
-
-<div className="relative h-56 overflow-hidden rounded-xl border">
-  <ShapeGrid
-    shape="square"
-    direction="diagonal"
-    speed={0.4}
-    cellSize={36}
-  />
-</div>`}
+      {/* Shortcut to Background Studio */}
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--ds-radius-card)] border p-5"
+        style={{
+          backgroundColor: 'var(--ds-surface-card)',
+          borderColor: 'var(--ds-border-default)',
+        }}
       >
-        <div
-          className="relative h-56 overflow-hidden rounded-[var(--ds-radius-card)] border"
-          style={{
-            backgroundColor: 'var(--ds-surface-page)',
-            borderColor: 'var(--ds-border-default)',
-          }}
-        >
-          <ShapeGrid
-            shape={gridShape}
-            direction="diagonal"
-            speed={reducedPreview ? 0 : 0.4}
-            cellSize={36}
-            trail={0.6}
-          />
-          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center">
-            <span
-              className="rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-xs"
-              style={{
-                backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 88%, transparent)',
-                borderColor: 'var(--ds-border-default)',
-                color: 'var(--ds-text-primary)',
-              }}
-            >
-              移动鼠标体验网格高亮 · 当前图形：{gridShape}
-            </span>
+        <div className="flex items-center gap-3">
+          <span
+            className="grid size-9 shrink-0 place-items-center rounded-[var(--ds-radius-control)]"
+            style={{
+              backgroundColor: 'var(--ds-accent-teal-soft)',
+              color: 'var(--ds-accent-teal)',
+            }}
+          >
+            <Wand2 className="size-4" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold">Background Studio · 动态背景工坊</p>
+            <p className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+              Shape Grid、Grainient 等 React Bits 动态背景已独立至专属调参工作台，支持 Presets 与实时导出 JSX。
+            </p>
           </div>
         </div>
-      </ComponentPreviewBox>
-
-      {/* 4. React Bits Grainient WebGL2 Fluid Grain Background */}
-      <ComponentPreviewBox
-        title="React Bits · Grainient 颗粒流体渐变背景"
-        description="基于 WebGL2 的交互式丝绸颗粒渐变背景，支持鼠标搅动、点击漩涡与多色板预设"
-        controls={
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            {Object.entries(GRAINIENT_PRESETS).map(([key, item]) => (
-              <Button
-                key={key}
-                size="sm"
-                variant={grainPreset === key ? 'default' : 'outline'}
-                className="h-7 px-2.5 text-xs"
-                onClick={() => setGrainPreset(key)}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </div>
-        }
-        usage={[
-          '适合用于落地页 Hero、登录卡片封面或视觉焦点区；文字层应保持 z-10 以上并确保足够对比度。',
-          '内置 lightMode 开关与最多 8 档 colors 色板；减少动态模式下将 speed 设为 0 且关闭 grainAnimated。',
-        ]}
-        code={`import { Grainient } from '@/design-system/primitives';
-
-<div className="relative h-56 overflow-hidden rounded-xl border">
-  <Grainient
-    colors={['#090d10', '#102a30', '#155e75', '#2ca59d', '#99f6e4']}
-    speed={0.9}
-    grainAmount={0.08}
-    interactive
-    clickSwirl
-  />
-</div>`}
-      >
-        <div
-          className="relative h-56 overflow-hidden rounded-[var(--ds-radius-card)] border"
-          style={{ borderColor: 'var(--ds-border-default)' }}
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-8 bg-[var(--ds-surface-card)] text-xs"
+          onClick={() => onNavigate?.('backgrounds')}
         >
-          <Grainient
-            colors={currentGrain.colors}
-            lightMode={currentGrain.lightMode}
-            speed={reducedPreview ? 0 : 0.9}
-            grainAmount={0.08}
-            grainAnimated={!reducedPreview}
-            interactive
-            clickSwirl
-          />
-          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center">
-            <span
-              className="rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-xs"
-              style={{
-                backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 82%, transparent)',
-                borderColor: 'var(--ds-border-default)',
-                color: 'var(--ds-text-primary)',
-              }}
-            >
-              移动或点击画布触发流体漩涡 · 当前色板：{currentGrain.label}
-            </span>
-          </div>
-        </div>
-      </ComponentPreviewBox>
+          <span>进入 Background Studio</span>
+          <ArrowUpRight className="ml-1 size-3.5" />
+        </Button>
+      </div>
     </div>
   );
 }

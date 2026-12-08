@@ -14,6 +14,7 @@ import PrimitivesSection from './sections/PrimitivesSection.jsx';
 import PatternsSection from './sections/PatternsSection.jsx';
 import ChartsSection from './sections/ChartsSection.jsx';
 import MotionSection from './sections/MotionSection.jsx';
+import BackgroundStudioSection from './sections/BackgroundStudioSection.jsx';
 import TemplatesSection from './sections/TemplatesSection.jsx';
 
 const VALID_IDS = new Set(DOC_SECTIONS.map((s) => s.id));
@@ -28,8 +29,6 @@ export default function UiPlayground() {
   const [activeSection, setActiveSection] = useState(readSectionFromHash);
 
   useEffect(() => {
-    // Enforce Light Canonical mode inside the V1.0 Design System Docs Site (Decision 2 Option B)
-    document.documentElement.classList.remove('dark');
     document.title = "TimYu'ui";
 
     const syncFromHash = () => {
@@ -67,7 +66,9 @@ export default function UiPlayground() {
       case 'charts':
         return <ChartsSection />;
       case 'motion':
-        return <MotionSection />;
+        return <MotionSection onNavigate={navigateToSection} />;
+      case 'backgrounds':
+        return <BackgroundStudioSection />;
       case 'templates':
         return <TemplatesSection onNavigate={navigateToSection} />;
       default:

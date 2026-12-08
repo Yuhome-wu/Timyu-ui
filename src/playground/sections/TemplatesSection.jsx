@@ -24,7 +24,7 @@ export default function TemplatesSection() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-xl font-bold">10. 参考案例</h1>
+            <h1 className="text-xl font-bold">11. 参考案例</h1>
             <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
               集中展示基于本设计系统沉淀的真实页面案例。每完成一个新案例，在{' '}
               <code style={{ fontFamily: 'var(--ds-font-mono)' }}>template.fixtures.js</code>{' '}
