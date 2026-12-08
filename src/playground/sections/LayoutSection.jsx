@@ -84,7 +84,7 @@ export default function LayoutSection() {
                 type="button"
                 onClick={() => setBpId(bp.id)}
                 className={`rounded-[var(--ds-radius-item)] px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  bp.id === bpId ? 'bg-white shadow-2xs' : ''
+                  bp.id === bpId ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
                 }`}
                 style={{
                   color: bp.id === bpId ? 'var(--ds-text-primary)' : 'var(--ds-text-muted)',

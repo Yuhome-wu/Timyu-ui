@@ -126,7 +126,7 @@ import { IconifyIcon } from '@/design-system/primitives';
                 type="button"
                 onClick={() => setRowDensity(d.id)}
                 className={`rounded-[var(--ds-radius-item)] px-2.5 py-1 font-medium cursor-pointer ${
-                  rowDensity === d.id ? 'bg-white shadow-2xs' : ''
+                  rowDensity === d.id ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
                 }`}
               >
                 {d.label}
@@ -160,7 +160,7 @@ import { IconifyIcon } from '@/design-system/primitives';
 />`}
       >
         <div
-          className="mx-auto max-w-xl rounded-[var(--ds-radius-card)] border bg-white p-5"
+          className="mx-auto max-w-xl rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-5"
           style={{ borderColor: 'var(--ds-border-default)' }}
         >
           <SectionCardHeading
@@ -231,7 +231,7 @@ import { IconifyIcon } from '@/design-system/primitives';
             <Button
               size="sm"
               variant="outline"
-              className="bg-white"
+              className="bg-[var(--ds-surface-card)]"
               onClick={() => dsFeedbackToast.success('配置已保存', { description: '停留 1.2s 后平滑上浮淡出' })}
             >
               成功指针提示
@@ -239,7 +239,7 @@ import { IconifyIcon } from '@/design-system/primitives';
             <Button
               size="sm"
               variant="outline"
-              className="bg-white"
+              className="bg-[var(--ds-surface-card)]"
               onClick={() => dsFeedbackToast.info('单行轻提示（停留 1.0s）')}
             >
               信息指针提示
@@ -247,7 +247,7 @@ import { IconifyIcon } from '@/design-system/primitives';
             <Button
               size="sm"
               variant="outline"
-              className="bg-white"
+              className="bg-[var(--ds-surface-card)]"
               onClick={() => dsFeedbackToast.warning('检测到未保存更改')}
             >
               警示指针提示

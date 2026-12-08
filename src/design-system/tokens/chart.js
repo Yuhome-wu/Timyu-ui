@@ -66,15 +66,39 @@ export const CHART_TOKENS = {
     '当图表数据缺乏真实业务口径或由演示样例填充时，必须在副标题或图注中显式标注“演示数据”。',
 };
 
+function adaptAxisForDark(axis, darkLabel, darkGrid) {
+  if (!axis) return axis;
+  const patchOne = (item) => {
+    if (!item || typeof item !== 'object') return item;
+    const next = { ...item };
+    if (next.axisLabel) {
+      next.axisLabel = { ...next.axisLabel, color: darkLabel };
+    }
+    if (next.splitLine?.lineStyle) {
+      next.splitLine = {
+        ...next.splitLine,
+        lineStyle: { ...next.splitLine.lineStyle, color: darkGrid },
+      };
+    }
+    return next;
+  };
+  return Array.isArray(axis) ? axis.map(patchOne) : patchOne(axis);
+}
+
 /**
- * Build a baseline ECharts option conforming to Norm A (Light Mode V1.0).
+ * Build a baseline ECharts option conforming to Norm A (Light & Dark adaptive).
  *
  * @param {Record<string, any>} [overrides]
- * @param {{ reducedMotion?: boolean }} [options]
+ * @param {{ reducedMotion?: boolean, dark?: boolean }} [options]
  * @returns {Record<string, any>}
  */
 export function createBaseChartOption(overrides = {}, options = {}) {
   const reducedMotion = Boolean(options.reducedMotion);
+  const dark = Boolean(options.dark);
+
+  const labelColor = dark ? '#a1a1aa' : COLOR_TOKENS.text.muted;
+  const gridlineColor = dark ? '#27272a' : CHART_TOKENS.axis.gridlineColor;
+  const cardSurface = dark ? '#121215' : COLOR_TOKENS.surface.card;
 
   const base = {
     animation: !reducedMotion,
@@ -83,20 +107,20 @@ export function createBaseChartOption(overrides = {}, options = {}) {
     color: CHART_TOKENS.palette,
     textStyle: {
       fontFamily: CHART_TOKENS.fontFamily,
-      color: COLOR_TOKENS.text.muted,
+      color: labelColor,
       fontSize: CHART_TOKENS.axis.labelSize,
     },
     tooltip: {
-      backgroundColor: CHART_TOKENS.tooltip.backgroundColor,
-      borderColor: CHART_TOKENS.tooltip.borderColor,
+      backgroundColor: dark ? '#18181b' : CHART_TOKENS.tooltip.backgroundColor,
+      borderColor: dark ? '#3f3f46' : CHART_TOKENS.tooltip.borderColor,
       borderWidth: 1,
       padding: [6, 10],
       textStyle: {
-        color: CHART_TOKENS.tooltip.textColor,
+        color: dark ? '#fafafa' : CHART_TOKENS.tooltip.textColor,
         fontSize: CHART_TOKENS.tooltip.fontSize,
         fontFamily: CHART_TOKENS.fontFamily,
       },
-      extraCssText: `border-radius:${CHART_TOKENS.tooltip.borderRadius}px;box-shadow:0 8px 20px -6px rgba(24,24,27,0.28);`,
+      extraCssText: `border-radius:${CHART_TOKENS.tooltip.borderRadius}px;box-shadow:0 8px 20px -6px rgba(0,0,0,${dark ? '0.55' : '0.28'});`,
     },
     grid: {
       left: 42,
@@ -107,21 +131,45 @@ export function createBaseChartOption(overrides = {}, options = {}) {
     },
   };
 
+  const adaptedOverrides = dark
+    ? {
+        ...overrides,
+        xAxis: adaptAxisForDark(overrides.xAxis, labelColor, gridlineColor),
+        yAxis: adaptAxisForDark(overrides.yAxis, labelColor, gridlineColor),
+        legend: overrides.legend
+          ? {
+              ...overrides.legend,
+              textStyle: {
+                ...(overrides.legend.textStyle || {}),
+                color: labelColor,
+              },
+            }
+          : overrides.legend,
+        series: Array.isArray(overrides.series)
+          ? overrides.series.map((s) =>
+              s?.type === 'pie' && s.itemStyle?.borderColor === COLOR_TOKENS.surface.card
+                ? { ...s, itemStyle: { ...s.itemStyle, borderColor: cardSurface } }
+                : s
+            )
+          : overrides.series,
+      }
+    : overrides;
+
   return {
     ...base,
-    ...overrides,
+    ...adaptedOverrides,
     textStyle: {
       ...base.textStyle,
-      ...(overrides.textStyle || {}),
+      ...(adaptedOverrides.textStyle || {}),
     },
     tooltip: {
       ...base.tooltip,
-      ...(overrides.tooltip || {}),
+      ...(adaptedOverrides.tooltip || {}),
       textStyle: {
         ...base.tooltip.textStyle,
-        ...(overrides.tooltip?.textStyle || {}),
+        ...(adaptedOverrides.tooltip?.textStyle || {}),
       },
     },
-    grid: overrides.grid ? { ...base.grid, ...overrides.grid } : base.grid,
+    grid: adaptedOverrides.grid ? { ...base.grid, ...adaptedOverrides.grid } : base.grid,
   };
 }

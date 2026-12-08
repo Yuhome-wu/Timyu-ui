@@ -1,33 +1,33 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon } from 'lucide-react';
-import { COLOR_TOKENS, MOTION_TOKENS, SURFACE_TOKENS, TYPOGRAPHY_TOKENS } from '../tokens/index.js';
+import { MOTION_TOKENS, SURFACE_TOKENS, TYPOGRAPHY_TOKENS } from '../tokens/index.js';
 
 const PRESET = MOTION_TOKENS.presets.cursorFeedback;
 
 const TONE_PALETTE = {
   success: {
-    bg: COLOR_TOKENS.status.successBg,
-    border: COLOR_TOKENS.status.successBorder,
-    titleColor: COLOR_TOKENS.status.successText,
-    descColor: '#047857',
-    iconColor: COLOR_TOKENS.status.success,
+    bg: 'var(--ds-status-success-bg)',
+    border: 'var(--ds-status-success-border)',
+    titleColor: 'var(--ds-status-success-text)',
+    descColor: 'var(--ds-status-success-text)',
+    iconColor: 'var(--ds-status-success)',
     Icon: CircleCheckIcon,
   },
   info: {
-    bg: COLOR_TOKENS.status.infoBg,
-    border: COLOR_TOKENS.status.infoBorder,
-    titleColor: COLOR_TOKENS.text.primary,
-    descColor: COLOR_TOKENS.text.muted,
-    iconColor: COLOR_TOKENS.status.info,
+    bg: 'var(--ds-status-info-bg)',
+    border: 'var(--ds-status-info-border)',
+    titleColor: 'var(--ds-text-primary)',
+    descColor: 'var(--ds-text-muted)',
+    iconColor: 'var(--ds-status-info)',
     Icon: InfoIcon,
   },
   warning: {
-    bg: COLOR_TOKENS.status.warningBg,
-    border: COLOR_TOKENS.status.warningBorder,
-    titleColor: COLOR_TOKENS.status.warningText,
-    descColor: '#b45309',
-    iconColor: COLOR_TOKENS.status.warning,
+    bg: 'var(--ds-status-warning-bg)',
+    border: 'var(--ds-status-warning-border)',
+    titleColor: 'var(--ds-status-warning-text)',
+    descColor: 'var(--ds-status-warning-text)',
+    iconColor: 'var(--ds-status-warning)',
     Icon: TriangleAlertIcon,
   },
 };
@@ -181,7 +181,8 @@ export default function CursorFeedbackToast({ bus = dsFeedbackToast }) {
                 border: `1px solid ${tone.border}`,
                 borderRadius: 10,
                 padding: item.description ? '8px 12px' : '7px 11px',
-                boxShadow: SURFACE_TOKENS.shadow.toast,
+                boxShadow: 'var(--ds-shadow-toast)',
+                backdropFilter: 'blur(8px)',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 8,

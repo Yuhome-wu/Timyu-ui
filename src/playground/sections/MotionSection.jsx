@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Moon, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import {
   AnimatedCircularProgressBar,
   AnimatedList,
+  AnimatedThemeToggler,
   BlurFade,
   BorderBeam,
   Button,
@@ -55,7 +56,7 @@ export default function MotionSection() {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 bg-white text-xs"
+              className="h-7 bg-[var(--ds-surface-card)] text-xs"
               onClick={() => setReplaySeed((n) => n + 1)}
             >
               <RotateCcw className="mr-1 size-3" />
@@ -94,7 +95,7 @@ export default function MotionSection() {
               blur={reducedPreview ? '0px' : '4px'}
             >
               <div
-                className="relative flex h-full flex-col justify-between overflow-hidden rounded-[var(--ds-radius-card)] border bg-white p-4"
+                className="relative flex h-full flex-col justify-between overflow-hidden rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
                 style={{ borderColor: 'var(--ds-border-default)' }}
               >
                 <div>
@@ -153,7 +154,7 @@ export default function MotionSection() {
               blur={reducedPreview ? '0px' : '4px'}
             >
               <div
-                className="flex h-full flex-col items-center justify-between rounded-[var(--ds-radius-card)] border bg-white p-4"
+                className="flex h-full flex-col items-center justify-between rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
                 style={{ borderColor: 'var(--ds-border-default)' }}
               >
                 <AnimatedCircularProgressBar
@@ -163,7 +164,7 @@ export default function MotionSection() {
                   strokeWidth={7}
                   gapPercent={0}
                   gaugePrimaryColor="#2ca59d"
-                  gaugeSecondaryColor="#f4f4f5"
+                  gaugeSecondaryColor="var(--ds-surface-pill)"
                   className="size-20 text-sm"
                 />
                 <div className="mt-2 flex items-center gap-1.5">
@@ -191,36 +192,32 @@ export default function MotionSection() {
               blur={reducedPreview ? '0px' : '4px'}
             >
               <div
-                className="flex h-full flex-col justify-between rounded-[var(--ds-radius-card)] border bg-white p-4"
+                className="flex h-full flex-col justify-between rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
                 style={{ borderColor: 'var(--ds-border-default)' }}
               >
                 <div>
                   <p className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
                     RippleButton · ThemeToggler
                   </p>
-                  <p className="mt-1 text-xs font-medium">水波纹主按钮与实验切换器</p>
+                  <p className="mt-1 text-xs font-medium">水波纹主按钮与明暗主题切换</p>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <RippleButton
                     rippleColor="#3baea0"
-                    className="rounded-[var(--ds-radius-control)] border-0 bg-[#18181b] px-3 py-1.5 text-xs font-semibold text-white"
+                    className="rounded-[var(--ds-radius-control)] border-0 bg-[var(--ds-text-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--ds-text-inverse)]"
                     onClick={() => dsFeedbackToast.success('水波纹按钮点击反馈')}
                   >
                     触发水波纹
                   </RippleButton>
-                  <a
-                    href="/"
-                    className="inline-flex items-center gap-1 rounded-[var(--ds-radius-control)] border px-2.5 py-1.5 text-[11px] font-medium transition-colors hover:bg-[var(--ds-surface-hover)]"
+                  <AnimatedThemeToggler
+                    aria-label="切换明暗主题"
+                    className="inline-flex h-7 items-center gap-1.5 rounded-[var(--ds-radius-control)] border px-2.5 text-[11px] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer [&_svg]:size-3.5"
                     style={{
                       borderColor: 'var(--ds-border-default)',
-                      color: 'var(--ds-text-subtle)',
+                      backgroundColor: 'var(--ds-surface-soft)',
+                      color: 'var(--ds-text-primary)',
                     }}
-                    title="V1.0 文档站严格锁定 Light Canonical，不在本站修改全局主题或 localStorage"
-                  >
-                    <Moon className="size-3.5" strokeWidth={1.7} />
-                    <span>前往案例体验暗色</span>
-                    <ArrowUpRight className="size-3" />
-                  </a>
+                  />
                 </div>
               </div>
             </BlurFade>
@@ -228,7 +225,7 @@ export default function MotionSection() {
 
           {/* AnimatedList */}
           <div
-            className="rounded-[var(--ds-radius-card)] border bg-white p-4"
+            className="rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
             style={{ borderColor: 'var(--ds-border-default)' }}
           >
             <p className="mb-2.5 text-xs font-semibold">AnimatedList · 弹性序列入场</p>
@@ -297,7 +294,7 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
                 {activePill === tab.id ? (
                   <motion.span
                     layoutId="ds-docs-motion-pill"
-                    className="absolute inset-0 rounded-[var(--ds-radius-item)] bg-white shadow-2xs"
+                    className="absolute inset-0 rounded-[var(--ds-radius-item)] bg-[var(--ds-surface-card)] shadow-2xs"
                     transition={
                       reducedPreview
                         ? { duration: 0.01 }
@@ -318,7 +315,7 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
                 whileHover={reducedPreview ? undefined : { y: -2 }}
                 whileTap={reducedPreview ? undefined : { scale: 0.97 }}
                 onClick={() => dsFeedbackToast.info(`微交互：${txt}`)}
-                className="rounded-[var(--ds-radius-control)] border bg-white px-3.5 py-2 text-xs font-medium cursor-pointer"
+                className="rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-card)] px-3.5 py-2 text-xs font-medium cursor-pointer"
                 style={{ borderColor: 'var(--ds-border-default)' }}
               >
                 {txt}
@@ -331,7 +328,7 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
       {/* 3. React Bits ShapeGrid Interactive Background */}
       <ComponentPreviewBox
         title="React Bits · ShapeGrid 动态几何网格背景"
-        description="交互式 Canvas 几何网格背景，支持多种图形、方向滚动与鼠标悬停高亮（浅色主题已对齐 --ds-* 配色）"
+        description="交互式 Canvas 几何网格背景，支持多种图形、方向滚动与鼠标悬停高亮（自动跟随浅/深色主题）"
         controls={
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             {['square', 'hexagon', 'circle', 'triangle'].map((shape) => (
@@ -349,7 +346,7 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
         }
         usage={[
           '适合用于 Hero 首屏、登录页或展示卡片的轻量级动态背景层，文字内容层需保持 z-10 以上并确保对比度。',
-          '浅色主题默认使用 --ds-border-default (#e5e7eb) 网格线与 --ds-accent-teal (#2ca59d) 悬停高亮；减少动态模式下将 speed 设为 0。',
+          '默认自动跟随浅/深色切换网格线（#e5e7eb / #27272a）与青绿悬停高亮（#2ca59d）；减少动态模式下将 speed 设为 0。',
         ]}
         code={`import { ShapeGrid } from '@/design-system/primitives';
 
@@ -358,9 +355,7 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
     shape="square"
     direction="diagonal"
     speed={0.4}
-    squareSize={36}
-    borderColor="#e5e7eb"
-    hoverFillColor="#2ca59d"
+    cellSize={36}
   />
 </div>`}
       >
@@ -375,15 +370,14 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
             shape={gridShape}
             direction="diagonal"
             speed={reducedPreview ? 0 : 0.4}
-            squareSize={36}
-            borderColor="#e5e7eb"
-            hoverFillColor="#2ca59d"
-            hoverTrailAmount={3}
+            cellSize={36}
+            trail={0.6}
           />
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center">
             <span
-              className="rounded-full border bg-white/90 px-3 py-1 text-xs font-medium backdrop-blur-xs"
+              className="rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-xs"
               style={{
+                backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 88%, transparent)',
                 borderColor: 'var(--ds-border-default)',
                 color: 'var(--ds-text-primary)',
               }}

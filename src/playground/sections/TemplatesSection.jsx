@@ -184,7 +184,7 @@ export default function TemplatesSection() {
           }}
         >
           <span
-            className="grid size-10 place-items-center rounded-full border bg-white"
+            className="grid size-10 place-items-center rounded-full border bg-[var(--ds-surface-card)]"
             style={{
               borderColor: 'var(--ds-border-default)',
               color: 'var(--ds-text-muted)',

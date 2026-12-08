@@ -40,6 +40,9 @@ export default function EChartCard({
       ? Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
       : false
   );
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
@@ -48,6 +51,15 @@ export default function EChartCard({
     update();
     mq.addEventListener?.('change', update);
     return () => mq.removeEventListener?.('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
+    const syncTheme = () => setIsDark(document.documentElement.classList.contains('dark'));
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
   }, []);
 
   const effectiveReducedMotion =
@@ -60,6 +72,7 @@ export default function EChartCard({
     const chart = echarts.init(el, null, { renderer: CHART_TOKENS.renderer });
     const mergedOption = createBaseChartOption(option, {
       reducedMotion: effectiveReducedMotion,
+      dark: isDark,
     });
     chart.setOption(mergedOption, true);
 
@@ -79,7 +92,7 @@ export default function EChartCard({
       observer?.disconnect();
       chart.dispose();
     };
-  }, [option, effectiveReducedMotion]);
+  }, [option, effectiveReducedMotion, isDark]);
 
   return (
     <article

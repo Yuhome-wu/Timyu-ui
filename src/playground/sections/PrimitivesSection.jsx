@@ -141,9 +141,9 @@ export default function PrimitivesSection() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input disabled={disabled} placeholder="输入通用筛选关键词..." className="bg-white" />
+            <Input disabled={disabled} placeholder="输入通用筛选关键词..." className="bg-[var(--ds-surface-card)]" />
             <Select value={period} onValueChange={setPeriod} disabled={disabled}>
-              <SelectTrigger className="bg-white">
+              <SelectTrigger className="bg-[var(--ds-surface-card)]">
                 <SelectValue placeholder="选择统计窗口" />
               </SelectTrigger>
               <SelectContent>
@@ -198,7 +198,7 @@ export default function PrimitivesSection() {
         <div className="flex flex-wrap gap-2.5">
           <Dialog>
             <DialogTrigger asChild>
-              <Button size="sm" variant="outline" className="bg-white">打开 Dialog 弹窗</Button>
+              <Button size="sm" variant="outline" className="bg-[var(--ds-surface-card)]">打开 Dialog 弹窗</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -217,7 +217,7 @@ export default function PrimitivesSection() {
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button size="sm" variant="outline" className="bg-white">打开 Sheet 抽屉</Button>
+              <Button size="sm" variant="outline" className="bg-[var(--ds-surface-card)]">打开 Sheet 抽屉</Button>
             </SheetTrigger>
             <SheetContent>
               <SheetHeader>
@@ -231,7 +231,7 @@ export default function PrimitivesSection() {
 
           <Popover>
             <PopoverTrigger asChild>
-              <Button size="sm" variant="outline" className="bg-white">打开 Popover 气泡</Button>
+              <Button size="sm" variant="outline" className="bg-[var(--ds-surface-card)]">打开 Popover 气泡</Button>
             </PopoverTrigger>
             <PopoverContent className="w-64 text-xs">
               <p className="font-semibold">口径与说明</p>
@@ -243,7 +243,7 @@ export default function PrimitivesSection() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button size="sm" variant="outline" className="bg-white">打开 Dropdown 菜单</Button>
+              <Button size="sm" variant="outline" className="bg-[var(--ds-surface-card)]">打开 Dropdown 菜单</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuLabel>通用操作</DropdownMenuLabel>
@@ -291,7 +291,7 @@ export default function PrimitivesSection() {
           </TabsList>
 
           <TabsContent value="feedback" className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-4 rounded-[var(--ds-radius-inner)] border bg-white p-4" style={{ borderColor: 'var(--ds-border-default)' }}>
+            <div className="space-y-4 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4" style={{ borderColor: 'var(--ds-border-default)' }}>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs">
                   <span style={{ color: 'var(--ds-text-muted)' }}>Slider 调节值</span>
@@ -308,7 +308,7 @@ export default function PrimitivesSection() {
               </div>
             </div>
 
-            <div className="space-y-4 rounded-[var(--ds-radius-inner)] border bg-white p-4" style={{ borderColor: 'var(--ds-border-default)' }}>
+            <div className="space-y-4 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4" style={{ borderColor: 'var(--ds-border-default)' }}>
               <div className="flex items-center gap-3">
                 <Skeleton className="size-9 rounded-full" />
                 <div className="flex-1 space-y-1.5">
@@ -328,7 +328,7 @@ export default function PrimitivesSection() {
           </TabsContent>
 
           <TabsContent value="data" className="grid gap-4 lg:grid-cols-3">
-            <div className="rounded-[var(--ds-radius-inner)] border bg-white p-3" style={{ borderColor: 'var(--ds-border-default)' }}>
+            <div className="rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-3" style={{ borderColor: 'var(--ds-border-default)' }}>
               <ScrollArea className="h-56">
                 <Table>
                   <TableHeader>
@@ -351,7 +351,7 @@ export default function PrimitivesSection() {
               </ScrollArea>
             </div>
 
-            <div className="rounded-[var(--ds-radius-inner)] border bg-white p-3" style={{ borderColor: 'var(--ds-border-default)' }}>
+            <div className="rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-3" style={{ borderColor: 'var(--ds-border-default)' }}>
               <Command className="rounded-md border">
                 <CommandInput placeholder="搜索组件..." />
                 <CommandList>
@@ -370,7 +370,7 @@ export default function PrimitivesSection() {
               </Command>
             </div>
 
-            <div className="flex items-center justify-center rounded-[var(--ds-radius-inner)] border bg-white p-2" style={{ borderColor: 'var(--ds-border-default)' }}>
+            <div className="flex items-center justify-center rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-2" style={{ borderColor: 'var(--ds-border-default)' }}>
               <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-md" />
             </div>
           </TabsContent>
@@ -399,7 +399,7 @@ export default function PrimitivesSection() {
               key={item.name}
               type="button"
               onClick={() => dsFeedbackToast.info(`图标：${item.name}`)}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-control)] border bg-white p-3 text-center transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-card)] p-3 text-center transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
               style={{ borderColor: 'var(--ds-border-default)' }}
             >
               <IconifyIcon icon={item.name} width={20} height={20} />

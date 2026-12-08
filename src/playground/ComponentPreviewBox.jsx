@@ -124,7 +124,7 @@ export default function ComponentPreviewBox({
               type="button"
               onClick={() => setActiveTab('usage')}
               className={`inline-flex items-center gap-1.5 rounded-[var(--ds-radius-item)] px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                activeTab === 'usage' ? 'bg-white shadow-2xs' : ''
+                activeTab === 'usage' ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
               }`}
               style={{
                 color:
@@ -140,7 +140,7 @@ export default function ComponentPreviewBox({
               type="button"
               onClick={() => setActiveTab('params')}
               className={`inline-flex items-center gap-1.5 rounded-[var(--ds-radius-item)] px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                activeTab === 'params' ? 'bg-white shadow-2xs' : ''
+                activeTab === 'params' ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
               }`}
               style={{
                 color:
@@ -156,7 +156,7 @@ export default function ComponentPreviewBox({
               type="button"
               onClick={() => setActiveTab('code')}
               className={`inline-flex items-center gap-1.5 rounded-[var(--ds-radius-item)] px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                activeTab === 'code' ? 'bg-white shadow-2xs' : ''
+                activeTab === 'code' ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
               }`}
               style={{
                 color:

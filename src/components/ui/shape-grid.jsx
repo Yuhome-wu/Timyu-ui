@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import './shape-grid.css';
 
@@ -258,8 +258,8 @@ export default function ShapeGrid({
   lineWidth = 1,
   direction = 'diagonal',
   speed = 0.5,
-  lineColor = '#2a2734',
-  hoverColor = '#ffffff',
+  lineColor,
+  hoverColor,
   hoverFillColor,
   fillOpacity = 0.15,
   rainbow = false,
@@ -283,6 +283,21 @@ export default function ShapeGrid({
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
   const settingsRef = useRef(null);
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
+    const syncTheme = () => setIsDark(document.documentElement.classList.contains('dark'));
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  const resolvedLineColor = lineColor ?? (isDark ? '#27272a' : '#e5e7eb');
+  const resolvedHoverColor = hoverColor ?? '#2ca59d';
 
   settingsRef.current = {
     shape: SHAPES.includes(shape) ? shape : 'square',
@@ -290,12 +305,12 @@ export default function ShapeGrid({
     lineWidth: Math.max(0.25, lineWidth),
     direction: DIRECTIONS[direction] ? direction : 'diagonal',
     speed: Math.max(0, speed),
-    lineColor,
-    hoverColor,
-    hoverFillColor: hoverFillColor ?? hoverColor,
+    lineColor: resolvedLineColor,
+    hoverColor: resolvedHoverColor,
+    hoverFillColor: hoverFillColor ?? resolvedHoverColor,
     fillOpacity: clamp(fillOpacity, 0, 1),
     rainbow,
-    tone: clamp(lightnessOf(hoverColor), 0.45, 0.68),
+    tone: clamp(lightnessOf(resolvedHoverColor), 0.45, 0.68),
     tiltX: clamp(tiltX, -70, 70),
     tiltY: clamp(tiltY, -70, 70),
     radius: Math.max(0, radius),
