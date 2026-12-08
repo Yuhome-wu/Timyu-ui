@@ -1,0 +1,37 @@
+{
+  "name": "my-design-system-starter",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "verify:tokens": "node scripts/verify-tokens.mjs"
+  },
+  "dependencies": {
+    "@iconify/react": "^6.0.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "cn": "^0.5.2",
+    "date-fns": "^4.4.0",
+    "echarts": "^6.1.0",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.1",
+    "next-themes": "^0.4.6",
+    "radix-ui": "^1.8.3",
+    "react": "^19.0.0",
+    "react-day-picker": "^10.0.2",
+    "react-dom": "^19.0.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.4.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.0"
+  }
+}

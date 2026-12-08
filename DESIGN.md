@@ -1,0 +1,166 @@
+# My Design System V1.0 — 个人通用前端设计规范
+
+> **硬性优先级红线（最高约束）**：
+> **`截图复现任务 > 项目特有规范 > 个人通用规范`**
+>
+> 本文档仅约束新建前端项目与通用页面开发。凡以**截图高保真复现**为目标的任务，本通用规范自动让位，严格服从目标截图与该项目专属规范。
+>
+> - 首个完整参考案例（Dashboard 简体中文高保真复现）专属规范已独立归档至：[docs/cases/dashboard-zh-repro/DESIGN.md](docs/cases/dashboard-zh-repro/DESIGN.md)。
+> - 实时设计系统文档站入口：`/playground`（10 大板块，Hash 锚点导航）。
+> - 单一令牌数据源：`src/design-system/tokens/index.js` + `src/design-system/tokens/tokens.css`，由 `npm run verify:tokens` 自动校验。
+
+---
+
+## 0. V1.0 架构与范围决策
+
+| 编号 | 议题 | V1.0 定稿方案 | 边界说明 |
+| --- | --- | --- | --- |
+| 1 | Token 共存策略 | 双轨隔离（`--ds-*` 语义令牌层 + 镜像校验脚本） | 不修改 `src/styles/dashboard.css` 一行代码；`scripts/verify-tokens.mjs` 保证 46 项值镜像 0 漂移 |
+| 2 | 暗色模式 | **方案 2：V1.0 仅规范 Light Canonical** | Dashboard 现有 `.dark .dashboard-root` 原样保留并标为「V1.0 实验扩展」，排期 V2 正式标准化 |
+| 3 | 视觉验收工具 | 直连已连通的 **Chrome DevTools MCP** | 不回退至其他无头工具；通过截图与 `getComputedStyle` 校验 |
+| 4 | 类型系统 | 保持纯 JS（`jsconfig.json` + `.jsx`）+ JSDoc | 通过 `@typedef` / `@param` 保证跨项目可读性与 IDE 提示，不引入 TS |
+| 5 | 字体托管策略 | 本地自托管 `maple-medium.woff2` + Google Fonts 回退 | 不下载全量 `Noto Sans SC` 子集；离线环境自动回退系统无衬线字体 |
+
+---
+
+## 1. 色彩系统（Light Canonical V1.0）
+
+### 1.1 已有设计事实（与 Dashboard Light 区块 100% 镜像一致）
+
+| Token | 色值 | Dashboard 镜像变量 | 用途 |
+| --- | --- | --- | --- |
+| `--ds-surface-page` | `#fafafa` | `--page` | 页面画布底色 |
+| `--ds-surface-card` | `#ffffff` | `--background` | 卡片、工具栏纯白底色 |
+| `--ds-surface-soft` | `#f8f9fa` | `--soft` | 内嵌报表行与预览画布底色 |
+| `--ds-surface-pill` | `#f4f4f5` | `--pill` | 胶囊徽章、灰底图标、进度轨道 |
+| `--ds-surface-hover` | `#f4f4f5` | `--hover-bg` | 按钮与工具栏悬停底色 |
+| `--ds-surface-row-hover` | `#f8f9fa` | `--row-hover` | 列表行悬停底色 |
+| `--ds-surface-report-hover` | `#f1f3f5` | `--report-hover` | 内嵌报表项悬停底色 |
+| `--ds-text-primary` | `#18181b` | `--ink` | 主文字、主操作按钮、选中态 |
+| `--ds-text-muted` | `#68686f` | `--muted` | 副标题、次要数值、坐标轴、页脚 |
+| `--ds-text-subtle` | `#52525b` | `--slate` | 灰底图标、三点菜单标记 |
+| `--ds-border-default` | `#e5e7eb` | `--border` | 1px 外卡细边框、竖分隔线 |
+| `--ds-border-hover` | `#d4d4d8` | `--hover-border` | 悬停边框强化 |
+| `--ds-border-gridline` | `#e5e7eb` | `--gridline` | 图表虚线网格 |
+| `--ds-accent-coral` / `-soft` | `#f26b3a` / `#fff1ed` | `--coral` / `--coral-soft` | 珊瑚橙强调色与软底 |
+| `--ds-accent-teal` / `-soft` | `#2ca59d` / `#e8f7f5` | `--teal` / `--teal-soft` | 青绿强调色与软底 |
+| `--ds-accent-blue` / `-soft` | `#285d76` / `#edf2f7` | `--blue` / `--blue-soft` | 深青蓝强调色与软底 |
+| `--ds-accent-gold` / `-soft` | `#f5a623` / `#fef7e6` | `--gold` / `--gold-soft` | 琥珀金强调色与软底 |
+| `--ds-accent-orange` | `#fb923c` | `--orange` | 暖橙警示 / 状态色 |
+| `--ds-accent-green` | `#22c55e` | `--green` | 正向增长高亮 |
+| `--ds-status-danger` | `#ef4444` | `--notification` | 未读红点与危险警示 |
+| `--ds-chart-area` | `#3baea0` | `--area` | 面积图折线与渐变基色 |
+| `--ds-chart-bar-up` / `-down` | `#f59e0b` / `#155e75` | `--bar-up` / `--bar-down` | 双向柱正/负色 |
+| `--ds-chart-ring-blue` | `#1e5f74` | `--ring-blue` | 进度环中段色 |
+
+### 1.2 建议新增（V1.0 通用语义扩展）
+
+| Token | 色值 | 原因与用途 |
+| --- | --- | --- |
+| `--ds-surface-muted` | `#f4f4f5` | 显式区分于 `--ds-text-muted`，彻底消除 Shadcn `--muted` 与 Dashboard `--muted` 的语义冲突 |
+| `--ds-text-inverse` | `#ffffff` | 深底反白文字独立语义变量 |
+| `--ds-border-checkbox` | `#a1a1aa` | 抽离原硬编码未选复选框描边 |
+| `--ds-status-success*` | `#10b981` / `#ecfdf5` / `#a7f3d0` / `#065f46` | 统一 CursorFeedbackToast 与状态徽章成功色板 |
+| `--ds-status-warning*` | `#f59e0b` / `#fffbeb` / `#fde68a` / `#92400e` | 统一警示气泡与提示横幅色板 |
+| `--ds-chart-focus-ring` | `rgba(59, 174, 160, 0.25)` | 搜索跳转卡片焦点高亮环 |
+| `--ds-border-focus` | `#0485f7` | 可搜索选择框等控件的焦点 / 展开态描边（截图复刻新增） |
+| `--ds-surface-option-active` | `#ebebec` | 下拉选项胶囊高亮底色（截图复刻新增） |
+| `--ds-text-placeholder` | `#71717a` | 输入类控件占位符文字（截图复刻新增） |
+| `--ds-icon-muted` | `#9ca3a2` | 控件内嵌次要图标（chevron 等，截图复刻新增） |
+
+---
+
+## 2. 字体与排版系统
+
+### 2.1 已有设计事实
+
+| 维度 | 规范值 | 说明 |
+| --- | --- | --- |
+| 主字体栈 | `"Maple Medium", Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif` | 本地 `src/assets/fonts/maple-medium.woff2` 优先 + Google Fonts 外链回退 |
+| 等宽数字 | `font-variant-numeric: tabular-nums` | 全局数据卡片、表格、滚动数字必开 |
+| 字阶 | `10px`(环心) / `11px`(xs) / `12px`(sm) / `13px`(menu) / `14px`(body) / `15px`(growth) / `16px`(heading) / `clamp(18px,1.5vw,21px)`(metric) / `clamp(28px,2.5vw,34px)`(large) | 适配高密度信息展示 |
+| 字重与行高 | `400 / 600 / 650 / 700`；行高 `1.15 / 1.25 / 1.35 / 1.5 / 1.55` | 标题 `650` 保留于参考案例事实，新通用组件可收敛至 `600` |
+
+### 2.2 建议新增
+
+| Token | 规范值 | 用途 |
+| --- | --- | --- |
+| `--ds-font-mono` | `"Maple Medium", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | 文档站代码片段、Token 路径表与参数列 |
+
+---
+
+## 3. 间距、圆角、边框与阴影系统
+
+### 3.1 已有设计事实
+
+- **间距节奏（4px 基准）**：`--ds-space-1..7` = `4 / 8 / 12 / 16 / 20 / 24 / 28px`。桌面外层左右内距 `28px`，栅格间距 `16px`，卡片内距 `20px`。
+- **圆角**：外卡 `12px` (`--ds-radius-card`)、内嵌行/浮层 `10px` (`--ds-radius-inner`)、按钮/图标盒/输入框 `8px` (`--ds-radius-control`)、菜单项 `6px` (`--ds-radius-item`)、复选框 `4px` (`--ds-radius-checkbox`)、徽章 `999px` (`--ds-radius-pill`)。
+- **边框与阴影**：外卡静态 `1px solid #e5e7eb`、无阴影；悬停边框过渡至 `#d4d4d8` 并叠加柔和投影 `--ds-shadow-card-hover`；浮层使用 `--ds-shadow-popover`。
+- **图标体量**：常规图标 `18px`、描边 `1.7` (`--ds-icon-stroke`)；卡片图标盒 `36×36px`，紧凑列表图标盒 `32×32px`，工具栏按钮区 `30×30px`。
+
+### 3.2 建议新增
+
+- **扩展大间距**：`--ds-space-8 (32px)` / `--ds-space-10 (40px)` / `--ds-space-12 (48px)`，用于文档站与营销展示区留白。
+- **浮层大圆角**：`--ds-radius-popover (20px)`，用于下拉 / 选择浮层等大圆角容器（截图复刻新增）。
+- **Z-Index 层级阶梯**：`base: 0` / `sticky: 30` / `dropdown: 50` / `modal: 60` / `toast: 100`。
+
+---
+
+## 4. 布局与响应式规范（已有设计事实）
+
+| 断点 | 容器与内距 | 栅格重排策略 |
+| --- | --- | --- |
+| 桌面 `≥ 1051px` | `max-width: 1280px`，左右 `28px`（有效内容 `1224px`） | 首行 6 列（4×1 + 1×2），二三行各 3 列（分析主卡跨 2 列且内部 62:38） |
+| 平板 `≤ 1050px` | 左右内距 `16px`，卡片内距 `16px` | 首行四项 KPI 排 4 列，宽卡独占整行；第二行 `minmax(0,2fr) minmax(250px,1fr)` |
+| 窄屏 `≤ 800px` | — | 第二行与第三行全部收敛为单列，取消卡片固定最小高度 |
+| 移动 `≤ 560px` | 左右内距 `12px`，栅格 `gap: 12px` | KPI 收敛为 2 列，主分析组合卡改为上下堆叠（顶边 1px 分隔） |
+
+---
+
+## 5. 图表设计规范（双规严格拆分）
+
+### 5.1 规范 A：ECharts (SVG) 通用复用规范（新项目默认）
+
+统一经由 `src/design-system/patterns/EChartCard.jsx` 与 `createBaseChartOption()` 消费：
+
+- **渲染器**：固定 `renderer: 'svg'`，保障矢量锐利与全局 `Maple Medium` / `tabular-nums` 一致。
+- **生命周期**：必须绑定 `ResizeObserver` 自动自适应，并在组件卸载时执行 `observer.disconnect()` + `chart.dispose()`。
+- **样式基线**：水平虚线网格 `[3, 4]`（`#e5e7eb`）、坐标刻度 `11px`（`#68686f`）、深色高对比 Tooltip（`#18181b` / `8px` 圆角）。
+- **无障碍降级**：检测 `prefers-reduced-motion: reduce` 时自动关闭入场动画（`animation: false`）。
+- **数据披露红线**：凡使用演示样例数据填充的图表，必须在副标题或卡片头显式标注 **「演示数据」**。
+
+### 5.2 规范 B：Dashboard 手绘内联 SVG 复现规格（只读归档）
+
+原 Dashboard 复现任务中的硬编码 SVG 坐标（`472×250` 面积图、`352×180` 双向 8 柱图、`44×44` `r=19` 进度环、`126×136` 人物插画）**完全独立归档**于 [docs/cases/dashboard-zh-repro/DESIGN.md](docs/cases/dashboard-zh-repro/DESIGN.md) 与 `backup/index.html`，绝不混入规范 A。
+
+---
+
+## 6. 交互与动画规范
+
+| 类别 | 已有已验收参数 | 降级策略 |
+| --- | --- | --- |
+| 悬停微过渡 | `150ms–180ms ease`（底色/边框/柔和投影） | CSS `@media (prefers-reduced-motion: reduce)` 强制 `0.01ms` |
+| 区块入场 `BlurFade` | `duration: 0.30–0.32s`，`offset: 3–4px`，`blur: 3–4px` | 外层 `<MotionConfig reducedMotion="user">` 自动关闭位移模糊 |
+| 滚动数字 `NumberTicker` | `stiffness: 180`，`damping: 28`，配 `tabular-nums` | 减少动态模式下直接呈现终值 |
+| 流光边框 `BorderBeam` | `borderWidth: 1.4px`，`duration: 9.5–11s`，**同屏 ≤ 2 处** | 减少动态模式下直接隐藏 |
+| 环形进度 `AnimatedCircularProgressBar` | `strokeWidth: 7`，`gapPercent: 0`，CSS 变量传色，仅过渡 `stroke-dasharray, transform` | 禁止 `transition: all` 避免视图切换闪烁 |
+| 指针轻提示 `CursorFeedbackToast` | 锚定指针上方 `14px`（自动防溢出、忽略 `(0,0)` 合成事件）；`0.14s` 进 → `1.0–1.2s` 停 → `0.45s` 上浮 `10px` 缓出 | 最多同屏 2 条 |
+
+---
+
+## 7. 组件资产清单与纳入标准
+
+- **待选模板（已入库，可直接取用）**：
+  - 基础原语（`src/design-system/primitives/`）：Shadcn UI 全部 20 项（`Button`、`Checkbox`、`Command`、`Dialog`、`DropdownMenu`、`Popover`、`Tooltip`、`Card`、`Input`、`Switch`、`Select`、`Tabs`、`Progress`、`Skeleton`、`Slider`、`Sheet`、`Table`、`ScrollArea`、`Calendar`、`Sonner`）+ Magic UI 全部 8 项 + `@iconify/react`。
+  - 解耦组合组件（`src/design-system/patterns/`，零业务文案）：`StatKpiCard`、`SectionCardHeading`、`MetricListRow`、`NotificationPopover`、`CommandCombobox`、`SearchableSelect`、`CursorFeedbackToast`、`EChartCard`。
+- **不纳入通用库（附原因）**：
+  - `CustomerPortraitArt`（案例专属插画）；
+  - Dashboard 内联 SVG 坐标（归档为规范 B）；
+  - Dashboard 业务文案与固定指标（隔离于 `src/data/dashboardData.js`，演示数据放 `src/design-system/fixtures/`）；
+  - 完整暗色主题规范（V1.0 保留为 Dashboard 实验扩展，V2 统一制定）。
+
+---
+
+## 8. 工程清理记录
+
+- 根目录冗余未引用的静态样式 `styles.css`（348 行，SHA-256 与 `backup/styles.css` 完全一致，全仓零引用）已在 V1.0 批次 C 清理；静态备份目录 `backup/` 原样完整保留。

@@ -1,0 +1,138 @@
+/**
+ * My Design System V1.0 - CSS Custom Properties Layer (Light Mode Canonical)
+ *
+ * Isolation guarantee:
+ * - Every custom property in this file is strictly prefixed with `--ds-*`.
+ * - Zero overrides on Shadcn `:root` bare variables or Dashboard `.dashboard-root` variables.
+ * - Value parity with `src/styles/dashboard.css` (.dashboard-root Light block) is enforced by
+ *   `scripts/verify-tokens.mjs`.
+ */
+
+@font-face {
+  font-family: "Maple Medium";
+  src: url("../../assets/fonts/maple-medium.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Surface */
+  --ds-surface-page: #fafafa;
+  --ds-surface-card: #ffffff;
+  --ds-surface-soft: #f8f9fa;
+  --ds-surface-pill: #f4f4f5;
+  --ds-surface-muted: #f4f4f5;
+  --ds-surface-hover: #f4f4f5;
+  --ds-surface-row-hover: #f8f9fa;
+  --ds-surface-report-hover: #f1f3f5;
+  --ds-surface-option-active: #ebebec;
+
+  /* Text */
+  --ds-text-primary: #18181b;
+  --ds-text-muted: #68686f;
+  --ds-text-subtle: #52525b;
+  --ds-text-inverse: #ffffff;
+  --ds-text-placeholder: #71717a;
+
+  /* Icon */
+  --ds-icon-muted: #9ca3a2;
+
+  /* Border */
+  --ds-border-default: #e5e7eb;
+  --ds-border-hover: #d4d4d8;
+  --ds-border-checkbox: #a1a1aa;
+  --ds-border-gridline: #e5e7eb;
+  --ds-border-focus: #0485f7;
+
+  /* Accent */
+  --ds-accent-coral: #f26b3a;
+  --ds-accent-coral-soft: #fff1ed;
+  --ds-accent-teal: #2ca59d;
+  --ds-accent-teal-soft: #e8f7f5;
+  --ds-accent-blue: #285d76;
+  --ds-accent-blue-soft: #edf2f7;
+  --ds-accent-gold: #f5a623;
+  --ds-accent-gold-soft: #fef7e6;
+  --ds-accent-orange: #fb923c;
+  --ds-accent-green: #22c55e;
+
+  /* Status */
+  --ds-status-success: #10b981;
+  --ds-status-success-bg: #ecfdf5;
+  --ds-status-success-border: #a7f3d0;
+  --ds-status-success-text: #065f46;
+  --ds-status-warning: #f59e0b;
+  --ds-status-warning-bg: #fffbeb;
+  --ds-status-warning-border: #fde68a;
+  --ds-status-warning-text: #92400e;
+  --ds-status-danger: #ef4444;
+  --ds-status-danger-soft: #fef2f2;
+  --ds-status-info: #18181b;
+  --ds-status-info-bg: #ffffff;
+  --ds-status-info-border: #e5e7eb;
+
+  /* Chart */
+  --ds-chart-area: #3baea0;
+  --ds-chart-bar-up: #f59e0b;
+  --ds-chart-bar-down: #155e75;
+  --ds-chart-ring-blue: #1e5f74;
+  --ds-chart-focus-ring: rgba(59, 174, 160, 0.25);
+
+  /* Typography */
+  --ds-font-sans: "Maple Medium", Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ds-font-mono: "Maple Medium", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ds-font-ring: 10px;
+  --ds-font-xs: 11px;
+  --ds-font-sm: 12px;
+  --ds-font-menu: 13px;
+  --ds-font-body: 14px;
+  --ds-font-growth: 15px;
+  --ds-font-heading: 16px;
+  --ds-font-metric: clamp(18px, 1.5vw, 21px);
+  --ds-font-large: clamp(28px, 2.5vw, 34px);
+
+  /* Spacing & Layout */
+  --ds-layout-max-width: 1280px;
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-7: 28px;
+  --ds-space-8: 32px;
+  --ds-space-10: 40px;
+  --ds-space-12: 48px;
+  --ds-icon-stroke: 1.7;
+
+  /* Radius */
+  --ds-radius-card: 12px;
+  --ds-radius-inner: 10px;
+  --ds-radius-popover: 20px;
+  --ds-radius-control: 8px;
+  --ds-radius-item: 6px;
+  --ds-radius-checkbox: 4px;
+  --ds-radius-pill: 999px;
+
+  /* Shadow */
+  --ds-shadow-none: none;
+  --ds-shadow-card-hover: 0 8px 22px -12px rgba(24, 24, 27, 0.12), 0 2px 6px -2px rgba(24, 24, 27, 0.05);
+  --ds-shadow-popover: 0 10px 28px -8px rgba(24, 24, 27, 0.1), 0 2px 6px -2px rgba(24, 24, 27, 0.04);
+  --ds-shadow-toast: 0 10px 26px -8px rgba(24, 24, 27, 0.14), 0 2px 6px -2px rgba(24, 24, 27, 0.06);
+  --ds-shadow-focus-ring: 0 0 0 3px rgba(59, 174, 160, 0.25), 0 8px 22px -12px rgba(24, 24, 27, 0.14);
+
+  /* Z-Index */
+  --ds-z-base: 0;
+  --ds-z-sticky: 30;
+  --ds-z-dropdown: 50;
+  --ds-z-modal: 60;
+  --ds-z-toast: 100;
+
+  /* Motion */
+  --ds-duration-fast: 150ms;
+  --ds-duration-normal: 180ms;
+  --ds-duration-enter: 300ms;
+  --ds-duration-toast-enter: 140ms;
+  --ds-duration-toast-exit: 450ms;
+}
