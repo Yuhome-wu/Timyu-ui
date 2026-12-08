@@ -10,6 +10,7 @@ import {
   MagicCard,
   NumberTicker,
   RippleButton,
+  ShapeGrid,
   Switch,
 } from '../../design-system/primitives/index.js';
 import { dsFeedbackToast } from '../../design-system/patterns/index.js';
@@ -22,6 +23,7 @@ export default function MotionSection() {
   const [reducedPreview, setReducedPreview] = useState(false);
   const [activePill, setActivePill] = useState('overview');
   const [ringValue, setRingValue] = useState(72);
+  const [gridShape, setGridShape] = useState('square');
 
   return (
     <div className="space-y-6">
@@ -322,6 +324,72 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
                 {txt}
               </motion.button>
             ))}
+          </div>
+        </div>
+      </ComponentPreviewBox>
+
+      {/* 3. React Bits ShapeGrid Interactive Background */}
+      <ComponentPreviewBox
+        title="React Bits · ShapeGrid 动态几何网格背景"
+        description="交互式 Canvas 几何网格背景，支持多种图形、方向滚动与鼠标悬停高亮（浅色主题已对齐 --ds-* 配色）"
+        controls={
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            {['square', 'hexagon', 'circle', 'triangle'].map((shape) => (
+              <Button
+                key={shape}
+                size="sm"
+                variant={gridShape === shape ? 'default' : 'outline'}
+                className="h-7 px-2.5 text-xs"
+                onClick={() => setGridShape(shape)}
+              >
+                {shape}
+              </Button>
+            ))}
+          </div>
+        }
+        usage={[
+          '适合用于 Hero 首屏、登录页或展示卡片的轻量级动态背景层，文字内容层需保持 z-10 以上并确保对比度。',
+          '浅色主题默认使用 --ds-border-default (#e5e7eb) 网格线与 --ds-accent-teal (#2ca59d) 悬停高亮；减少动态模式下将 speed 设为 0。',
+        ]}
+        code={`import { ShapeGrid } from '@/design-system/primitives';
+
+<div className="relative h-56 overflow-hidden rounded-xl border">
+  <ShapeGrid
+    shape="square"
+    direction="diagonal"
+    speed={0.4}
+    squareSize={36}
+    borderColor="#e5e7eb"
+    hoverFillColor="#2ca59d"
+  />
+</div>`}
+      >
+        <div
+          className="relative h-56 overflow-hidden rounded-[var(--ds-radius-card)] border"
+          style={{
+            backgroundColor: 'var(--ds-surface-page)',
+            borderColor: 'var(--ds-border-default)',
+          }}
+        >
+          <ShapeGrid
+            shape={gridShape}
+            direction="diagonal"
+            speed={reducedPreview ? 0 : 0.4}
+            squareSize={36}
+            borderColor="#e5e7eb"
+            hoverFillColor="#2ca59d"
+            hoverTrailAmount={3}
+          />
+          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center">
+            <span
+              className="rounded-full border bg-white/90 px-3 py-1 text-xs font-medium backdrop-blur-xs"
+              style={{
+                borderColor: 'var(--ds-border-default)',
+                color: 'var(--ds-text-primary)',
+              }}
+            >
+              移动鼠标体验网格高亮 · 当前图形：{gridShape}
+            </span>
           </div>
         </div>
       </ComponentPreviewBox>
