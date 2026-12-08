@@ -8,6 +8,7 @@ import {
   BlurFade,
   BorderBeam,
   Button,
+  Grainient,
   MagicCard,
   NumberTicker,
   RippleButton,
@@ -25,6 +26,31 @@ export default function MotionSection() {
   const [activePill, setActivePill] = useState('overview');
   const [ringValue, setRingValue] = useState(72);
   const [gridShape, setGridShape] = useState('square');
+  const [grainPreset, setGrainPreset] = useState('amber');
+
+  const GRAINIENT_PRESETS = {
+    amber: {
+      label: '暖琥珀',
+      colors: ['#120f17', '#2a0f0a', '#9a3412', '#f97316', '#fed7aa'],
+      lightMode: false,
+    },
+    teal: {
+      label: '青绿深海',
+      colors: ['#090d10', '#102a30', '#155e75', '#2ca59d', '#99f6e4'],
+      lightMode: false,
+    },
+    violet: {
+      label: '极光紫',
+      colors: ['#0c0a18', '#2e1065', '#6d28d9', '#a78bfa', '#e9d5ff'],
+      lightMode: false,
+    },
+    ivory: {
+      label: '浅色云雾',
+      colors: ['#fafafa', '#e8f7f5', '#cbd5e1', '#99f6e4', '#fef3c7'],
+      lightMode: true,
+    },
+  };
+  const currentGrain = GRAINIENT_PRESETS[grainPreset] || GRAINIENT_PRESETS.amber;
 
   return (
     <div className="space-y-6">
@@ -383,6 +409,69 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
               }}
             >
               移动鼠标体验网格高亮 · 当前图形：{gridShape}
+            </span>
+          </div>
+        </div>
+      </ComponentPreviewBox>
+
+      {/* 4. React Bits Grainient WebGL2 Fluid Grain Background */}
+      <ComponentPreviewBox
+        title="React Bits · Grainient 颗粒流体渐变背景"
+        description="基于 WebGL2 的交互式丝绸颗粒渐变背景，支持鼠标搅动、点击漩涡与多色板预设"
+        controls={
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            {Object.entries(GRAINIENT_PRESETS).map(([key, item]) => (
+              <Button
+                key={key}
+                size="sm"
+                variant={grainPreset === key ? 'default' : 'outline'}
+                className="h-7 px-2.5 text-xs"
+                onClick={() => setGrainPreset(key)}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </div>
+        }
+        usage={[
+          '适合用于落地页 Hero、登录卡片封面或视觉焦点区；文字层应保持 z-10 以上并确保足够对比度。',
+          '内置 lightMode 开关与最多 8 档 colors 色板；减少动态模式下将 speed 设为 0 且关闭 grainAnimated。',
+        ]}
+        code={`import { Grainient } from '@/design-system/primitives';
+
+<div className="relative h-56 overflow-hidden rounded-xl border">
+  <Grainient
+    colors={['#090d10', '#102a30', '#155e75', '#2ca59d', '#99f6e4']}
+    speed={0.9}
+    grainAmount={0.08}
+    interactive
+    clickSwirl
+  />
+</div>`}
+      >
+        <div
+          className="relative h-56 overflow-hidden rounded-[var(--ds-radius-card)] border"
+          style={{ borderColor: 'var(--ds-border-default)' }}
+        >
+          <Grainient
+            colors={currentGrain.colors}
+            lightMode={currentGrain.lightMode}
+            speed={reducedPreview ? 0 : 0.9}
+            grainAmount={0.08}
+            grainAnimated={!reducedPreview}
+            interactive
+            clickSwirl
+          />
+          <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center p-4 text-center">
+            <span
+              className="rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-xs"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 82%, transparent)',
+                borderColor: 'var(--ds-border-default)',
+                color: 'var(--ds-text-primary)',
+              }}
+            >
+              移动或点击画布触发流体漩涡 · 当前色板：{currentGrain.label}
             </span>
           </div>
         </div>

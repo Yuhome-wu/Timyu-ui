@@ -108,5 +108,6 @@ export { BorderBeam } from '@/components/ui/border-beam';
 export { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 export { RippleButton } from '@/components/ui/ripple-button';
 export { default as ShapeGrid } from '@/components/ui/shape-grid';
+export { default as Grainient } from '@/components/ui/grainient';
 
 export { Icon as IconifyIcon } from '@iconify/react';
