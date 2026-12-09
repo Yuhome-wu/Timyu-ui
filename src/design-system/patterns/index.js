@@ -9,6 +9,9 @@ export { default as NotificationPopover } from './NotificationPopover.jsx';
 export { default as CommandCombobox } from './CommandCombobox.jsx';
 export { default as SearchableSelect } from './SearchableSelect.jsx';
 export { default as FloatingSidebar } from './FloatingSidebar.jsx';
+export { default as MorphingDialog } from './MorphingDialog.jsx';
+export { default as MorphingPopover } from './MorphingPopover.jsx';
+export { default as SpringDrawer } from './SpringDrawer.jsx';
 export {
   default as CursorFeedbackToast,
   createCursorFeedbackBus,

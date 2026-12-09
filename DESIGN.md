@@ -1,13 +1,13 @@
-# My Design System V1.0 — 个人通用前端设计规范
+# My Design System V1.1 — TimYu'ui 个人通用前端设计规范
 
 > **硬性优先级红线（最高约束）**：
 > **`截图复现任务 > 项目特有规范 > 个人通用规范`**
 >
-> 本文档仅约束新建前端项目与通用页面开发。凡以**截图高保真复现**为目标的任务，本通用规范自动让位，严格服从目标截图与该项目专属规范。
+> 本文档约束新建前端项目、个人组件库演进与通用页面开发。凡以**截图高保真复现**为目标的任务，本通用规范自动让位，严格服从目标截图与该项目专属规范。
 >
 > - 首个完整参考案例（Dashboard 简体中文高保真复现）专属规范已独立归档至：[docs/cases/dashboard-zh-repro/DESIGN.md](docs/cases/dashboard-zh-repro/DESIGN.md)。
-> - 实时设计系统文档站入口：`/playground`（10 大板块，Hash 锚点导航）。
-> - 单一令牌数据源：`src/design-system/tokens/index.js` + `src/design-system/tokens/tokens.css`，由 `npm run verify:tokens` 自动校验。
+> - 实时展示库入口：`TimYu'ui`（11 大板块，Hash 锚点导航，独立全高 `FloatingSidebar` 架构）。
+> - 单一令牌数据源：`src/design-system/tokens/index.js` + `src/design-system/tokens/tokens.css`（`:root` 浅色 + `.dark` 深色），由 `npm run verify:tokens` 自动校验。
 
 ---
 
@@ -16,7 +16,7 @@
 | 编号 | 议题 | V1.0 定稿方案 | 边界说明 |
 | --- | --- | --- | --- |
 | 1 | Token 共存策略 | 双轨隔离（`--ds-*` 语义令牌层 + 镜像校验脚本） | 不修改 `src/styles/dashboard.css` 一行代码；`scripts/verify-tokens.mjs` 保证 46 项值镜像 0 漂移 |
-| 2 | 暗色模式 | **方案 2：V1.0 仅规范 Light Canonical** | Dashboard 现有 `.dark .dashboard-root` 原样保留并标为「V1.0 实验扩展」，排期 V2 正式标准化 |
+| 2 | 暗色模式 | **V1.1 浅 / 深双轨语义令牌** | `tokens.css` 同时提供 `:root`（Light）与 `.dark`（Dark）完整 `--ds-*` 语义覆写，由 `verify-tokens.mjs` 强制校验无孤立变量；组件、图表与浮层全自动适配 |
 | 3 | 视觉验收工具 | 直连已连通的 **Chrome DevTools MCP** | 不回退至其他无头工具；通过截图与 `getComputedStyle` 校验 |
 | 4 | 类型系统 | 保持纯 JS（`jsconfig.json` + `.jsx`）+ JSDoc | 通过 `@typedef` / `@param` 保证跨项目可读性与 IDE 提示，不引入 TS |
 | 5 | 字体托管策略 | 本地自托管 `maple-medium.woff2` + Google Fonts 回退 | 不下载全量 `Noto Sans SC` 子集；离线环境自动回退系统无衬线字体 |
@@ -146,18 +146,28 @@
 | 环形进度 `AnimatedCircularProgressBar` | `strokeWidth: 7`，`gapPercent: 0`，CSS 变量传色，仅过渡 `stroke-dasharray, transform` | 禁止 `transition: all` 避免视图切换闪烁 |
 | 指针轻提示 `CursorFeedbackToast` | 锚定指针上方 `14px`（自动防溢出、忽略 `(0,0)` 合成事件）；`0.14s` 进 → `1.0–1.2s` 停 → `0.45s` 上浮 `10px` 缓出 | 最多同屏 2 条 |
 
+### 6.2 浮层与弹出交互规范（V1.1 新增 · 吸收 Motion Primitives / Vaul / Base UI 精髓）
+
+以「克制的物理弹簧 + 低透明毛玻璃材质 + 空间连续性」为核心，兼容浅色与深色模式，杜绝生硬淡入与花哨霓虹：
+
+| 浮层类型 | 核心交互与动效参数 | 材质与阴影规范 | 无障碍与降级 |
+| --- | --- | --- | --- |
+| **Morphing Dialog（原地变形弹窗）** | 触发卡片与展开弹窗共享 `layoutId`，点击触发器原地长成浮层；标题/图标使用 `layout="position"` 平滑位移；弹簧 `{ type: 'spring', bounce: 0.05, duration: 0.25 }`（或 `stiffness: 240, damping: 26`） | 毛玻璃遮罩（浅色 `bg-white/75 backdrop-blur-xs`，深色 `dark:bg-black/55 backdrop-blur-xs`）+ 双层低透明投影 `--ds-shadow-popover` + `1px` 细边 | 支持 `Esc` 与点击遮罩关闭、焦点回退；`prefers-reduced-motion` 下关闭位移动画仅保留淡入淡出 |
+| **Morphing Popover（原地变形气泡）** | 触发按钮与展开气泡共享 `layoutId`，弹簧 `{ type: 'spring', bounce: 0.08, duration: 0.30 }`；内容采用 Linear/Vercel 风格微模糊进出场 `opacity: 0, filter: 'blur(8px)' → opacity: 1, filter: 'blur(0px)'`（`0.22s easeOut`） | 磨砂半透卡面（`color-mix(in srgb, var(--ds-surface-card) 92%, transparent)` + `backdrop-blur-md`）+ 双层柔和投影 | 点击外部或 `Esc` 关闭；减少动态下跳过 `blur` 滤镜过渡 |
+| **Spring Drawer（手势物理抽屉）** | 基于 `motion/react` 手势拖拽（底部/右侧），内置顶部/侧边拖拽把手（handle），支持 1:1 跟手拖拽与松手速度/位移阈值自动关闭或弹回（弹簧 `stiffness: 340, damping: 32`） | 毛玻璃遮罩 + `20px` 顶部圆角 + `--ds-surface-card` 实体层与细边 | 支持 `Esc` / 遮罩点击 / 按钮关闭；减少动态下直接切入切出 |
+| **Dropdown Menu & Tooltip（触发源方向缩放）** | 绑定 Radix `--radix-*-content-transform-origin` 从触发器方向微缩放（`scale(0.95) → scale(1)`，`150ms–180ms` 可中途打断）；下拉菜单项支持清晰悬停高亮与右侧快捷键对齐 | 磨砂半透容器（`backdrop-blur-md`）+ `--ds-border-default` 1px 细边 + 双层低透明投影；Tooltip 延迟 `200ms` | 保留 Radix 完整键盘导航与 `aria-*` 语义 |
+
 ---
 
 ## 7. 组件资产清单与纳入标准
 
-- **待选模板（已入库，可直接取用）**：
-  - 基础原语（`src/design-system/primitives/`）：Shadcn UI 全部 20 项（`Button`、`Checkbox`、`Command`、`Dialog`、`DropdownMenu`、`Popover`、`Tooltip`、`Card`、`Input`、`Switch`、`Select`、`Tabs`、`Progress`、`Skeleton`、`Slider`、`Sheet`、`Table`、`ScrollArea`、`Calendar`、`Sonner`）+ Magic UI 全部 8 项 + `@iconify/react`。
-  - 解耦组合组件（`src/design-system/patterns/`，零业务文案）：`StatKpiCard`、`SectionCardHeading`、`MetricListRow`、`NotificationPopover`、`CommandCombobox`、`SearchableSelect`、`CursorFeedbackToast`、`EChartCard`。
-- **不纳入通用库（附原因）**：
+- **已入库通用组件（可直接取用）**：
+  - 基础原语（`src/design-system/primitives/`）：Shadcn UI 全部 20 项 + Magic UI 全部 8 项 + React Bits 动态背景 2 项（`ShapeGrid`、`Grainient`）+ `@iconify/react`。
+  - 解耦组合组件（`src/design-system/patterns/`，零业务文案）：`StatKpiCard`、`SectionCardHeading`、`MetricListRow`、`NotificationPopover`、`CommandCombobox`、`SearchableSelect`、`FloatingSidebar`、`MorphingDialog`、`MorphingPopover`、`SpringDrawer`、`CursorFeedbackToast`、`EChartCard`。
+- **隔离归档（不混入通用库）**：
   - `CustomerPortraitArt`（案例专属插画）；
   - Dashboard 内联 SVG 坐标（归档为规范 B）；
-  - Dashboard 业务文案与固定指标（隔离于 `src/data/dashboardData.js`，演示数据放 `src/design-system/fixtures/`）；
-  - 完整暗色主题规范（V1.0 保留为 Dashboard 实验扩展，V2 统一制定）。
+  - Dashboard 业务文案与固定指标（隔离于 `src/data/dashboardData.js`，演示数据放 `src/design-system/fixtures/`）。
 
 ---
 

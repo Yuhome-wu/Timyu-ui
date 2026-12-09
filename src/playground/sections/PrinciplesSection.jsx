@@ -26,7 +26,7 @@ const QUICK_STATS = [
   },
   {
     id: 'patterns',
-    count: '9',
+    count: '12',
     label: '组合组件',
     icon: Layers,
     tone: { bg: 'var(--ds-accent-blue-soft)', fg: 'var(--ds-accent-blue)' },

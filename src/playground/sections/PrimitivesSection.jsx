@@ -1,14 +1,10 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { toast as sonnerToast } from 'sonner';
 import {
   Bell,
   Calendar as CalendarIcon,
-  Layers,
-  MessageSquare,
   MoreHorizontal,
-  PanelRight,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import {
   Button,
@@ -25,24 +21,16 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+  DialogClose,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
   IconifyIcon,
   Input,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   Progress,
   ScrollArea,
   Select,
@@ -50,12 +38,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
   Skeleton,
   Slider,
   Switch,
@@ -75,9 +57,10 @@ import {
 } from '../../design-system/primitives/index.js';
 import {
   ICONIFY_GALLERY_FIXTURES,
+  OVERLAY_FIXTURES,
   TABLE_FIXTURES,
 } from '../../design-system/fixtures/components.fixtures.js';
-import { dsFeedbackToast } from '../../design-system/patterns/CursorFeedbackToast.jsx';
+import { MorphingDialog, MorphingPopover, SpringDrawer, dsFeedbackToast } from '../../design-system/patterns/index.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
 
 export default function PrimitivesSection() {
@@ -227,160 +210,22 @@ export default function PrimitivesSection() {
         </div>
       </ComponentPreviewBox>
 
-      {/* 2. Overlays: Dialog, Sheet, Popover, DropdownMenu, Tooltip */}
       <ComponentPreviewBox
         title="浮层与弹出交互"
-        description="Dialog / Sheet / Popover / DropdownMenu / Tooltip"
+        description="共享布局弹窗、快捷备注、双向手势抽屉、菜单与工具栏提示。"
         usage={[
-          'Dialog 用于二次确认；Sheet 用于侧边抽屉；Popover 承载轻信息浮层；DropdownMenu 承载操作菜单；Tooltip 延迟 200ms。',
-          'TooltipTrigger asChild 包裹含自有 onClick 的组件时，需使用外层 span 或合并事件。',
+          '弹窗与气泡共享 layoutId，弹窗由 Radix 管理焦点。抽屉从把手拖动，松手后关闭或回弹。',
+          '菜单快捷键为排版示例。TooltipTrigger 包裹带 onClick 的按钮时需合并事件或使用外层 span。',
         ]}
         params={[
-          { param: '--ds-radius-inner', value: '10px', note: '浮层容器圆角' },
-          { param: '--ds-shadow-popover', value: 'var(--ds-shadow-popover)', note: '自适应明暗浮层投影' },
-          { param: '--ds-z-dropdown / modal', value: '50 / 60', note: '统一浮层层级' },
+          { param: 'layout spring', value: 'Dialog 0.28s / Popover 0.30s' },
+          { param: 'drawer spring', value: 'stiffness 340 / damping 32' },
+          { param: '--ds-shadow-popover', value: '浅 / 深双层柔和投影' },
         ]}
-        code={`import { Dialog, DialogTrigger, DialogContent, Sheet, Popover, DropdownMenu, Tooltip } from '@/design-system/primitives';`}
+        code={`import { MorphingDialog, MorphingPopover, SpringDrawer } from '@/design-system/patterns';
+import { DropdownMenu, Tooltip } from '@/design-system/primitives';`}
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {/* Dialog Tile */}
-          <div
-            className="flex flex-col items-center justify-between gap-3 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4 text-center"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
-            <span
-              className="grid size-9 place-items-center rounded-[var(--ds-radius-control)]"
-              style={{ backgroundColor: 'var(--ds-accent-teal-soft)', color: 'var(--ds-accent-teal)' }}
-            >
-              <Layers className="size-4" strokeWidth={1.7} />
-            </span>
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button size="sm" variant="outline" className="w-full bg-[var(--ds-surface-soft)] text-xs">
-                  Dialog 弹窗
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>确认配置变更</DialogTitle>
-                  <DialogDescription>
-                    通用二次确认弹窗，支持 ESC 与遮罩关闭。
-                  </DialogDescription>
-                </DialogHeader>
-                <DialogFooter>
-                  <Button size="sm" onClick={() => dsFeedbackToast.success('已确认提交')}>
-                    确认提交
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          {/* Sheet Tile */}
-          <div
-            className="flex flex-col items-center justify-between gap-3 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4 text-center"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
-            <span
-              className="grid size-9 place-items-center rounded-[var(--ds-radius-control)]"
-              style={{ backgroundColor: 'var(--ds-accent-blue-soft)', color: 'var(--ds-accent-blue)' }}
-            >
-              <PanelRight className="size-4" strokeWidth={1.7} />
-            </span>
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button size="sm" variant="outline" className="w-full bg-[var(--ds-surface-soft)] text-xs">
-                  Sheet 抽屉
-                </Button>
-              </SheetTrigger>
-              <SheetContent>
-                <SheetHeader>
-                  <SheetTitle>侧边抽屉面板</SheetTitle>
-                  <SheetDescription>
-                    承载高级筛选或详情信息，不打断主画布结构。
-                  </SheetDescription>
-                </SheetHeader>
-              </SheetContent>
-            </Sheet>
-          </div>
-
-          {/* Popover Tile */}
-          <div
-            className="flex flex-col items-center justify-between gap-3 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4 text-center"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
-            <span
-              className="grid size-9 place-items-center rounded-[var(--ds-radius-control)]"
-              style={{ backgroundColor: 'var(--ds-accent-coral-soft)', color: 'var(--ds-accent-coral)' }}
-            >
-              <MessageSquare className="size-4" strokeWidth={1.7} />
-            </span>
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button size="sm" variant="outline" className="w-full bg-[var(--ds-surface-soft)] text-xs">
-                  Popover 气泡
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-60 text-xs">
-                <p className="font-semibold">轻量浮层气泡</p>
-                <p className="mt-1" style={{ color: 'var(--ds-text-muted)' }}>
-                  自动适配浅/深色背景与柔和投影。
-                </p>
-              </PopoverContent>
-            </Popover>
-          </div>
-
-          {/* DropdownMenu Tile */}
-          <div
-            className="flex flex-col items-center justify-between gap-3 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4 text-center"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
-            <span
-              className="grid size-9 place-items-center rounded-[var(--ds-radius-control)]"
-              style={{ backgroundColor: 'var(--ds-accent-gold-soft)', color: 'var(--ds-accent-gold)' }}
-            >
-              <MoreHorizontal className="size-4" strokeWidth={1.7} />
-            </span>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button size="sm" variant="outline" className="w-full bg-[var(--ds-surface-soft)] text-xs">
-                  Dropdown 菜单
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuLabel>快捷操作</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => dsFeedbackToast.info('执行：查看详情')}>
-                  查看详情
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => dsFeedbackToast.info('执行：导出 JSON')}>
-                  导出 JSON
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-
-          {/* Tooltip Tile */}
-          <div
-            className="flex flex-col items-center justify-between gap-3 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4 text-center"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
-            <span
-              className="grid size-9 place-items-center rounded-[var(--ds-radius-control)]"
-              style={{ backgroundColor: 'var(--ds-surface-pill)', color: 'var(--ds-text-subtle)' }}
-            >
-              <Sparkles className="size-4" strokeWidth={1.7} />
-            </span>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button size="sm" variant="secondary" className="w-full text-xs">
-                  Tooltip 提示
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>200ms 延迟语义提示</TooltipContent>
-            </Tooltip>
-          </div>
-        </div>
+        <OverlayScenarios />
       </ComponentPreviewBox>
 
       {/* 3. Feedback, Tabs, Card, Skeleton & Sonner */}
@@ -634,6 +479,160 @@ import { toast } from 'sonner';
           ))}
         </div>
       </ComponentPreviewBox>
+    </div>
+  );
+}
+
+const overlaySceneClass = 'flex min-h-36 min-w-0 flex-col justify-between gap-4 rounded-(--ds-radius-card) border border-(--ds-border-default) bg-(--ds-surface-soft) p-4';
+const overlayLabelClass = 'text-sm font-semibold text-(--ds-text-primary)';
+
+function OverlayScenarios() {
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [savedNote, setSavedNote] = useState('');
+  const [selectedTools, setSelectedTools] = useState([]);
+  const { dialog, note, drawer, menu, toolbar } = OVERLAY_FIXTURES;
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <div className={overlaySceneClass}>
+        <h4 className={overlayLabelClass}>原地变形弹窗</h4>
+        <MorphingDialog
+          title={dialog.title}
+          description={dialog.description}
+          icon={
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-(--ds-accent-teal-soft) text-(--ds-text-primary)">
+              <IconifyIcon icon="lucide:clipboard-check" width={19} height={19} />
+            </span>
+          }
+          badge={
+            <span className="whitespace-nowrap rounded-full bg-(--ds-surface-pill) px-2 py-1 text-xs text-(--ds-text-subtle)">
+              {dialog.status}
+            </span>
+          }
+        >
+          <dl className="my-5 divide-y divide-(--ds-border-default) rounded-lg border border-(--ds-border-default) bg-(--ds-surface-soft) px-3 text-sm">
+            {dialog.details.map(({ label, value }) => (
+              <div key={label} className="flex justify-between gap-3 py-2.5">
+                <dt className="text-(--ds-text-muted)">{label}</dt>
+                <dd className="text-right font-medium">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="flex justify-end gap-2">
+            <DialogClose asChild><Button variant="outline" size="sm">返回</Button></DialogClose>
+            <DialogClose asChild>
+              <Button size="sm" onClick={() => dsFeedbackToast.success('评审已确认')}>确认评审</Button>
+            </DialogClose>
+          </div>
+        </MorphingDialog>
+      </div>
+
+      <div className={overlaySceneClass}>
+        <h4 className={overlayLabelClass}>快捷备注</h4>
+        <div className="space-y-2">
+          <MorphingPopover
+            label={note.label}
+            open={noteOpen}
+            onOpenChange={setNoteOpen}
+            trigger={<><IconifyIcon icon="lucide:message-square-plus" width={16} height={16} />{note.label}</>}
+          >
+            <form onSubmit={(event) => {
+              event.preventDefault();
+              const value = String(new FormData(event.currentTarget).get('note')).trim();
+              if (!value) return;
+              setSavedNote(value);
+              setNoteOpen(false);
+            }}>
+              <label className="block space-y-2 text-sm font-medium">
+                <span>备注</span>
+                <Input name="note" required pattern={'.*\\S.*'} maxLength={80} placeholder={note.placeholder} defaultValue={savedNote} />
+              </label>
+              <div className="mt-3 flex justify-end">
+                <Button type="submit" size="sm">保存</Button>
+              </div>
+            </form>
+          </MorphingPopover>
+          <div role="status" className="wrap-anywhere text-xs text-(--ds-text-muted)">
+            {savedNote && <><span className="sr-only">{note.saved} </span>{savedNote}</>}
+          </div>
+        </div>
+      </div>
+
+      <div className={overlaySceneClass}>
+        <h4 className={overlayLabelClass}>手势抽屉</h4>
+        <div className="flex flex-wrap gap-2">
+          {drawer.entries.map(({ direction, label, icon, gesture }) => (
+            <SpringDrawer
+              key={direction}
+              direction={direction}
+              title={label}
+              description={gesture}
+              trigger={
+                <Button variant="outline" size="sm">
+                  <IconifyIcon icon={icon} width={16} height={16} />
+                  {label}
+                </Button>
+              }
+            >
+              <fieldset className="my-5 space-y-2">
+                <legend className="mb-2 text-sm font-medium">筛选条件</legend>
+                {drawer.filters.map((filter) => (
+                  <label key={filter} className="flex cursor-pointer items-center gap-2 rounded-lg border border-(--ds-border-default) px-3 py-2.5 text-sm">
+                    <Checkbox />{filter}
+                  </label>
+                ))}
+              </fieldset>
+              <DialogClose asChild><Button size="sm">完成</Button></DialogClose>
+            </SpringDrawer>
+          ))}
+        </div>
+      </div>
+
+      <div className={overlaySceneClass}>
+        <h4 className={overlayLabelClass}>操作菜单与工具提示</h4>
+        <div className="inline-flex w-fit items-center gap-1 rounded-lg border border-(--ds-border-default) bg-(--ds-surface-card) p-1" role="group" aria-label="快捷工具">
+          {toolbar.map(({ label, icon }) => {
+            const selected = selectedTools.includes(label);
+            return (
+              <Tooltip key={icon}>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant={selected ? 'secondary' : 'ghost'}
+                    size="icon-sm"
+                    aria-label={label}
+                    aria-pressed={selected}
+                    onClick={() => setSelectedTools((current) => selected ? current.filter((item) => item !== label) : [...current, label])}
+                  >
+                    <IconifyIcon icon={icon} width={16} height={16} />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent sideOffset={8}>{label}</TooltipContent>
+              </Tooltip>
+            );
+          })}
+          <div className="mx-0.5 h-5 border-l border-(--ds-border-default)" aria-hidden="true" />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm">
+                <MoreHorizontal aria-hidden="true" className="size-4" />更多
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" sideOffset={8} className="w-44">
+              <DropdownMenuLabel>文档操作</DropdownMenuLabel>
+              {menu.map(({ label, icon, hint, variant }) => (
+                <Fragment key={icon}>
+                  {variant === 'destructive' && <DropdownMenuSeparator />}
+                  <DropdownMenuItem variant={variant} onSelect={() => dsFeedbackToast.info(`已选择${label}`)}>
+                    <IconifyIcon icon={icon} width={16} height={16} />
+                    {label}
+                    <DropdownMenuShortcut aria-hidden="true">{hint}</DropdownMenuShortcut>
+                  </DropdownMenuItem>
+                </Fragment>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
     </div>
   );
 }

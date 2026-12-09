@@ -54,7 +54,7 @@ export default function PatternsSection({ onNavigate }) {
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-bold tracking-tight">07. 组合组件</h1>
-      {/* AI-NOTE: 源码位于 src/design-system/patterns/（9 项解耦模式），零业务文案耦合，演示数据统一在 fixtures/ */}
+      {/* AI-NOTE: 12 项解耦模式位于 src/design-system/patterns/。MorphingDialog、MorphingPopover、SpringDrawer 的演示见 #primitives；演示数据统一在 fixtures/。 */}
 
       {/* 1. StatKpiCard */}
       <ComponentPreviewBox

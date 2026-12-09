@@ -5,6 +5,40 @@
  * under `src/design-system/patterns/`.
  */
 
+export const OVERLAY_FIXTURES = {
+  dialog: {
+    title: '发布检查清单',
+    status: '待确认',
+    description: '确认发布范围与检查状态后，即可完成本次评审。',
+    details: [
+      { label: '版本', value: 'v1.1.0' },
+      { label: '范围', value: '组件文档与示例' },
+      { label: '检查', value: '构建与令牌校验通过' },
+    ],
+  },
+  note: {
+    label: '添加备注',
+    placeholder: '填写一条简短备注',
+    saved: '备注已保存',
+  },
+  drawer: {
+    entries: [
+      { direction: 'bottom', label: '底部手势抽屉', icon: 'lucide:panel-bottom', gesture: '向下拖动把手关闭。' },
+      { direction: 'right', label: '右侧抽屉', icon: 'lucide:panel-right', gesture: '向右拖动把手关闭。' },
+    ],
+    filters: ['仅显示未完成', '包含近期变更'],
+  },
+  menu: [
+    { label: '编辑', icon: 'lucide:pencil', hint: '⌘E' },
+    { label: '复制', icon: 'lucide:copy', hint: '⌘D' },
+    { label: '移除', icon: 'lucide:trash-2', hint: '⌫', variant: 'destructive' },
+  ],
+  toolbar: [
+    { label: '固定', icon: 'lucide:pin' },
+    { label: '收藏', icon: 'lucide:bookmark' },
+  ],
+};
+
 export const KPI_FIXTURES = [
   {
     id: 'active-workspaces',

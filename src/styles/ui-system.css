@@ -102,56 +102,50 @@
   }
 }
 
-[data-slot="dropdown-menu-content"],
-[data-slot="popover-content"] {
-  border-color: #e5e7eb;
-  border-radius: 10px;
-  box-shadow: 0 10px 28px -8px rgba(24, 24, 27, 0.1), 0 2px 6px -2px rgba(24, 24, 27, 0.04);
+@layer components {
+  .ds-overlay-surface {
+    border-color: var(--ds-border-default);
+    background-color: color-mix(in srgb, var(--ds-surface-card) 92%, transparent);
+    color: var(--ds-text-primary);
+    box-shadow: var(--ds-shadow-popover);
+    @apply backdrop-blur-md;
+  }
+
+  .ds-overlay-scrim {
+    @apply bg-white/75 backdrop-blur-xs dark:bg-black/55;
+  }
+
+  .ds-overlay-close {
+    @apply inline-grid size-8 cursor-pointer place-items-center rounded-md text-(--ds-text-muted) hover:bg-(--ds-surface-hover) hover:text-(--ds-text-primary) focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+
+  .ds-overlay-zoom:is([data-state="open"], [data-state="instant-open"], [data-state="delayed-open"]) {
+    animation: ds-overlay-enter 160ms ease-out;
+  }
+
+  .ds-overlay-zoom[data-state="closed"] {
+    animation: ds-overlay-exit 150ms ease-in;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-overlay-zoom[data-state] {
+      animation: none;
+    }
+  }
+
+  .ds-tooltip-arrow {
+    fill: color-mix(in srgb, var(--ds-surface-card) 92%, transparent);
+  }
 }
 
-.dark [data-slot="dropdown-menu-content"],
-.dark [data-slot="popover-content"] {
-  background-color: #18181b;
-  border-color: #27272a;
-  color: #f4f4f5;
-  box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.55), 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+@keyframes ds-overlay-enter {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
 }
 
-[data-slot="dropdown-menu-content"] {
-  padding: 4px;
-}
-
-[data-slot="dropdown-menu-label"] {
-  padding: 5px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #68686f;
-}
-
-.dark [data-slot="dropdown-menu-label"] {
-  color: #a1a1aa;
-}
-
-[data-slot="dropdown-menu-item"] {
-  padding: 6px 8px;
-  border-radius: 6px;
-  font-size: 13px;
-  line-height: 1.35;
-  color: #18181b;
-  cursor: pointer;
-}
-
-.dark [data-slot="dropdown-menu-item"] {
-  color: #f4f4f5;
-}
-
-[data-slot="dropdown-menu-separator"] {
-  margin: 4px -4px;
-  background-color: #f1f5f9;
-}
-
-.dark [data-slot="dropdown-menu-separator"] {
-  background-color: #27272a;
+@keyframes ds-overlay-exit {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.95); }
 }
   ::view-transition-old(root), ::view-transition-new(root) {
     animation: none;
