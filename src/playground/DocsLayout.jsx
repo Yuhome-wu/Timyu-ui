@@ -80,9 +80,8 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
 
   return (
     <div
-      className="min-h-screen"
+      className="min-h-screen bg-[color-mix(in_srgb,var(--ds-surface-pill)_85%,var(--ds-border-default))] dark:bg-[var(--ds-surface-page)]"
       style={{
-        backgroundColor: 'var(--ds-surface-page)',
         color: 'var(--ds-text-primary)',
         fontFamily: 'var(--ds-font-sans)',
         fontVariantNumeric: 'tabular-nums',
@@ -229,14 +228,18 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
         )}
       />
 
-      {/* Main Content Canvas */}
+      {/* Right Twin Island: Main Content Canvas */}
       <div
-        className={`transition-[padding] duration-200 ease-out ${
+        className={`transition-[padding] duration-250 ease-out lg:py-5 lg:pr-5 ${
           collapsed ? 'lg:pl-[108px]' : 'lg:pl-[290px]'
         }`}
       >
-        <div className="mx-auto max-w-[1120px] px-4 py-5 sm:px-8 lg:py-6">
-          <main className="min-w-0 space-y-5 pb-12">{children}</main>
+        <div
+          className="min-h-[calc(100vh-56px)] bg-[var(--ds-surface-page)] dark:bg-[color-mix(in_srgb,var(--ds-surface-card)_60%,var(--ds-surface-page))] lg:min-h-[calc(100vh-40px)] lg:rounded-[22px] lg:border lg:border-[var(--ds-border-default)] lg:shadow-[0_14px_38px_-14px_rgba(24,24,27,0.08),0_2px_10px_-2px_rgba(24,24,27,0.03)] dark:lg:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.45),0_2px_12px_-2px_rgba(0,0,0,0.28)]"
+        >
+          <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-7 lg:px-9 lg:py-8">
+            <main className="min-w-0 space-y-5 pb-10">{children}</main>
+          </div>
         </div>
       </div>
     </div>
