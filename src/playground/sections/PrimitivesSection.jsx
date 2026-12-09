@@ -87,7 +87,7 @@ export default function PrimitivesSection() {
         <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
           统一从{' '}
           <code style={{ fontFamily: 'var(--ds-font-mono)' }}>src/design-system/primitives/index.js</code>{' '}
-          导出，不引入新 UI 库。除「不纳入」清单外，其余组件全部作为设计库待选模板开放取用。
+          导出，覆盖表单控件、浮层交互、数据表格与双图标体系，开箱即用。
         </p>
       </div>
 
@@ -269,7 +269,7 @@ export default function PrimitivesSection() {
       {/* 3. Feedback & Data Display (Pending business acceptance) */}
       <ComponentPreviewBox
         title="反馈、数据表与选择器（Tabs / Slider / Progress / Skeleton / Table / ScrollArea / Command / Calendar / Sonner）"
-        description="已在文档站完成渲染与交互验证，可直接作为待选模板取用。"
+        description="涵盖进度反馈、骨架占位、数据表格、命令检索与日期选择，支持浅/深色自动适配。"
         usage={[
           '页面级系统通知可使用 Sonner；高频点击微交互优先使用组合组件 CursorFeedbackToast（指针上方 14px）。',
           '数据表外层配合 ScrollArea 限制可视高度，表头与数值列遵循 tabular-nums 右对齐。',
@@ -410,52 +410,6 @@ export default function PrimitivesSection() {
           ))}
         </div>
       </ComponentPreviewBox>
-
-      {/* 5. Component Inclusion / Exclusion Matrix */}
-      <section
-        className="rounded-[var(--ds-radius-card)] border p-5"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <h2 className="text-sm font-semibold">V1.0 组件资产清单（待选模板 / 不纳入）</h2>
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="rounded-[var(--ds-radius-inner)] border p-4" style={{ borderColor: 'var(--ds-border-default)' }}>
-            <span
-              className="inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold"
-              style={{ backgroundColor: 'var(--ds-accent-teal-soft)', color: 'var(--ds-accent-teal)' }}
-            >
-              待选模板（{COMPONENT_ADOPTION_MATRIX.templates.length} 项）
-            </span>
-            <ul className="mt-3 space-y-2 text-xs">
-              {COMPONENT_ADOPTION_MATRIX.templates.map((it) => (
-                <li key={it.name}>
-                  <p className="font-semibold">{it.name}</p>
-                  <p style={{ color: 'var(--ds-text-muted)' }}>{it.note}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-[var(--ds-radius-inner)] border p-4" style={{ borderColor: 'var(--ds-border-default)' }}>
-            <span
-              className="inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold"
-              style={{ backgroundColor: 'var(--ds-accent-coral-soft)', color: 'var(--ds-accent-coral)' }}
-            >
-              不纳入通用库（{COMPONENT_ADOPTION_MATRIX.excluded.length} 项）
-            </span>
-            <ul className="mt-3 space-y-2 text-xs">
-              {COMPONENT_ADOPTION_MATRIX.excluded.map((it) => (
-                <li key={it.name}>
-                  <p className="font-semibold">{it.name}</p>
-                  <p style={{ color: 'var(--ds-text-muted)' }}>{it.reason}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

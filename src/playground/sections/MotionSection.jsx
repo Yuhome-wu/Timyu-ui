@@ -66,7 +66,7 @@ export default function MotionSection({ onNavigate }) {
           'BlurFade 用于首屏区块错峰入场（0.30–0.32s、位移 3–4px、模糊 3–4px），单页错峰总耗时控制在 0.5s 内。',
           'BorderBeam 同屏最多出现 2 处（borderWidth 1.4px，duration 9.5–11s），在减少动态模式下直接隐藏。',
           'AnimatedCircularProgressBar 使用 CSS 变量传色并仅过渡 stroke-dasharray/transform，杜绝视图切换闪烁。',
-          'AnimatedThemeToggler 为参考案例的 V1.0 实验暗色扩展（View Transition 圆形扩散），正式多主题规范排期 V2。',
+          'AnimatedThemeToggler 支持基于 View Transition API 的圆形扩散明暗切换，并自动记忆主题偏好。',
         ]}
         params={[
           { param: 'BlurFade', value: '0.32s / offset 4px / blur 4px', note: '区块入场节奏' },

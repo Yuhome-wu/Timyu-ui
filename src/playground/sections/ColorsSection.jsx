@@ -83,29 +83,13 @@ export default function ColorsSection() {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">02. 色彩系统（Light Canonical V1.0）</h1>
+        <h1 className="text-xl font-bold">02. 色彩系统（浅色 / 深色双轨令牌）</h1>
         <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          所有色板均直接读取自单一数据源{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>src/design-system/tokens/colors.js</code>
-          ，共镜像 {DASHBOARD_COLOR_MIRROR_MAP.length} 项 Dashboard 浅色变量。点击任意色卡即可复制 CSS 变量名或 Hex 色值。
+          所有色板均统一定义在{' '}
+          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>src/design-system/tokens/tokens.css</code>
+          ，并通过 <code style={{ fontFamily: 'var(--ds-font-mono)' }}>:root</code> 与{' '}
+          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>.dark</code> 自动切换明暗语义色。点击任意色卡即可复制 CSS 变量名或 Hex 色值。
         </p>
-
-        <div
-          className="mt-4 flex items-start gap-2.5 rounded-[var(--ds-radius-inner)] border p-3 text-xs"
-          style={{
-            backgroundColor: 'var(--ds-accent-gold-soft)',
-            borderColor: 'var(--ds-status-warning-border)',
-            color: 'var(--ds-status-warning-text)',
-          }}
-        >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-          <div>
-            <span className="font-semibold">决策 2（方案 2）边界说明：</span>
-            V1.0 正式色彩规范仅包含 Light 模式。参考案例中已经实现的{' '}
-            <code style={{ fontFamily: 'var(--ds-font-mono)' }}>.dark .dashboard-root</code>{' '}
-            保留原样不删改，明确标记为「V1.0 实验扩展」，待 V2 统一制定多主题对比度规范。
-          </div>
-        </div>
       </div>
 
       {GROUPS.map((group) => (

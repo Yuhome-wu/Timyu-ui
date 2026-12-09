@@ -2,44 +2,14 @@ import { useState } from 'react';
 import { Check, Copy, Code2, Info, SlidersHorizontal } from 'lucide-react';
 import { dsFeedbackToast } from '../design-system/patterns/CursorFeedbackToast.jsx';
 
-const STATUS_BADGE_MAP = {
-  template: {
-    label: '待选模板',
-    bg: 'var(--ds-accent-teal-soft)',
-    color: 'var(--ds-accent-teal)',
-  },
-  pattern: {
-    label: '组合组件',
-    bg: 'var(--ds-accent-blue-soft)',
-    color: 'var(--ds-accent-blue)',
-  },
-  spec: {
-    label: '规范模块',
-    bg: 'var(--ds-surface-pill)',
-    color: 'var(--ds-text-subtle)',
-  },
-};
-
 /**
- * Standardized Documentation Showcase Card.
- * Every component block delivers:
- * 1) Live preview, 2) Interactive state controls, 3) Usage guidance,
- * 4) Design parameters table, 5) Copyable code example.
- *
- * @param {Object} props
- * @param {string} props.title
- * @param {string} [props.description]
- * @param {'template' | 'pattern' | 'spec'} [props.status='template']
- * @param {import('react').ReactNode} [props.controls]
- * @param {import('react').ReactNode} props.children
- * @param {string[]} [props.usage]
- * @param {Array<{ param: string, value: string, note?: string }>} [props.params]
- * @param {string} [props.code]
+ * Standardized UI Library Showcase Card.
+ * Delivers live preview, interactive controls, usage guidance,
+ * design parameters table, and copyable code example.
  */
 export default function ComponentPreviewBox({
   title,
   description,
-  status = 'template',
   controls,
   children,
   usage = [],
@@ -48,8 +18,6 @@ export default function ComponentPreviewBox({
 }) {
   const [activeTab, setActiveTab] = useState('usage');
   const [copied, setCopied] = useState(false);
-
-  const badge = STATUS_BADGE_MAP[status] || STATUS_BADGE_MAP.spec;
 
   const handleCopy = async () => {
     if (!code) return;
@@ -77,20 +45,12 @@ export default function ComponentPreviewBox({
         style={{ borderColor: 'var(--ds-border-default)' }}
       >
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3
-              className="text-[15px] font-semibold leading-[1.35]"
-              style={{ color: 'var(--ds-text-primary)' }}
-            >
-              {title}
-            </h3>
-            <span
-              className="inline-flex items-center rounded-full px-2 py-[2px] text-[11px] font-medium"
-              style={{ backgroundColor: badge.bg, color: badge.color }}
-            >
-              {badge.label}
-            </span>
-          </div>
+          <h3
+            className="text-[15px] font-semibold leading-[1.35]"
+            style={{ color: 'var(--ds-text-primary)' }}
+          >
+            {title}
+          </h3>
           {description ? (
             <p className="mt-1 text-xs" style={{ color: 'var(--ds-text-muted)' }}>
               {description}
@@ -203,7 +163,7 @@ export default function ComponentPreviewBox({
                   </li>
                 ))
               ) : (
-                <li>遵循 Light Canonical V1.0 令牌，避免硬编码色值与业务耦合文案。</li>
+                <li>统一基于 --ds-* 语义令牌构建，支持浅色与深色模式自动适配。</li>
               )}
             </ul>
           ) : null}
