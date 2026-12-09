@@ -104,7 +104,7 @@ function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 
                   {isHovered && !isActive ? (
                     <motion.span
                       layoutId={`floating-sidebar-hover-${layoutScope}`}
-                      className="absolute inset-0 rounded-[11px] bg-zinc-900/[0.06] shadow-[0_6px_16px_-6px_rgba(24,24,27,0.14)] dark:bg-white/[0.08] dark:shadow-[0_8px_18px_-6px_rgba(0,0,0,0.5)]"
+                      className="absolute inset-0 rounded-[11px] border border-[#2ca59d]/35 bg-[#2ca59d]/[0.14] shadow-[0_6px_18px_-6px_rgba(44,165,157,0.30)] dark:border-[#2ca59d]/45 dark:bg-[#2ca59d]/[0.22] dark:shadow-[0_8px_22px_-6px_rgba(44,165,157,0.40)]"
                       transition={{ type: 'spring', stiffness: 380, damping: 28, mass: 0.7 }}
                     />
                   ) : null}
@@ -113,10 +113,9 @@ function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 
                   {isActive ? (
                     <motion.span
                       layoutId={`floating-sidebar-active-${layoutScope}`}
-                      className="absolute inset-0 rounded-[11px] border shadow-[0_6px_16px_-6px_rgba(24,24,27,0.14),0_1px_3px_rgba(24,24,27,0.06)] dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.6)]"
+                      className="absolute inset-0 rounded-[11px] border border-[#2ca59d]/45 shadow-[0_8px_20px_-6px_rgba(24,24,27,0.14),0_2px_6px_-2px_rgba(44,165,157,0.16)] dark:border-[#2ca59d]/50 dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.65)]"
                       style={{
                         backgroundColor: 'var(--ds-surface-card)',
-                        borderColor: 'var(--ds-border-default)',
                       }}
                       transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                     >
@@ -144,11 +143,11 @@ function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 
                   </span>
                   {!collapsed ? (
                     <span
-                      className="relative z-10 shrink-0 text-[10px] transition-colors"
+                      className="relative z-10 shrink-0 text-[10px] font-semibold transition-colors"
                       style={{
                         color:
                           isActive || isHovered
-                            ? 'var(--ds-text-primary)'
+                            ? 'var(--ds-accent-teal)'
                             : 'var(--ds-text-muted)',
                         fontFamily: 'var(--ds-font-mono)',
                       }}
