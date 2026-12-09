@@ -53,10 +53,8 @@ export default function LayoutSection() {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">05. 布局、响应式与表面系统</h1>
-        <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          基于居中最大宽度 {LAYOUT_TOKENS.maxWidth}（有效内容区 {LAYOUT_TOKENS.contentWidth}）的无侧边栏三行网格模板，配合 4 级圆角、1px 细灰边与克制悬停阴影。
-        </p>
+        <h1 className="text-xl font-bold">05. 布局与响应式</h1>
+        {/* AI-NOTE: 居中最大宽度 1280px（有效内容区 1224px）三行栅格模板，4 级圆角、1px 细边与克制悬停阴影 */}
       </div>
 
       {/* Interactive Breakpoint Simulator */}

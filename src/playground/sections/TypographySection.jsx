@@ -16,15 +16,8 @@ export default function TypographySection() {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">03. 字体排版与等宽数字</h1>
-        <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          遵循决策 5：保留本地自托管{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>maple-medium.woff2</code>{' '}
-          （2.41 MB）作为首选字体，外链 Google Fonts{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>Inter + Noto Sans SC</code>{' '}
-          作为网络回退，并全局启用{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>font-variant-numeric: tabular-nums</code>。
-        </p>
+        <h1 className="text-xl font-bold">03. 字体排版</h1>
+        {/* AI-NOTE: 本地自托管 maple-medium.woff2 (2.41 MB) 为首选字体，Google Fonts Inter + Noto Sans SC 回退，全局启用 tabular-nums */}
 
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <div

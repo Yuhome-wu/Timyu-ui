@@ -60,14 +60,8 @@ export default function PatternsSection({ onNavigate }) {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">07. 组合组件（解耦复用模式 × 9）</h1>
-        <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          源码位于{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>src/design-system/patterns/</code>
-          ，严格零业务文案耦合；所有演示指标统一来自{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>src/design-system/fixtures/</code>
-          ，并由 <code style={{ fontFamily: 'var(--ds-font-mono)' }}>verify-tokens.mjs</code> 自动巡检防泄漏。
-        </p>
+        <h1 className="text-xl font-bold">07. 组合组件</h1>
+        {/* AI-NOTE: 源码位于 src/design-system/patterns/（9 项解耦模式），零业务文案耦合，演示数据统一在 fixtures/ */}
       </div>
 
       {/* 1. StatKpiCard */}

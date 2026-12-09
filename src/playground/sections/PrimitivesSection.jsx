@@ -83,12 +83,8 @@ export default function PrimitivesSection() {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">06. 基础组件（Shadcn UI × 20 + Iconify）</h1>
-        <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          统一从{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>src/design-system/primitives/index.js</code>{' '}
-          导出，覆盖表单控件、浮层交互、数据表格与双图标体系，开箱即用。
-        </p>
+        <h1 className="text-xl font-bold">06. 基础组件</h1>
+        {/* AI-NOTE: 统一从 src/design-system/primitives/index.js 导出 Shadcn UI (20) + Iconify，覆盖表单、浮层、表格与图标 */}
       </div>
 
       {/* 1. Button & Form Controls */}

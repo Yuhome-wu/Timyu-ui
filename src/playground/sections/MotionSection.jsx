@@ -33,12 +33,8 @@ export default function MotionSection({ onNavigate }) {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">09. 交互与动画规范（Magic UI × 8 + Motion）</h1>
-        <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          动效目标为「克制的材质反馈与数据变化可视化」，严禁过度弹跳或干扰阅读。所有组件统一遵循{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>MotionConfig reducedMotion=&quot;user&quot;</code>{' '}
-          与 CSS <code style={{ fontFamily: 'var(--ds-font-mono)' }}>prefers-reduced-motion</code> 降级红线。
-        </p>
+        <h1 className="text-xl font-bold">09. 交互与动画</h1>
+        {/* AI-NOTE: Magic UI × 8 + Motion；所有组件统一遵循 MotionConfig reducedMotion="user" 与 prefers-reduced-motion 降级红线 */}
       </div>
 
       {/* 1. Magic UI 8-Component Showcase */}
@@ -342,10 +338,7 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
             <Wand2 className="size-4" />
           </span>
           <div>
-            <p className="text-sm font-semibold">Background Studio · 动态背景工坊</p>
-            <p className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
-              Shape Grid、Grainient 等 React Bits 动态背景已独立至专属调参工作台，支持 Presets 与实时导出 JSX。
-            </p>
+            <p className="text-sm font-semibold">Background Studio</p>
           </div>
         </div>
         <Button

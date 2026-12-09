@@ -48,10 +48,8 @@ export default function SpacingSection() {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">04. 间距系统（4px 基准节奏）</h1>
-        <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          基础间距严格遵循 4px 步进；下表将「已有设计事实（4px–28px）」与「建议新增（32px–48px）」分离呈现，避免混淆。
-        </p>
+        <h1 className="text-xl font-bold">04. 间距系统</h1>
+        {/* AI-NOTE: 基础间距遵循 4px 步进，分离呈现核心事实（4px–28px）与大留白扩展（32px–48px） */}
       </div>
 
       {/* Existing Facts */}

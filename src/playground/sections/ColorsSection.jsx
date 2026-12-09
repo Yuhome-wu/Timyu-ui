@@ -83,13 +83,8 @@ export default function ColorsSection() {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">02. 色彩系统（浅色 / 深色双轨令牌）</h1>
-        <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          所有色板均统一定义在{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>src/design-system/tokens/tokens.css</code>
-          ，并通过 <code style={{ fontFamily: 'var(--ds-font-mono)' }}>:root</code> 与{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>.dark</code> 自动切换明暗语义色。点击任意色卡即可复制 CSS 变量名或 Hex 色值。
-        </p>
+        <h1 className="text-xl font-bold">02. 色彩系统</h1>
+        {/* AI-NOTE: 所有色板均统一定义在 src/design-system/tokens/tokens.css，通过 :root 与 .dark 自动切换明暗语义色 */}
       </div>
 
       {GROUPS.map((group) => (

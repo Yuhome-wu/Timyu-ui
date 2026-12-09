@@ -326,7 +326,7 @@ export default function BackgroundStudioSection() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold">10. Background Studio · 动态背景工坊</h1>
+              <h1 className="text-xl font-bold">10. Background Studio</h1>
               <span
                 className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
                 style={{
@@ -337,12 +337,7 @@ export default function BackgroundStudioSection() {
                 React Bits × {STUDIO_ITEMS.length}
               </span>
             </div>
-            <p
-              className="mt-1.5 text-xs leading-[1.6]"
-              style={{ color: 'var(--ds-text-muted)' }}
-            >
-              独立背景调参工作台：实时预览预设与自定义参数，点击右上角「复制 JSX」即可直接粘贴到业务 Hero、登录页或展示卡片中。
-            </p>
+            {/* AI-NOTE: 独立背景调参工作台，支持 Presets、实时调参与一键复制 JSX */}
           </div>
 
           {/* Background Picker Pills */}

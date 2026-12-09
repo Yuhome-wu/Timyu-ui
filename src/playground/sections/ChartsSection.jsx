@@ -23,18 +23,13 @@ export default function ChartsSection() {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">08. 图表设计规范（双规严格隔离）</h1>
-        <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          为防止通用图表标准污染高保真截图复现坐标，图表规范严格拆分为两条独立体系：
-          <strong style={{ color: 'var(--ds-text-primary)' }}> 规范 A（面向复用的 ECharts SVG 通用规范）</strong>
-          与{' '}
-          <strong style={{ color: 'var(--ds-text-primary)' }}>规范 B（Dashboard 手绘内联 SVG 归档规格）</strong>。
-        </p>
+        <h1 className="text-xl font-bold">08. 图表组件</h1>
+        {/* AI-NOTE: 通用图表统一走规范 A（EChartCard + createBaseChartOption, renderer: 'svg'）；规范 B Dashboard 手绘内联 SVG 仅归档于 charts.fixtures.js & docs/cases/dashboard-zh-repro/ */}
       </div>
 
       {/* NORM A: Reusable ECharts SVG */}
       <ComponentPreviewBox
-        title="规范 A · ECharts (SVG) 通用复用图表规范"
+        title="ECharts (SVG) 图表套件"
         description="所有新项目数据可视化默认经由 EChartCard + createBaseChartOption() 渲染，强制 SVG 输出、ResizeObserver 自适应与演示数据标识。"
         controls={
           <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
@@ -69,11 +64,7 @@ import { NORM_A_AREA_OPTION } from '@/design-system/fixtures/charts.fixtures';
   isDemoData
 />`}
       >
-        <div className="mb-3 flex items-center gap-2 text-xs" style={{ color: 'var(--ds-accent-teal)' }}>
-          <ShieldCheck className="size-4" />
-          <span>以下 3 张示例均使用独立 fixtures 演示数据，与参考案例指标完全解耦。</span>
-        </div>
-
+        {/* AI-NOTE: 以下 3 张示例均使用独立 fixtures 演示数据，与参考案例指标完全解耦 */}
         <div className="grid gap-4 xl:grid-cols-3">
           <EChartCard
             key={`area-${simulateReducedMotion}`}
@@ -105,84 +96,7 @@ import { NORM_A_AREA_OPTION } from '@/design-system/fixtures/charts.fixtures';
         </div>
       </ComponentPreviewBox>
 
-      {/* NORM B: Dashboard Hand-Crafted Inline SVG Archive */}
-      <section
-        className="rounded-[var(--ds-radius-card)] border p-5"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Archive className="size-4" style={{ color: 'var(--ds-accent-coral)' }} />
-            <h2 className="text-sm font-semibold">
-              规范 B · Dashboard 手绘内联 SVG 复现规格（只读归档）
-            </h2>
-          </div>
-          <span
-            className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
-            style={{
-              backgroundColor: 'var(--ds-accent-coral-soft)',
-              color: 'var(--ds-accent-coral)',
-            }}
-          >
-            仅归档 · 禁止混入规范 A
-          </span>
-        </div>
-
-        <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
-          以下硬编码坐标系、柱长与半径来源于 300×270 参考截图高保真复现任务，完整原文归档于{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>docs/cases/dashboard-zh-repro/DESIGN.md</code>{' '}
-          与{' '}
-          <code style={{ fontFamily: 'var(--ds-font-mono)' }}>backup/index.html</code>，供溯源核对，不作为新项目默认参数。
-        </p>
-
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr
-                className="border-b"
-                style={{
-                  borderColor: 'var(--ds-border-default)',
-                  color: 'var(--ds-text-muted)',
-                }}
-              >
-                <th className="py-2 pr-3 font-medium">归档图形</th>
-                <th className="py-2 pr-3 font-medium">固有坐标系</th>
-                <th className="py-2 pr-3 font-medium">几何参数</th>
-                <th className="py-2 pr-3 font-medium">视觉风格</th>
-                <th className="py-2 font-medium">原样硬编码数据</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y" style={{ borderColor: 'var(--ds-border-default)' }}>
-              {NORM_B_DASHBOARD_SVG_ARCHIVE.map((item) => (
-                <tr key={item.id}>
-                  <td className="py-2.5 pr-3 font-semibold whitespace-nowrap">{item.name}</td>
-                  <td
-                    className="py-2.5 pr-3 whitespace-nowrap"
-                    style={{ fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-accent-blue)' }}
-                  >
-                    {item.viewBox}
-                  </td>
-                  <td className="py-2.5 pr-3" style={{ color: 'var(--ds-text-subtle)' }}>
-                    {item.plotArea}
-                  </td>
-                  <td className="py-2.5 pr-3" style={{ color: 'var(--ds-text-muted)' }}>
-                    {item.styling}
-                  </td>
-                  <td
-                    className="py-2.5"
-                    style={{ fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-text-muted)' }}
-                  >
-                    {item.hardcodedValues}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      {/* AI-NOTE: Chart Norm B (Dashboard Hand-Crafted Inline SVG Archive) is preserved in `src/design-system/fixtures/charts.fixtures.js` (`NORM_B_DASHBOARD_SVG_ARCHIVE`) for AI/engineering reference only, hidden from visual UI showcase. */}
     </div>
   );
 }
