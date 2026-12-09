@@ -113,16 +113,8 @@ export default function ColorsSection() {
   };
 
   return (
-    <div className="space-y-6">
-      <div
-        className="rounded-[var(--ds-radius-card)] border p-6"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <h1 className="text-xl font-bold">02. 色彩系统</h1>
-      </div>
+    <div className="space-y-5">
+      <h1 className="text-xl font-bold tracking-tight">02. 色彩系统</h1>
 
       {/* Row 1: 2-Column Bento (Surface + Text/Border) */}
       <div className="grid gap-5 xl:grid-cols-2">

@@ -45,17 +45,9 @@ export default function LayoutSection() {
   const activeBp = BREAKPOINT_PRESETS.find((b) => b.id === bpId) || BREAKPOINT_PRESETS[0];
 
   return (
-    <div className="space-y-6">
-      <div
-        className="rounded-[var(--ds-radius-card)] border p-6"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <h1 className="text-xl font-bold">05. 布局与响应式</h1>
-        {/* AI-NOTE: 居中最大宽度 1280px（有效内容区 1224px）三行栅格模板，4 级圆角、1px 细边与克制悬停阴影 */}
-      </div>
+    <div className="space-y-5">
+      <h1 className="text-xl font-bold tracking-tight">05. 布局与响应式</h1>
+      {/* AI-NOTE: 居中最大宽度 1280px（有效内容区 1224px）三行栅格模板，4 级圆角、1px 细边与克制悬停阴影 */}
 
       {/* Interactive Breakpoint Simulator */}
       <section

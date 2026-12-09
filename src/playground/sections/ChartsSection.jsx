@@ -15,17 +15,9 @@ export default function ChartsSection() {
   const [simulateReducedMotion, setSimulateReducedMotion] = useState(false);
 
   return (
-    <div className="space-y-6">
-      <div
-        className="rounded-[var(--ds-radius-card)] border p-6"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <h1 className="text-xl font-bold">08. 图表组件</h1>
-        {/* AI-NOTE: 通用图表统一走规范 A（EChartCard + createBaseChartOption, renderer: 'svg'）；规范 B Dashboard 手绘内联 SVG 仅归档于 charts.fixtures.js & docs/cases/dashboard-zh-repro/ */}
-      </div>
+    <div className="space-y-5">
+      <h1 className="text-xl font-bold tracking-tight">08. 图表组件</h1>
+      {/* AI-NOTE: 通用图表统一走规范 A（EChartCard + createBaseChartOption, renderer: 'svg'）；规范 B Dashboard 手绘内联 SVG 仅归档于 charts.fixtures.js & docs/cases/dashboard-zh-repro/ */}
 
       {/* NORM A: Reusable ECharts SVG */}
       <ComponentPreviewBox

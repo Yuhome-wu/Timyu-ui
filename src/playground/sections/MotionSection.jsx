@@ -25,17 +25,9 @@ export default function MotionSection({ onNavigate }) {
   const [ringValue, setRingValue] = useState(72);
 
   return (
-    <div className="space-y-6">
-      <div
-        className="rounded-[var(--ds-radius-card)] border p-6"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <h1 className="text-xl font-bold">09. 交互与动画</h1>
-        {/* AI-NOTE: Magic UI × 8 + Motion；所有组件统一遵循 MotionConfig reducedMotion="user" 与 prefers-reduced-motion 降级红线 */}
-      </div>
+    <div className="space-y-5">
+      <h1 className="text-xl font-bold tracking-tight">09. 交互与动画</h1>
+      {/* AI-NOTE: Magic UI × 8 + Motion；所有组件统一遵循 MotionConfig reducedMotion="user" 与 prefers-reduced-motion 降级红线 */}
 
       {/* 1. Magic UI 8-Component Showcase */}
       <ComponentPreviewBox

@@ -96,17 +96,9 @@ export default function PrimitivesSection() {
     : '未选择';
 
   return (
-    <div className="space-y-6">
-      <div
-        className="rounded-[var(--ds-radius-card)] border p-6"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <h1 className="text-xl font-bold">06. 基础组件</h1>
-        {/* AI-NOTE: 统一从 src/design-system/primitives/index.js 导出 Shadcn UI (20) + Iconify，覆盖按钮、表单、浮层、反馈、数据表、命令检索、日历与图标 */}
-      </div>
+    <div className="space-y-5">
+      <h1 className="text-xl font-bold tracking-tight">06. 基础组件</h1>
+      {/* AI-NOTE: 统一从 src/design-system/primitives/index.js 导出 Shadcn UI (20) + Iconify，覆盖按钮、表单、浮层、反馈、数据表、命令检索、日历与图标 */}
 
       {/* 1. Buttons & Form Controls */}
       <ComponentPreviewBox

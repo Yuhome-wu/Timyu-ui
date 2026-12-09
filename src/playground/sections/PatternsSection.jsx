@@ -52,17 +52,9 @@ export default function PatternsSection({ onNavigate }) {
   ];
 
   return (
-    <div className="space-y-6">
-      <div
-        className="rounded-[var(--ds-radius-card)] border p-6"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <h1 className="text-xl font-bold">07. 组合组件</h1>
-        {/* AI-NOTE: 源码位于 src/design-system/patterns/（9 项解耦模式），零业务文案耦合，演示数据统一在 fixtures/ */}
-      </div>
+    <div className="space-y-5">
+      <h1 className="text-xl font-bold tracking-tight">07. 组合组件</h1>
+      {/* AI-NOTE: 源码位于 src/design-system/patterns/（9 项解耦模式），零业务文案耦合，演示数据统一在 fixtures/ */}
 
       {/* 1. StatKpiCard */}
       <ComponentPreviewBox

@@ -14,29 +14,19 @@ export default function TemplatesSection() {
   const [previewCase, setPreviewCase] = useState(null);
 
   return (
-    <div className="space-y-6">
-      <div
-        className="rounded-[var(--ds-radius-card)] border p-6"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-bold">11. 参考案例</h1>
-            {/* AI-NOTE: 每完成新案例在 template.fixtures.js 追加记录与截图封面即可自动上墙 */}
-          </div>
-          <span
-            className="rounded-full px-2.5 py-1 text-[11px] font-medium"
-            style={{
-              backgroundColor: 'var(--ds-accent-teal-soft)',
-              color: 'var(--ds-accent-teal)',
-            }}
-          >
-            已收录 {CASE_SHOWCASE_LIST.length} 个真实案例
-          </span>
-        </div>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-xl font-bold tracking-tight">11. 参考案例</h1>
+        {/* AI-NOTE: 每完成新案例在 template.fixtures.js 追加记录与截图封面即可自动上墙 */}
+        <span
+          className="rounded-full px-2.5 py-1 text-[11px] font-medium"
+          style={{
+            backgroundColor: 'var(--ds-accent-teal-soft)',
+            color: 'var(--ds-accent-teal)',
+          }}
+        >
+          已收录 {CASE_SHOWCASE_LIST.length} 个真实案例
+        </span>
       </div>
 
       {/* Real Cases Grid */}

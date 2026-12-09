@@ -14,16 +14,8 @@ const TYPE_SCALE_CARDS = TYPE_SPECIMEN_FIXTURES.map((item) => ({
 
 export default function TypographySection() {
   return (
-    <div className="space-y-6">
-      <div
-        className="rounded-[var(--ds-radius-card)] border p-6"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <h1 className="text-xl font-bold">03. 字体排版</h1>
-      </div>
+    <div className="space-y-5">
+      <h1 className="text-xl font-bold tracking-tight">03. 字体排版</h1>
 
       {/* Row 1: 3-Column Bento Specimens (Sans / Mono / Tabular Nums) */}
       <div className="grid gap-4 lg:grid-cols-3">

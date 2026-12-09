@@ -235,18 +235,8 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
           collapsed ? 'lg:pl-[108px]' : 'lg:pl-[290px]'
         }`}
       >
-        <div className="mx-auto max-w-[1120px] px-4 py-6 sm:px-8 lg:py-8">
-          <div className="mb-5 flex items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-1.5" style={{ color: 'var(--ds-text-muted)' }}>
-              <span>{currentMeta.group}</span>
-              <span>/</span>
-              <span className="font-medium" style={{ color: 'var(--ds-text-primary)' }}>
-                {currentMeta.index} {currentMeta.label}
-              </span>
-            </div>
-          </div>
-
-          <main className="min-w-0 space-y-6 pb-12">{children}</main>
+        <div className="mx-auto max-w-[1120px] px-4 py-5 sm:px-8 lg:py-6">
+          <main className="min-w-0 space-y-5 pb-12">{children}</main>
         </div>
       </div>
     </div>
