@@ -395,19 +395,35 @@ import { IconifyIcon } from '@/design-system/primitives';
             onCollapsedChange={setDemoCollapsed}
             mode="embedded"
             layoutScope="patterns-demo"
-            header={({ collapsed: isCol }) => (
-              <div className={`flex items-center gap-2 ${isCol ? 'justify-center' : ''}`}>
+            header={({ collapsed: isCol, toggleCollapsed }) => (
+              <button
+                type="button"
+                onClick={() => (isCol ? toggleCollapsed() : undefined)}
+                aria-label={isCol ? '展开演示侧边栏' : 'Workspace'}
+                className={`flex min-w-0 flex-1 items-center text-left ${isCol ? 'cursor-pointer' : 'cursor-default'}`}
+              >
+                <span className="flex w-[46px] shrink-0 items-center justify-center">
+                  <span
+                    className="grid size-7 shrink-0 place-items-center rounded-lg text-[11px] font-bold"
+                    style={{
+                      backgroundColor: 'var(--ds-text-primary)',
+                      color: 'var(--ds-text-inverse)',
+                    }}
+                  >
+                    UI
+                  </span>
+                </span>
                 <span
-                  className="grid size-7 shrink-0 place-items-center rounded-lg text-[11px] font-bold"
+                  aria-hidden={isCol}
+                  className="truncate whitespace-nowrap text-xs font-bold"
                   style={{
-                    backgroundColor: 'var(--ds-text-primary)',
-                    color: 'var(--ds-text-inverse)',
+                    opacity: isCol ? 0 : 1,
+                    transition: isCol ? 'opacity 90ms ease-out' : 'opacity 160ms ease-out 70ms',
                   }}
                 >
-                  UI
+                  Workspace
                 </span>
-                {!isCol ? <span className="truncate text-xs font-bold">Workspace</span> : null}
-              </div>
+              </button>
             )}
           />
           <div

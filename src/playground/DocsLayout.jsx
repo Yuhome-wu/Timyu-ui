@@ -8,6 +8,7 @@ import {
   Layers,
   Menu,
   Palette,
+  PanelLeftOpen,
   Ruler,
   Sparkles,
   Type,
@@ -22,6 +23,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { FloatingSidebar } from '@/design-system/patterns';
 
 export const DOC_SECTIONS = [
@@ -46,6 +52,7 @@ const NAV_GROUPS = ['基础规范', '组件资产', '专项工坊'];
 export default function DocsLayout({ activeSection, onSelectSection, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [brandTipOpen, setBrandTipOpen] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem('theme');
@@ -163,74 +170,120 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
         layoutScope="docs-desktop"
         ariaLabel="组件库目录"
         className="hidden lg:flex"
-        header={({ collapsed: isCollapsed }) => (
-          <button
-            type="button"
-            onClick={() => handleSelect('principles')}
-            className={`flex min-w-0 items-center gap-2.5 text-left cursor-pointer ${
-              isCollapsed ? 'justify-center' : ''
-            }`}
-          >
-            <span
-              className="grid size-8 shrink-0 place-items-center rounded-[10px] text-xs font-bold tracking-tight"
-              style={{
-                backgroundColor: 'var(--ds-text-primary)',
-                color: 'var(--ds-text-inverse)',
-              }}
-            >
-              TU
-            </span>
-            {!isCollapsed ? (
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-bold leading-none">
-                    TimYu&apos;ui
+        header={({ collapsed: isCollapsed, toggleCollapsed }) => (
+          <Tooltip open={isCollapsed && brandTipOpen}>
+            <TooltipTrigger asChild>
+              <span className="flex min-w-0 flex-1 items-center">
+                <button
+                  type="button"
+                  onPointerEnter={() => setBrandTipOpen(true)}
+                  onPointerLeave={() => setBrandTipOpen(false)}
+                  onFocus={() => setBrandTipOpen(true)}
+                  onBlur={() => setBrandTipOpen(false)}
+                  onClick={() => {
+                    setBrandTipOpen(false);
+                    if (isCollapsed) toggleCollapsed();
+                    else handleSelect('principles');
+                  }}
+                  aria-label={isCollapsed ? '展开侧边栏' : '返回设计概览'}
+                  className="group/brand flex min-w-0 flex-1 items-center text-left cursor-pointer"
+                >
+                  <span className="flex w-[46px] shrink-0 items-center justify-center">
+                    <span
+                      className="relative grid size-8 place-items-center overflow-hidden rounded-[10px] text-xs font-bold tracking-tight transition-transform duration-150 group-hover/brand:scale-105"
+                      style={{
+                        backgroundColor: 'var(--ds-text-primary)',
+                        color: 'var(--ds-text-inverse)',
+                      }}
+                    >
+                      <span
+                        className={`transition-opacity duration-150 ${
+                          isCollapsed ? 'group-hover/brand:opacity-0' : ''
+                        }`}
+                      >
+                        TU
+                      </span>
+                      {isCollapsed ? (
+                        <PanelLeftOpen
+                          aria-hidden="true"
+                          className="absolute size-4 opacity-0 transition-opacity duration-150 group-hover/brand:opacity-100"
+                          strokeWidth={1.8}
+                        />
+                      ) : null}
+                    </span>
                   </span>
-                  <span
-                    className="rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                  <div
+                    aria-hidden={isCollapsed}
+                    className="min-w-0 overflow-hidden whitespace-nowrap"
                     style={{
-                      backgroundColor: 'var(--ds-accent-teal-soft)',
-                      color: 'var(--ds-accent-teal)',
-                      fontFamily: 'var(--ds-font-mono)',
+                      opacity: isCollapsed ? 0 : 1,
+                      transition: isCollapsed
+                        ? 'opacity 90ms ease-out'
+                        : 'opacity 160ms ease-out 70ms',
                     }}
                   >
-                    v1.1
-                  </span>
-                </div>
-                <p
-                  className="mt-0.5 truncate text-[11px]"
-                  style={{ color: 'var(--ds-text-muted)' }}
-                >
-                  Personal UI Library
-                </p>
-              </div>
-            ) : null}
-          </button>
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-sm font-bold leading-none">
+                        TimYu&apos;ui
+                      </span>
+                      <span
+                        className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
+                        style={{
+                          backgroundColor: 'var(--ds-accent-teal-soft)',
+                          color: 'var(--ds-accent-teal)',
+                          fontFamily: 'var(--ds-font-mono)',
+                        }}
+                      >
+                        v1.1
+                      </span>
+                    </div>
+                    <p
+                      className="mt-0.5 truncate text-[11px]"
+                      style={{ color: 'var(--ds-text-muted)' }}
+                    >
+                      Personal UI Library
+                    </p>
+                  </div>
+                </button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={10}>
+              展开侧边栏
+            </TooltipContent>
+          </Tooltip>
         )}
         footer={({ collapsed: isCollapsed }) => (
-          <>
-            {!isCollapsed ? (
-              <span className="text-xs font-medium" style={{ color: 'var(--ds-text-muted)' }}>
-                明暗外观
-              </span>
-            ) : null}
-            <AnimatedThemeToggler
-              aria-label="切换浅色与深色模式"
-              title="切换浅色 / 深色模式"
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--ds-radius-control)] border transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer [&_svg]:size-4"
+          <div className="flex w-full items-center">
+            <span className="flex w-[46px] shrink-0 items-center justify-center">
+              <AnimatedThemeToggler
+                aria-label="切换浅色与深色模式"
+                title="切换浅色 / 深色模式"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--ds-radius-control)] border transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer [&_svg]:size-4"
+                style={{
+                  borderColor: 'var(--ds-border-default)',
+                  backgroundColor: 'var(--ds-surface-card)',
+                  color: 'var(--ds-text-primary)',
+                }}
+              />
+            </span>
+            <span
+              aria-hidden={isCollapsed}
+              className="truncate whitespace-nowrap text-xs font-medium"
               style={{
-                borderColor: 'var(--ds-border-default)',
-                backgroundColor: 'var(--ds-surface-card)',
-                color: 'var(--ds-text-primary)',
+                color: 'var(--ds-text-muted)',
+                opacity: isCollapsed ? 0 : 1,
+                transition: isCollapsed ? 'opacity 90ms ease-out' : 'opacity 160ms ease-out 70ms',
               }}
-            />
-          </>
+            >
+              明暗外观
+            </span>
+          </div>
         )}
       />
 
-      {/* Right Twin Island: Main Content Canvas */}
+      {/* Right Twin Island: Main Content Canvas (matched 240ms cubic-bezier(0.2, 0, 0, 1) glide) */}
       <div
-        className={`transition-[padding] duration-250 ease-out lg:py-5 lg:pr-5 ${
+        className={`transition-[padding] duration-[240ms] ease-[cubic-bezier(0.2,0,0,1)] lg:py-5 lg:pr-5 ${
           collapsed ? 'lg:pl-[108px]' : 'lg:pl-[290px]'
         }`}
       >
