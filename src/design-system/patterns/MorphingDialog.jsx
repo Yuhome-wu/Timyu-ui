@@ -19,12 +19,18 @@ const fade = { duration: 0.16, ease: 'easeOut' };
 
 /** @param {MorphingDialogProps} props */
 export default function MorphingDialog({
-  title, description, icon, badge, children, layoutId = 'surface', closeLabel = '关闭',
+  title,
+  description,
+  icon,
+  badge,
+  children,
+  layoutId = 'dialog-surface',
+  closeLabel = '关闭',
 }) {
   const [open, setOpen] = useState(false);
   const instanceId = useId();
   const reducedMotion = useReducedMotion();
-  const sharedId = reducedMotion ? undefined : layoutId;
+  const sharedId = reducedMotion ? undefined : `${instanceId}-${layoutId}`;
   const titleId = sharedId && `${sharedId}-title`;
   const iconId = sharedId && `${sharedId}-icon`;
   const badgeId = sharedId && `${sharedId}-badge`;
@@ -33,23 +39,48 @@ export default function MorphingDialog({
     <MotionConfig reducedMotion="user">
       <LayoutGroup id={instanceId}>
         <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger asChild>
-            <motion.button
-              type="button"
-              layoutId={sharedId}
-              transition={{ layout: spring }}
-              style={{ borderRadius: 14 }}
-              className="flex min-h-20 w-full cursor-pointer items-center gap-3 border border-(--ds-border-default) bg-(--ds-surface-card) p-3 text-left text-(--ds-text-primary) shadow-xs outline-offset-4 transition-colors hover:border-(--ds-border-hover) hover:bg-(--ds-surface-soft)"
+          {/* Only attach layoutId to Trigger while closed so only ONE node owns each layoutId at a time */}
+          {open ? (
+            <div
+              aria-hidden="true"
+              className="invisible flex min-h-20 w-full items-center gap-3 rounded-[14px] border p-3"
             >
-              {icon && <motion.span layoutId={iconId} layout="position">{icon}</motion.span>}
-              <motion.span layoutId={titleId} layout="position" className="min-w-0 flex-1 text-sm font-semibold">
-                {title}
-              </motion.span>
-              {badge && <motion.span layoutId={badgeId} layout="position">{badge}</motion.span>}
-            </motion.button>
-          </Dialog.Trigger>
+              {icon ? <span>{icon}</span> : null}
+              <span className="min-w-0 flex-1 text-sm font-semibold">{title}</span>
+              {badge ? <span>{badge}</span> : null}
+            </div>
+          ) : (
+            <Dialog.Trigger asChild>
+              <motion.button
+                type="button"
+                layoutId={sharedId}
+                transition={{ layout: spring }}
+                style={{ borderRadius: 14 }}
+                className="flex min-h-20 w-full cursor-pointer items-center gap-3 border border-(--ds-border-default) bg-(--ds-surface-card) p-3 text-left text-(--ds-text-primary) shadow-xs outline-offset-4 transition-colors hover:border-(--ds-border-hover) hover:bg-(--ds-surface-soft)"
+              >
+                {icon ? (
+                  <motion.span layoutId={iconId} layout="position">
+                    {icon}
+                  </motion.span>
+                ) : null}
+                <motion.span
+                  layoutId={titleId}
+                  layout="position"
+                  className="min-w-0 flex-1 text-sm font-semibold"
+                >
+                  {title}
+                </motion.span>
+                {badge ? (
+                  <motion.span layoutId={badgeId} layout="position">
+                    {badge}
+                  </motion.span>
+                ) : null}
+              </motion.button>
+            </Dialog.Trigger>
+          )}
+
           <AnimatePresence initial={false}>
-            {open && (
+            {open ? (
               <Dialog.Portal key="dialog" forceMount>
                 <Dialog.Overlay asChild>
                   <motion.div
@@ -72,13 +103,25 @@ export default function MorphingDialog({
                       className="pointer-events-auto relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain border border-(--ds-border-default) bg-(--ds-surface-card) p-6 text-(--ds-text-primary) shadow-(--ds-shadow-popover) outline-none"
                     >
                       <div className="flex flex-wrap items-center gap-3 pr-9">
-                        {icon && <motion.span layoutId={iconId} layout="position">{icon}</motion.span>}
+                        {icon ? (
+                          <motion.span layoutId={iconId} layout="position">
+                            {icon}
+                          </motion.span>
+                        ) : null}
                         <Dialog.Title asChild>
-                          <motion.h2 layoutId={titleId} layout="position" className="text-lg font-semibold">
+                          <motion.h2
+                            layoutId={titleId}
+                            layout="position"
+                            className="text-lg font-semibold"
+                          >
                             {title}
                           </motion.h2>
                         </Dialog.Title>
-                        {badge && <motion.span layoutId={badgeId} layout="position">{badge}</motion.span>}
+                        {badge ? (
+                          <motion.span layoutId={badgeId} layout="position">
+                            {badge}
+                          </motion.span>
+                        ) : null}
                       </div>
                       <Dialog.Description className="mt-3 text-sm text-(--ds-text-muted)">
                         {description}
@@ -94,7 +137,7 @@ export default function MorphingDialog({
                   </Dialog.Content>
                 </div>
               </Dialog.Portal>
-            )}
+            ) : null}
           </AnimatePresence>
         </Dialog.Root>
       </LayoutGroup>
