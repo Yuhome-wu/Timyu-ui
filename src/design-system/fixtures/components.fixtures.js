@@ -150,11 +150,12 @@ export const SEARCHABLE_SELECT_FIXTURES = {
 };
 
 export const TABLE_FIXTURES = [
-  { name: 'StatKpiCard', category: '数据展示', status: '待选模板', density: '168px 最小高' },
-  { name: 'SectionCardHeading', category: '卡片结构', status: '待选模板', density: '16px 标题 / 12px 副标' },
-  { name: 'MetricListRow', category: '列表行', status: '待选模板', density: '44px / 52px 行高' },
-  { name: 'NotificationPopover', category: '浮层通知', status: '待选模板', density: '320px 浮层宽' },
-  { name: 'EChartCard', category: '数据可视化', status: '待选模板', density: 'SVG 矢量渲染' },
+  { name: 'StatKpiCard', category: '数据展示', status: '已入库', density: '168px 最小高' },
+  { name: 'SectionCardHeading', category: '卡片结构', status: '已入库', density: '16px 标题 / 12px 副标' },
+  { name: 'MetricListRow', category: '列表行', status: '已入库', density: '44px / 52px 行高' },
+  { name: 'NotificationPopover', category: '浮层通知', status: '已入库', density: '320px 浮层宽' },
+  { name: 'FloatingSidebar', category: '导航架构', status: '已入库', density: '254px / 72px 折叠' },
+  { name: 'EChartCard', category: '数据可视化', status: '已入库', density: 'SVG 矢量渲染' },
 ];
 
 export const ICONIFY_GALLERY_FIXTURES = [

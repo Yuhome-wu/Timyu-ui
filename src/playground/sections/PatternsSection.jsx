@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BarChart3, Boxes, Compass, Layers, Settings } from 'lucide-react';
 import {
   Button,
   IconifyIcon,
@@ -6,6 +7,7 @@ import {
 } from '../../design-system/primitives/index.js';
 import {
   CommandCombobox,
+  FloatingSidebar,
   MetricListRow,
   NotificationPopover,
   SearchableSelect,
@@ -28,6 +30,26 @@ export default function PatternsSection({ onNavigate }) {
   const [rowDensity, setRowDensity] = useState('compact');
   const [useAnimList, setUseAnimList] = useState(true);
   const [favoriteAnimal, setFavoriteAnimal] = useState('');
+  const [demoNavId, setDemoNavId] = useState('overview');
+  const [demoCollapsed, setDemoCollapsed] = useState(false);
+
+  const demoSidebarGroups = [
+    {
+      label: '工作台',
+      items: [
+        { id: 'overview', label: '空间概览', badge: '01', icon: Compass },
+        { id: 'components', label: '组件资产', badge: '02', icon: Boxes },
+        { id: 'patterns', label: '组合模式', badge: '03', icon: Layers },
+      ],
+    },
+    {
+      label: '分析与配置',
+      items: [
+        { id: 'analytics', label: '数据图表', badge: '04', icon: BarChart3 },
+        { id: 'settings', label: '外观设置', badge: '05', icon: Settings },
+      ],
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -38,7 +60,7 @@ export default function PatternsSection({ onNavigate }) {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h1 className="text-xl font-bold">07. 组合组件（解耦复用模式 × 8）</h1>
+        <h1 className="text-xl font-bold">07. 组合组件（解耦复用模式 × 9）</h1>
         <p className="mt-1.5 text-xs leading-[1.6]" style={{ color: 'var(--ds-text-muted)' }}>
           源码位于{' '}
           <code style={{ fontFamily: 'var(--ds-font-mono)' }}>src/design-system/patterns/</code>
@@ -331,6 +353,81 @@ import { IconifyIcon } from '@/design-system/primitives';
               onNavigate?.(item.id);
             }}
           />
+        </div>
+      </ComponentPreviewBox>
+
+      {/* 6. FloatingSidebar */}
+      <ComponentPreviewBox
+        title="FloatingSidebar · 磁吸浮动侧边栏"
+        description="全高独立悬浮导航壳：支持整栏悬停浮起、指针径向追光、高对比青绿磁吸滑行浮标、选中项独立浮卡与一键折叠窄栏（本站左侧栏即由本组件驱动）。"
+        controls={
+          <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+            <Switch checked={demoCollapsed} onCheckedChange={setDemoCollapsed} />
+            <span style={{ color: 'var(--ds-text-muted)' }}>折叠图标窄栏</span>
+          </label>
+        }
+        usage={[
+          'mode="fixed" 用于全屏应用外壳（fixed top-5 bottom-5 left-5）；mode="embedded" 可直接嵌入局部预览或分栏容器。',
+          '同屏存在多个实例时通过 layoutScope 隔离 layoutId 命名空间，防止磁吸滑行浮标跨容器串轨。',
+          'header 与 footer 支持 render function（({ collapsed }) => ...），折叠态自动隐藏文字并弹出 Tooltip。',
+        ]}
+        params={[
+          { param: 'width', value: '254px / 72px (collapsed)', note: '250ms 平滑宽度过渡' },
+          { param: 'radius', value: '22px', note: '大圆角悬浮面板 + 磨砂半透底' },
+          { param: 'hoverPill', value: '22% 青绿半透底 + 60% 细边', note: '弹簧 stiffness 360 / damping 26' },
+          { param: 'panelLift', value: 'y: -5px / scale: 1.006', note: '悬停整体微浮起 + 投影加深 + 追光' },
+        ]}
+        code={`import { FloatingSidebar } from '@/design-system/patterns';
+
+<FloatingSidebar
+  groups={navGroups}
+  activeId={activeId}
+  onSelect={setActiveId}
+  mode="fixed"
+  layoutScope="app-nav"
+  header={({ collapsed }) => <BrandLogo compact={collapsed} />}
+  footer={({ collapsed }) => <ThemeToggle compact={collapsed} />}
+/>`}
+      >
+        <div className="flex min-h-[420px] items-stretch gap-5 p-2">
+          <FloatingSidebar
+            groups={demoSidebarGroups}
+            activeId={demoNavId}
+            onSelect={(id) => {
+              setDemoNavId(id);
+              dsFeedbackToast.info(`切换导航项：${id}`);
+            }}
+            collapsed={demoCollapsed}
+            onCollapsedChange={setDemoCollapsed}
+            mode="embedded"
+            layoutScope="patterns-demo"
+            header={({ collapsed: isCol }) => (
+              <div className={`flex items-center gap-2 ${isCol ? 'justify-center' : ''}`}>
+                <span
+                  className="grid size-7 shrink-0 place-items-center rounded-lg text-[11px] font-bold"
+                  style={{
+                    backgroundColor: 'var(--ds-text-primary)',
+                    color: 'var(--ds-text-inverse)',
+                  }}
+                >
+                  UI
+                </span>
+                {!isCol ? <span className="truncate text-xs font-bold">Workspace</span> : null}
+              </div>
+            )}
+          />
+          <div
+            className="flex flex-1 flex-col justify-center rounded-[var(--ds-radius-card)] border border-dashed p-6 text-center"
+            style={{
+              borderColor: 'var(--ds-border-default)',
+              backgroundColor: 'var(--ds-surface-card)',
+            }}
+          >
+            <p className="text-sm font-semibold">当前激活视图：{demoNavId}</p>
+            <p className="mt-1.5 text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+              把鼠标在左侧嵌入式 FloatingSidebar 上下划动，体验高对比磁吸滑行浮标、整栏浮起追光与一键折叠效果。
+            </p>
+          </div>
         </div>
       </ComponentPreviewBox>
     </div>

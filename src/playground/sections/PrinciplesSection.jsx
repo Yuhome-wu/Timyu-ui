@@ -19,7 +19,7 @@ const QUICK_STATS = [
   },
   {
     id: 'patterns',
-    count: '8',
+    count: '9',
     label: '业务组合模式',
     desc: '零业务耦合、直接传参复用',
     icon: Layers,

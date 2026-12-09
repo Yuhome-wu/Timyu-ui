@@ -8,6 +8,7 @@ export { default as MetricListRow } from './MetricListRow.jsx';
 export { default as NotificationPopover } from './NotificationPopover.jsx';
 export { default as CommandCombobox } from './CommandCombobox.jsx';
 export { default as SearchableSelect } from './SearchableSelect.jsx';
+export { default as FloatingSidebar } from './FloatingSidebar.jsx';
 export {
   default as CursorFeedbackToast,
   createCursorFeedbackBus,
