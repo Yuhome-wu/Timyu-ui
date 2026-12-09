@@ -158,7 +158,7 @@ export default function PrinciplesSection({ onNavigate }) {
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className="group rounded-[var(--ds-radius-card)] border p-5 text-left transition-[border-color,box-shadow] duration-150 hover:border-[var(--ds-border-hover)] hover:shadow-[var(--ds-shadow-card-hover)] cursor-pointer"
+              className="group rounded-[var(--ds-radius-card)] border p-5 text-left transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-[var(--ds-border-hover)] hover:shadow-[var(--ds-shadow-card-hover)] cursor-pointer"
               style={{
                 backgroundColor: 'var(--ds-surface-card)',
                 borderColor: 'var(--ds-border-default)',

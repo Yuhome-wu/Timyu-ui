@@ -48,8 +48,14 @@ export const DOC_SECTIONS = [
 const NAV_GROUPS = ['基础规范', '组件资产', '专项工坊'];
 
 function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 'desktop' }) {
+  const [hoveredId, setHoveredId] = useState(null);
+
   return (
-    <nav aria-label="组件库目录" className={collapsed ? 'space-y-3' : 'space-y-5'}>
+    <nav
+      aria-label="组件库目录"
+      className={collapsed ? 'space-y-3' : 'space-y-5'}
+      onPointerLeave={() => setHoveredId(null)}
+    >
       {NAV_GROUPS.map((groupName) => (
         <div key={groupName}>
           {!collapsed ? (
@@ -65,52 +71,85 @@ function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 
               style={{ backgroundColor: 'var(--ds-border-default)' }}
             />
           )}
-          <ul className="space-y-0.5">
+          <ul className="space-y-1">
             {DOC_SECTIONS.filter((s) => s.group === groupName).map((sec) => {
               const Icon = sec.icon;
               const isActive = sec.id === activeSection;
+              const isHovered = sec.id === hoveredId;
               const linkNode = (
                 <motion.a
                   href={`#${sec.id}`}
+                  onPointerEnter={() => setHoveredId(sec.id)}
+                  onFocus={() => setHoveredId(sec.id)}
                   onClick={(e) => {
                     e.preventDefault();
                     onSelect(sec.id);
                   }}
                   aria-current={isActive ? 'page' : undefined}
-                  whileHover={{ x: collapsed ? 0 : 3, y: -1 }}
-                  whileTap={{ scale: 0.985 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                  className={`group relative flex items-center rounded-[10px] text-xs transition-colors hover:bg-[var(--ds-surface-row-hover)] ${
-                    collapsed ? 'justify-center p-2.5' : 'justify-between gap-2 px-2.5 py-2'
+                  whileHover={{ x: collapsed ? 0 : 4, y: -1.5 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+                  className={`group relative flex items-center rounded-[11px] text-xs transition-colors ${
+                    collapsed ? 'justify-center p-2.5' : 'justify-between gap-2 px-3 py-2'
                   }`}
                   style={{
-                    color: isActive ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
+                    color:
+                      isActive || isHovered
+                        ? 'var(--ds-text-primary)'
+                        : 'var(--ds-text-subtle)',
                     fontWeight: isActive ? 600 : 500,
                   }}
                 >
+                  {/* Magnetic Fluid Hover Pill that glides smoothly between items */}
+                  {isHovered && !isActive ? (
+                    <motion.span
+                      layoutId={`floating-sidebar-hover-${layoutScope}`}
+                      className="absolute inset-0 rounded-[11px] bg-zinc-900/[0.06] shadow-[0_6px_16px_-6px_rgba(24,24,27,0.14)] dark:bg-white/[0.08] dark:shadow-[0_8px_18px_-6px_rgba(0,0,0,0.5)]"
+                      transition={{ type: 'spring', stiffness: 380, damping: 28, mass: 0.7 }}
+                    />
+                  ) : null}
+
+                  {/* Elevated Active Tile + Spring Teal Indicator */}
                   {isActive ? (
                     <motion.span
                       layoutId={`floating-sidebar-active-${layoutScope}`}
-                      className="absolute inset-0 rounded-[10px]"
-                      style={{ backgroundColor: 'var(--ds-surface-pill)' }}
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    />
+                      className="absolute inset-0 rounded-[11px] border shadow-[0_6px_16px_-6px_rgba(24,24,27,0.14),0_1px_3px_rgba(24,24,27,0.06)] dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.6)]"
+                      style={{
+                        backgroundColor: 'var(--ds-surface-card)',
+                        borderColor: 'var(--ds-border-default)',
+                      }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                    >
+                      {!collapsed ? (
+                        <span
+                          className="absolute top-1/2 left-1 h-4 w-[3px] -translate-y-1/2 rounded-full"
+                          style={{ backgroundColor: 'var(--ds-accent-teal)' }}
+                        />
+                      ) : null}
+                    </motion.span>
                   ) : null}
+
                   <span className="relative z-10 flex min-w-0 items-center gap-2.5">
                     <Icon
-                      className="size-4 shrink-0 transition-transform duration-150 group-hover:scale-110"
+                      className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-115 group-hover:-rotate-3"
                       strokeWidth={1.7}
                       style={{
-                        color: isActive ? 'var(--ds-accent-teal)' : 'var(--ds-text-muted)',
+                        color:
+                          isActive || isHovered
+                            ? 'var(--ds-accent-teal)'
+                            : 'var(--ds-text-muted)',
                       }}
                     />
                     {!collapsed ? <span className="truncate">{sec.label}</span> : null}
                   </span>
                   {!collapsed ? (
                     <span
-                      className="relative z-10 shrink-0 text-[10px]"
+                      className="relative z-10 shrink-0 text-[10px] transition-colors"
                       style={{
-                        color: isActive ? 'var(--ds-text-subtle)' : 'var(--ds-text-muted)',
+                        color:
+                          isActive || isHovered
+                            ? 'var(--ds-text-primary)'
+                            : 'var(--ds-text-muted)',
                         fontFamily: 'var(--ds-font-mono)',
                       }}
                     >
@@ -148,9 +187,9 @@ function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 
 export default function DocsLayout({ activeSection, onSelectSection, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const pointerX = useMotionValue(-200);
-  const pointerY = useMotionValue(-200);
-  const sidebarGlow = useMotionTemplate`radial-gradient(240px circle at ${pointerX}px ${pointerY}px, rgba(44, 165, 157, 0.09), transparent 72%)`;
+  const pointerX = useMotionValue(-240);
+  const pointerY = useMotionValue(-240);
+  const sidebarGlow = useMotionTemplate`radial-gradient(260px circle at ${pointerX}px ${pointerY}px, rgba(44, 165, 157, 0.14), transparent 70%)`;
 
   useEffect(() => {
     const saved = window.localStorage.getItem('theme');
@@ -243,24 +282,23 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
       {/* Desktop Independent Full-Height Floating Sidebar */}
       <motion.aside
         initial={false}
-        whileHover={{ y: -3 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+        whileHover={{ y: -5, scale: 1.006 }}
+        transition={{ type: 'spring', stiffness: 280, damping: 22 }}
         onPointerMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
           pointerX.set(e.clientX - rect.left);
           pointerY.set(e.clientY - rect.top);
         }}
         onPointerLeave={() => {
-          pointerX.set(-200);
-          pointerY.set(-200);
+          pointerX.set(-240);
+          pointerY.set(-240);
         }}
-        className={`group/sidebar fixed top-4 bottom-4 left-4 hidden flex-col overflow-hidden rounded-[20px] border backdrop-blur-xl transition-[width,border-color,box-shadow] duration-200 ease-out hover:border-[var(--ds-border-hover)] lg:flex shadow-[0_14px_38px_-14px_rgba(24,24,27,0.10),0_2px_10px_-2px_rgba(24,24,27,0.04)] hover:shadow-[0_22px_48px_-14px_rgba(24,24,27,0.16),0_6px_16px_-4px_rgba(24,24,27,0.06)] dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.55),0_2px_12px_-2px_rgba(0,0,0,0.32)] dark:hover:shadow-[0_26px_56px_-12px_rgba(0,0,0,0.72),0_8px_20px_-4px_rgba(0,0,0,0.45)] ${
-          collapsed ? 'w-[72px]' : 'w-[252px]'
+        className={`group/sidebar fixed top-5 bottom-5 left-5 hidden flex-col overflow-hidden rounded-[22px] border border-[var(--ds-border-default)] backdrop-blur-xl transition-[width,border-color,box-shadow] duration-250 ease-out hover:border-[#2ca59d]/50 lg:flex shadow-[0_14px_38px_-14px_rgba(24,24,27,0.10),0_2px_10px_-2px_rgba(24,24,27,0.04)] hover:shadow-[0_28px_60px_-14px_rgba(24,24,27,0.20),0_8px_22px_-4px_rgba(44,165,157,0.12)] dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.55),0_2px_12px_-2px_rgba(0,0,0,0.32)] dark:hover:shadow-[0_32px_68px_-12px_rgba(0,0,0,0.82),0_8px_24px_-4px_rgba(44,165,157,0.18)] ${
+          collapsed ? 'w-[72px]' : 'w-[254px]'
         }`}
         style={{
           zIndex: 'var(--ds-z-sticky)',
-          borderColor: 'var(--ds-border-default)',
-          backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 94%, transparent)',
+          backgroundColor: 'color-mix(in srgb, var(--ds-surface-soft) 92%, transparent)',
         }}
       >
         {/* Subtle Pointer-Tracking Ambient Glow */}
