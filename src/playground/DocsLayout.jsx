@@ -62,20 +62,15 @@ function SidebarNav({ activeSection, onSelect }) {
                       e.preventDefault();
                       onSelect(sec.id);
                     }}
-                    className="flex items-center justify-between gap-2 rounded-[var(--ds-radius-control)] px-2.5 py-2 text-xs font-medium transition-colors"
+                    className="flex items-center justify-between gap-2 rounded-[var(--ds-radius-control)] px-2.5 py-2 text-xs transition-colors hover:bg-[var(--ds-surface-row-hover)]"
                     style={{
                       backgroundColor: isActive
-                        ? 'var(--ds-surface-card)'
+                        ? 'var(--ds-surface-pill)'
                         : 'transparent',
                       color: isActive
                         ? 'var(--ds-text-primary)'
                         : 'var(--ds-text-subtle)',
-                      boxShadow: isActive
-                        ? '0 1px 2px rgba(24, 24, 27, 0.06)'
-                        : 'none',
-                      border: isActive
-                        ? '1px solid var(--ds-border-default)'
-                        : '1px solid transparent',
+                      fontWeight: isActive ? 600 : 500,
                     }}
                   >
                     <span className="flex items-center gap-2">
@@ -171,9 +166,9 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-4">
                 <SheetHeader className="mb-4 text-left">
-                  <SheetTitle className="text-sm">My Design System V1.0</SheetTitle>
+                  <SheetTitle className="text-sm">My Design System V1.1</SheetTitle>
                   <SheetDescription className="text-xs">
-                    10 大规范板块 · Hash 锚点快速切换
+                    11 大规范板块 · Hash 锚点快速切换
                   </SheetDescription>
                 </SheetHeader>
                 <SidebarNav activeSection={activeSection} onSelect={handleSelect} />
@@ -241,19 +236,25 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
         </div>
       </header>
 
-      {/* Main Container: Sticky Left Sidebar + Content Stage */}
+      {/* Main Container: Floating Sticky Left Sidebar + Content Stage */}
       <div
-        className="mx-auto grid grid-cols-1 gap-6 px-4 py-6 sm:px-7 lg:grid-cols-[232px_minmax(0,1fr)]"
+        className="mx-auto grid grid-cols-1 gap-6 px-4 py-6 sm:px-7 lg:grid-cols-[248px_minmax(0,1fr)]"
         style={{ maxWidth: 'var(--ds-layout-max-width)' }}
       >
         <aside className="hidden lg:block">
-          <div className="sticky top-20 space-y-4">
+          <div
+            className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl border p-3.5 shadow-[0_12px_32px_-14px_rgba(24,24,27,0.08),0_2px_8px_-2px_rgba(24,24,27,0.03)] dark:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.45),0_2px_10px_-2px_rgba(0,0,0,0.28)]"
+            style={{
+              borderColor: 'var(--ds-border-default)',
+              backgroundColor: 'var(--ds-surface-card)',
+            }}
+          >
             <SidebarNav activeSection={activeSection} onSelect={handleSelect} />
             <div
-              className="rounded-[var(--ds-radius-inner)] border p-3 text-[11px] leading-[1.55]"
+              className="mt-4 rounded-[var(--ds-radius-inner)] border p-2.5 text-[11px] leading-[1.55]"
               style={{
                 borderColor: 'var(--ds-border-default)',
-                backgroundColor: 'var(--ds-surface-card)',
+                backgroundColor: 'var(--ds-surface-soft)',
                 color: 'var(--ds-text-muted)',
               }}
             >
