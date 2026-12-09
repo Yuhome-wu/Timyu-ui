@@ -217,49 +217,59 @@ export default function MotionSection({ onNavigate }) {
             </BlurFade>
           </div>
 
-          {/* AnimatedList */}
-          <div
-            className="rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
-            <p className="mb-2.5 text-xs font-semibold">AnimatedList · 弹性序列入场</p>
-            <div className="max-h-44 overflow-hidden">
-              <AnimatedList key={`al-${replaySeed}`} delay={reducedPreview ? 10 : 750} className="gap-2">
-                {MOTION_FEED_FIXTURES.map((ev) => (
-                  <div
-                    key={ev.id}
-                    className="flex items-center justify-between rounded-[var(--ds-radius-control)] border px-3 py-2 text-xs"
-                    style={{ borderColor: 'var(--ds-border-default)' }}
-                  >
-                    <span className="flex items-center gap-2">
-                      <span className="size-2 rounded-full" style={{ backgroundColor: ev.color }} />
-                      <span>{ev.title}</span>
-                    </span>
-                    <span className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
-                      {ev.time}
-                    </span>
-                  </div>
-                ))}
-              </AnimatedList>
-            </div>
-          </div>
         </div>
       </ComponentPreviewBox>
 
-      {/* 2. Motion Micro-Interactions */}
-      <ComponentPreviewBox
-        title="Motion (motion/react) 共享布局切换与微交互"
-        description="使用弹簧 layoutId 指示条实现 Tab 平滑滑动，悬停/按压位移控制在 2–3px 以内。"
-        usage={[
-          '共享 layoutId 指示条使用 stiffness 420 / damping 30 干脆弹簧，无过度回弹。',
-          '悬停卡片微抬升与边框加亮（180ms ease）提供克制的物理反馈。',
-        ]}
-        params={[
-          { param: 'spring.pillSwitch', value: 'stiffness 420 / damping 30', note: 'Tab 指示条切换弹簧' },
-          { param: 'duration.fast / normal', value: '150ms / 180ms ease', note: '悬停与状态切换时长' },
-          { param: 'reducedMotionPolicy', value: 'MotionConfig reducedMotion="user"', note: MOTION_TOKENS.reducedMotionPolicy },
-        ]}
-        code={`import { motion } from 'motion/react';
+      {/* Row 2: 2-Column Bento (AnimatedList + Motion Micro-Interactions) */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        {/* AnimatedList */}
+        <ComponentPreviewBox
+          title="AnimatedList · 弹性序列入场"
+          description="适合消息流、系统日志与实时事件动态追加。"
+          code={`import { AnimatedList } from '@/design-system/primitives';
+
+<AnimatedList delay={750} className="gap-2">
+  {items.map((ev) => <EventRow key={ev.id} {...ev} />)}
+</AnimatedList>`}
+        >
+          <div
+            className="h-[196px] overflow-hidden rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-3.5"
+            style={{ borderColor: 'var(--ds-border-default)' }}
+          >
+            <AnimatedList key={`al-${replaySeed}`} delay={reducedPreview ? 10 : 750} className="gap-2">
+              {MOTION_FEED_FIXTURES.map((ev) => (
+                <div
+                  key={ev.id}
+                  className="flex items-center justify-between rounded-[var(--ds-radius-control)] border px-3 py-2 text-xs"
+                  style={{ borderColor: 'var(--ds-border-default)' }}
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="size-2 rounded-full" style={{ backgroundColor: ev.color }} />
+                    <span>{ev.title}</span>
+                  </span>
+                  <span className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
+                    {ev.time}
+                  </span>
+                </div>
+              ))}
+            </AnimatedList>
+          </div>
+        </ComponentPreviewBox>
+
+        {/* Motion Micro-Interactions */}
+        <ComponentPreviewBox
+          title="Motion 共享布局与微交互"
+          description="使用弹簧 layoutId 指示条实现 Tab 平滑滑动，悬停/按压位移控制在 2–3px 以内。"
+          usage={[
+            '共享 layoutId 指示条使用 stiffness 420 / damping 30 干脆弹簧，无过度回弹。',
+            '悬停卡片微抬升与边框加亮（180ms ease）提供克制的物理反馈。',
+          ]}
+          params={[
+            { param: 'spring.pillSwitch', value: 'stiffness 420 / damping 30', note: 'Tab 指示条切换弹簧' },
+            { param: 'duration.fast / normal', value: '150ms / 180ms ease', note: '悬停与状态切换时长' },
+            { param: 'reducedMotionPolicy', value: 'MotionConfig reducedMotion="user"', note: MOTION_TOKENS.reducedMotionPolicy },
+          ]}
+          code={`import { motion } from 'motion/react';
 import { MOTION_TOKENS } from '@/design-system/tokens';
 
 {isActive && (
@@ -268,56 +278,70 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
     transition={MOTION_TOKENS.spring.pillSwitch}
   />
 )}`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        >
           <div
-            className="inline-flex rounded-[var(--ds-radius-control)] p-1"
-            style={{ backgroundColor: 'var(--ds-surface-pill)' }}
+            className="flex h-[196px] flex-col justify-between rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4"
+            style={{ borderColor: 'var(--ds-border-default)' }}
           >
-            {[
-              { id: 'overview', label: '概览视图' },
-              { id: 'metrics', label: '指标趋势' },
-              { id: 'audit', label: '规范校验' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActivePill(tab.id)}
-                className="relative rounded-[var(--ds-radius-item)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+            <div>
+              <p className="mb-2.5 text-[11px] font-medium" style={{ color: 'var(--ds-text-muted)' }}>
+                layoutId 弹簧切换
+              </p>
+              <div
+                className="inline-flex rounded-[var(--ds-radius-control)] p-1"
+                style={{ backgroundColor: 'var(--ds-surface-pill)' }}
               >
-                {activePill === tab.id ? (
-                  <motion.span
-                    layoutId="ds-docs-motion-pill"
-                    className="absolute inset-0 rounded-[var(--ds-radius-item)] bg-[var(--ds-surface-card)] shadow-2xs"
-                    transition={
-                      reducedPreview
-                        ? { duration: 0.01 }
-                        : MOTION_TOKENS.spring.pillSwitch
-                    }
-                  />
-                ) : null}
-                <span className="relative z-10">{tab.label}</span>
-              </button>
-            ))}
-          </div>
+                {[
+                  { id: 'overview', label: '概览视图' },
+                  { id: 'metrics', label: '指标趋势' },
+                  { id: 'audit', label: '规范校验' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActivePill(tab.id)}
+                    className="relative rounded-[var(--ds-radius-item)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+                  >
+                    {activePill === tab.id ? (
+                      <motion.span
+                        layoutId="ds-docs-motion-pill"
+                        className="absolute inset-0 rounded-[var(--ds-radius-item)] bg-[var(--ds-surface-card)] shadow-2xs"
+                        transition={
+                          reducedPreview
+                            ? { duration: 0.01 }
+                            : MOTION_TOKENS.spring.pillSwitch
+                        }
+                      />
+                    ) : null}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-          <div className="flex flex-wrap gap-2.5">
-            {['轻盈入场', '弹性按压', '平滑过渡'].map((txt) => (
-              <motion.button
-                key={txt}
-                type="button"
-                whileHover={reducedPreview ? undefined : { y: -2 }}
-                whileTap={reducedPreview ? undefined : { scale: 0.97 }}
-                onClick={() => dsFeedbackToast.info(`微交互：${txt}`)}
-                className="rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-card)] px-3.5 py-2 text-xs font-medium cursor-pointer"
-                style={{ borderColor: 'var(--ds-border-default)' }}
-              >
-                {txt}
-              </motion.button>
-            ))}
+            <div>
+              <p className="mb-2 text-[11px] font-medium" style={{ color: 'var(--ds-text-muted)' }}>
+                悬停上浮与按压反馈
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {['轻盈入场', '弹性按压', '平滑过渡'].map((txt) => (
+                  <motion.button
+                    key={txt}
+                    type="button"
+                    whileHover={reducedPreview ? undefined : { y: -2 }}
+                    whileTap={reducedPreview ? undefined : { scale: 0.97 }}
+                    onClick={() => dsFeedbackToast.info(`微交互：${txt}`)}
+                    className="rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-soft)] px-3 py-1.5 text-xs font-medium cursor-pointer"
+                    style={{ borderColor: 'var(--ds-border-default)' }}
+                  >
+                    {txt}
+                  </motion.button>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-      </ComponentPreviewBox>
+        </ComponentPreviewBox>
+      </div>
 
       {/* Shortcut to Background Studio */}
       <div

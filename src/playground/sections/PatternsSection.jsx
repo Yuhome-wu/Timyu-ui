@@ -126,39 +126,40 @@ import { IconifyIcon } from '@/design-system/primitives';
         </div>
       </ComponentPreviewBox>
 
-      {/* 2. SectionCardHeading & MetricListRow */}
-      <ComponentPreviewBox
-        title="SectionCardHeading + MetricListRow · 卡片头与指标列表行"
-        description="组合标准卡片标题栏（含三点操作菜单）与高密度指标列表行，支持 compact (44px) 与 comfortable (52px) 两档密度。"
-        status="pattern"
-        controls={
-          <div className="inline-flex rounded-[var(--ds-radius-control)] p-0.5 text-xs" style={{ backgroundColor: 'var(--ds-surface-pill)' }}>
-            {[
-              { id: 'compact', label: '紧凑 44px' },
-              { id: 'comfortable', label: '舒适 52px' },
-            ].map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setRowDensity(d.id)}
-                className={`rounded-[var(--ds-radius-item)] px-2.5 py-1 font-medium cursor-pointer ${
-                  rowDensity === d.id ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
-                }`}
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-        }
-        usage={[
-          'SectionCardHeading 统一卡片 16px 标题 + 12px 副标题 + 右上角 24×24px 三点菜单。',
-          'MetricListRow 内置 32px 图标盒（也可通过 leading 传入自定义进度环）与右对齐 tabular-nums 数值列。',
-        ]}
-        params={[
-          { param: 'density', value: 'compact (44px) | comfortable (52px)', note: '对应原营销行 / 车辆行密度' },
-          { param: 'hover', value: '--ds-surface-row-hover (#f8f9fa)', note: '150ms 平滑底色过渡' },
-        ]}
-        code={`import { SectionCardHeading, MetricListRow } from '@/design-system/patterns';
+      {/* Row 2: 2-Column Bento (MetricListRow + NotificationPopover/Toast) */}
+      <div className="grid gap-5 xl:grid-cols-2">
+        {/* 2. SectionCardHeading & MetricListRow */}
+        <ComponentPreviewBox
+          title="SectionCardHeading + MetricListRow"
+          description="组合标准卡片标题栏（含三点操作菜单）与高密度指标列表行，支持 compact (44px) 与 comfortable (52px) 两档密度。"
+          controls={
+            <div className="inline-flex rounded-[var(--ds-radius-control)] p-0.5 text-xs" style={{ backgroundColor: 'var(--ds-surface-pill)' }}>
+              {[
+                { id: 'compact', label: '44px' },
+                { id: 'comfortable', label: '52px' },
+              ].map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setRowDensity(d.id)}
+                  className={`rounded-[var(--ds-radius-item)] px-2 py-1 font-medium cursor-pointer ${
+                    rowDensity === d.id ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
+                  }`}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
+          }
+          usage={[
+            'SectionCardHeading 统一卡片 16px 标题 + 12px 副标题 + 右上角 24×24px 三点菜单。',
+            'MetricListRow 内置 32px 图标盒（也可通过 leading 传入自定义进度环）与右对齐 tabular-nums 数值列。',
+          ]}
+          params={[
+            { param: 'density', value: 'compact (44px) | comfortable (52px)', note: '对应原营销行 / 车辆行密度' },
+            { param: 'hover', value: '--ds-surface-row-hover (#f8f9fa)', note: '150ms 平滑底色过渡' },
+          ]}
+          code={`import { SectionCardHeading, MetricListRow } from '@/design-system/patterns';
 
 <SectionCardHeading
   title="通道吞吐明细"
@@ -174,122 +175,130 @@ import { IconifyIcon } from '@/design-system/primitives';
   secondaryValue="12,480 次"
   value="99.2%"
 />`}
-      >
-        <div
-          className="mx-auto max-w-xl rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-5"
-          style={{ borderColor: 'var(--ds-border-default)' }}
         >
-          <SectionCardHeading
-            title="运行通道明细"
-            subtitle="按调用量排序的通用指标列表示范"
-            badge="演示数据"
-            actions={[
-              { id: 'refresh', label: '刷新数据', onSelect: () => dsFeedbackToast.success('已刷新列表数据') },
-              { id: 'export', label: '导出报表', separatorBefore: true, onSelect: () => dsFeedbackToast.info('已准备 CSV 导出') },
-            ]}
-          />
-          <div className="mt-3 space-y-1">
-            {METRIC_LIST_FIXTURES.map((row) => (
-              <MetricListRow
-                key={row.id}
-                tone={row.tone}
-                density={rowDensity}
-                icon={<IconifyIcon icon={row.iconName} width={16} height={16} />}
-                title={row.title}
-                subtitle={row.subtitle}
-                secondaryValue={row.secondaryValue}
-                value={row.value}
-                onClick={() => dsFeedbackToast.info(`查看 ${row.title} 详情`)}
-              />
-            ))}
+          <div
+            className="rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
+            style={{ borderColor: 'var(--ds-border-default)' }}
+          >
+            <SectionCardHeading
+              title="运行通道明细"
+              subtitle="按调用量排序的通用指标列表示范"
+              badge="演示数据"
+              actions={[
+                { id: 'refresh', label: '刷新数据', onSelect: () => dsFeedbackToast.success('已刷新列表数据') },
+                { id: 'export', label: '导出报表', separatorBefore: true, onSelect: () => dsFeedbackToast.info('已准备 CSV 导出') },
+              ]}
+            />
+            <div className="mt-3 space-y-1">
+              {METRIC_LIST_FIXTURES.map((row) => (
+                <MetricListRow
+                  key={row.id}
+                  tone={row.tone}
+                  density={rowDensity}
+                  icon={<IconifyIcon icon={row.iconName} width={16} height={16} />}
+                  title={row.title}
+                  subtitle={row.subtitle}
+                  secondaryValue={row.secondaryValue}
+                  value={row.value}
+                  onClick={() => dsFeedbackToast.info(`查看 ${row.title} 详情`)}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      </ComponentPreviewBox>
+        </ComponentPreviewBox>
 
-      {/* 3. NotificationPopover + CursorFeedbackToast */}
-      <ComponentPreviewBox
-        title="NotificationPopover + CursorFeedbackToast · 通知与轻提示套件"
-        description="复刻已验收的顶部通知中心（已读不发灰、可逆切换）与指针上方轻提示。"
-        status="pattern"
-        controls={
-          <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
-            <Switch checked={useAnimList} onCheckedChange={setUseAnimList} />
-            <span style={{ color: 'var(--ds-text-muted)' }}>通知弹性入场</span>
-          </label>
-        }
-        usage={[
-          'NotificationPopover 已读条目仅柔化字重与状态点透明度（0.35），禁用整行 opacity-60 避免灰蒙感。',
-          'CursorFeedbackToast 自动锚定于点击指针正上方 14px，自动边界防溢出并忽略合成事件的 (0,0) 坐标。',
-        ]}
-        params={[
-          { param: 'toast enter / hold / exit', value: '0.14s / 1.0–1.2s / 0.45s', note: '缓出位移 y: -10px' },
-          { param: 'anchorOffsetY', value: '14px', note: '顶部不足时自动翻转至指针下方 18px' },
-          { param: 'Popover 宽度', value: '320px (w-80)', note: '内含 max-h-64 防撑爆视口' },
-        ]}
-        code={`import { NotificationPopover, dsFeedbackToast } from '@/design-system/patterns';
+        {/* 3. NotificationPopover + CursorFeedbackToast */}
+        <ComponentPreviewBox
+          title="NotificationPopover + CursorFeedbackToast"
+          description="复刻已验收的顶部通知中心（已读不发灰、可逆切换）与指针上方轻提示。"
+          controls={
+            <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+              <Switch checked={useAnimList} onCheckedChange={setUseAnimList} />
+              <span style={{ color: 'var(--ds-text-muted)' }}>弹性入场</span>
+            </label>
+          }
+          usage={[
+            'NotificationPopover 已读条目仅柔化字重与状态点透明度（0.35），禁用整行 opacity-60 避免灰蒙感。',
+            'CursorFeedbackToast 自动锚定于点击指针正上方 14px，自动边界防溢出并忽略合成事件的 (0,0) 坐标。',
+          ]}
+          params={[
+            { param: 'toast enter / hold / exit', value: '0.14s / 1.0–1.2s / 0.45s', note: '缓出位移 y: -10px' },
+            { param: 'anchorOffsetY', value: '14px', note: '顶部不足时自动翻转至指针下方 18px' },
+            { param: 'Popover 宽度', value: '320px (w-80)', note: '内含 max-h-64 防撑爆视口' },
+          ]}
+          code={`import { NotificationPopover, dsFeedbackToast } from '@/design-system/patterns';
 
 <NotificationPopover items={notifications} onToggleAll={(act) => dsFeedbackToast.success(act)} />
 <Button onClick={() => dsFeedbackToast.success('已保存设置')}>触发指针提示</Button>`}
-      >
-        <div className="flex flex-wrap items-center gap-3">
-          <NotificationPopover
-            items={NOTIFICATION_FIXTURES}
-            useAnimatedList={useAnimList}
-            onItemSelect={(item) => dsFeedbackToast.info(`已阅读：${item.title}`)}
-            onToggleAll={(act) =>
-              act === 'read-all'
-                ? dsFeedbackToast.success('已将全部通知标记为已读')
-                : dsFeedbackToast.info('已恢复未读状态')
-            }
-          />
+        >
+          <div className="flex h-full min-h-[250px] flex-col justify-center gap-4 rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-5" style={{ borderColor: 'var(--ds-border-default)' }}>
+            <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--ds-border-default)' }}>
+              <span className="text-xs font-semibold">顶部通知中心入口</span>
+              <NotificationPopover
+                items={NOTIFICATION_FIXTURES}
+                useAnimatedList={useAnimList}
+                onItemSelect={(item) => dsFeedbackToast.info(`已阅读：${item.title}`)}
+                onToggleAll={(act) =>
+                  act === 'read-all'
+                    ? dsFeedbackToast.success('已将全部通知标记为已读')
+                    : dsFeedbackToast.info('已恢复未读状态')
+                }
+              />
+            </div>
 
-          <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              variant="outline"
-              className="bg-[var(--ds-surface-card)]"
-              onClick={() => dsFeedbackToast.success('配置已保存', { description: '停留 1.2s 后平滑上浮淡出' })}
-            >
-              成功指针提示
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="bg-[var(--ds-surface-card)]"
-              onClick={() => dsFeedbackToast.info('单行轻提示（停留 1.0s）')}
-            >
-              信息指针提示
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              className="bg-[var(--ds-surface-card)]"
-              onClick={() => dsFeedbackToast.warning('检测到未保存更改')}
-            >
-              警示指针提示
-            </Button>
+            <div className="space-y-2.5">
+              <span className="block text-xs font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
+                指针锚定轻提示
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="bg-[var(--ds-surface-soft)] text-xs"
+                  onClick={() => dsFeedbackToast.success('配置已保存', { description: '停留 1.2s 后平滑上浮淡出' })}
+                >
+                  成功提示
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="bg-[var(--ds-surface-soft)] text-xs"
+                  onClick={() => dsFeedbackToast.info('单行轻提示（停留 1.0s）')}
+                >
+                  信息提示
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="bg-[var(--ds-surface-soft)] text-xs"
+                  onClick={() => dsFeedbackToast.warning('检测到未保存更改')}
+                >
+                  警示提示
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-      </ComponentPreviewBox>
+        </ComponentPreviewBox>
+      </div>
 
-      {/* 4. SearchableSelect */}
-      <ComponentPreviewBox
-        title="SearchableSelect · 可搜索选择框"
-        description="截图复刻：36px 触发框 + 2px 焦点描边、20px 圆角浮层、胶囊形高亮选项；支持输入过滤、方向键 / Enter / Esc 导航与上下自动翻转。"
-        status="pattern"
-        usage={[
-          '展开时输入框清空并列出全部选项，输入即按 label 过滤；选中后收起并回填选项 label。',
-          '焦点描边为 2px 内描边（outline-offset: -2px），不改变盒尺寸，避免展开瞬间文本位移。',
-          '浮层宽度跟随触发框（--radix-popover-trigger-width），下方空间不足时自动向上翻转。',
-        ]}
-        params={[
-          { param: '触发框', value: '36px 高 / 12px 圆角', note: '消费 --ds-radius-card、--ds-border-default' },
-          { param: '焦点描边', value: '2px --ds-border-focus', note: '截图色值 #0485f7，内描边零位移' },
-          { param: '浮层', value: '20px 圆角 / 8px 内距 / 8px 偏移', note: '消费 --ds-radius-popover、--ds-shadow-popover' },
-          { param: '选项行', value: '36px 高 / 6px 间距 / 胶囊高亮', note: '高亮底色 --ds-surface-option-active' },
-          { param: '文字', value: '16px', note: '选项 --ds-text-primary，占位符 --ds-text-placeholder' },
-        ]}
-        code={`import { SearchableSelect } from '@/design-system/patterns';
+      {/* Row 3: 2-Column Bento (SearchableSelect + CommandCombobox) */}
+      <div className="grid gap-5 xl:grid-cols-2">
+        {/* 4. SearchableSelect */}
+        <ComponentPreviewBox
+          title="SearchableSelect · 可搜索选择框"
+          description="截图复刻：36px 触发框 + 2px 焦点描边、20px 圆角浮层、胶囊形高亮选项；支持输入过滤、方向键 / Enter / Esc 导航与上下自动翻转。"
+          usage={[
+            '展开时输入框清空并列出全部选项，输入即按 label 过滤；选中后收起并回填选项 label。',
+            '焦点描边为 2px 内描边（outline-offset: -2px），不改变盒尺寸，避免展开瞬间文本位移。',
+            '浮层宽度跟随触发框（--radix-popover-trigger-width），下方空间不足时自动向上翻转。',
+          ]}
+          params={[
+            { param: '触发框', value: '36px 高 / 12px 圆角', note: '消费 --ds-radius-card、--ds-border-default' },
+            { param: '焦点描边', value: '2px --ds-border-focus', note: '截图色值 #0485f7，内描边零位移' },
+            { param: '浮层', value: '20px 圆角 / 8px 内距 / 8px 偏移', note: '消费 --ds-radius-popover、--ds-shadow-popover' },
+            { param: '选项行', value: '36px 高 / 6px 间距 / 胶囊高亮', note: '高亮底色 --ds-surface-option-active' },
+          ]}
+          code={`import { SearchableSelect } from '@/design-system/patterns';
 
 <SearchableSelect
   label="Favorite Animal"
@@ -298,38 +307,36 @@ import { IconifyIcon } from '@/design-system/primitives';
   value={value}
   onValueChange={(nextValue, option) => setValue(nextValue)}
 />`}
-      >
-        <div className="mx-auto min-h-[400px] w-full max-w-[324px]">
-          <SearchableSelect
-            label={SEARCHABLE_SELECT_FIXTURES.label}
-            placeholder={SEARCHABLE_SELECT_FIXTURES.placeholder}
-            options={SEARCHABLE_SELECT_FIXTURES.options}
-            value={favoriteAnimal}
-            onValueChange={setFavoriteAnimal}
-          />
-          <p className="mt-3 px-4 text-xs" style={{ color: 'var(--ds-text-muted)' }}>
-            当前值：{favoriteAnimal || '未选择'}
-          </p>
-        </div>
-      </ComponentPreviewBox>
+        >
+          <div className="mx-auto min-h-[340px] w-full max-w-[340px]">
+            <SearchableSelect
+              label={SEARCHABLE_SELECT_FIXTURES.label}
+              placeholder={SEARCHABLE_SELECT_FIXTURES.placeholder}
+              options={SEARCHABLE_SELECT_FIXTURES.options}
+              value={favoriteAnimal}
+              onValueChange={setFavoriteAnimal}
+            />
+            <p className="mt-3 px-2 text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+              当前值：{favoriteAnimal || '未选择'}
+            </p>
+          </div>
+        </ComponentPreviewBox>
 
-      {/* 5. CommandCombobox */}
-      <ComponentPreviewBox
-        title="CommandCombobox · 就地输入命令搜索"
-        description="真实输入框 + 下方锚定结果浮层：点击即出现光标，聚焦或输入即展开分组结果，方向键 / Enter / Esc 导航，无需先点开模态面板。"
-        status="pattern"
-        usage={[
-          '触发框是真实 input，点击立即出现光标；聚焦或输入时在下方 8px 处锚定展开结果，页面不被遮罩打断。',
-          '结果按 groups 分组展示，meta 字段右对齐显示次要信息（锚点、路径等）。',
-          '选择后自动收起并清空输入、焦点回到页面，适合「搜索并跳转」而非「选择取值」的场景。',
-        ]}
-        params={[
-          { param: '触发框', value: '36px 高 / 8px 圆角', note: '默认 --ds-surface-pill 底色，聚焦转白底 + 2px 内描边' },
-          { param: '浮层', value: '20px 圆角 / 8px 内距 / 8px 偏移', note: '宽度跟随触发框，消费 --ds-shadow-popover' },
-          { param: '选项行', value: '36px 高 / 胶囊高亮', note: '高亮底色 --ds-surface-option-active' },
-          { param: 'enableShortcut', value: 'boolean', note: '绑定 Ctrl/Cmd+K 聚焦输入框' },
-        ]}
-        code={`import { CommandCombobox } from '@/design-system/patterns';
+        {/* 5. CommandCombobox */}
+        <ComponentPreviewBox
+          title="CommandCombobox · 就地输入命令搜索"
+          description="真实输入框 + 下方锚定结果浮层：点击即出现光标，聚焦或输入即展开分组结果，方向键 / Enter / Esc 导航，无需先点开模态面板。"
+          usage={[
+            '触发框是真实 input，点击立即出现光标；聚焦或输入时在下方 8px 处锚定展开结果，页面不被遮罩打断。',
+            '结果按 groups 分组展示，meta 字段右对齐显示次要信息（锚点、路径等）。',
+            '选择后自动收起并清空输入、焦点回到页面，适合「搜索并跳转」而非「选择取值」的场景。',
+          ]}
+          params={[
+            { param: '触发框', value: '36px 高 / 8px 圆角', note: '默认 --ds-surface-pill 底色，聚焦转白底 + 2px 内描边' },
+            { param: '浮层', value: '20px 圆角 / 8px 内距 / 8px 偏移', note: '宽度跟随触发框，消费 --ds-shadow-popover' },
+            { param: 'enableShortcut', value: 'boolean', note: '绑定 Ctrl/Cmd+K 聚焦输入框' },
+          ]}
+          code={`import { CommandCombobox } from '@/design-system/patterns';
 
 <CommandCombobox
   groups={searchGroups}
@@ -337,18 +344,19 @@ import { IconifyIcon } from '@/design-system/primitives';
   enableShortcut
   onSelect={(item) => jumpTo(item.id)}
 />`}
-      >
-        <div className="mx-auto min-h-[360px] w-full max-w-[324px]">
-          <CommandCombobox
-            groups={COMMAND_SEARCH_FIXTURES}
-            placeholder="搜索设计系统文档板块..."
-            onSelect={(item) => {
-              dsFeedbackToast.info(`已定位至：${item.label}`);
-              onNavigate?.(item.id);
-            }}
-          />
-        </div>
-      </ComponentPreviewBox>
+        >
+          <div className="mx-auto min-h-[340px] w-full max-w-[340px] pt-7">
+            <CommandCombobox
+              groups={COMMAND_SEARCH_FIXTURES}
+              placeholder="搜索组件库板块..."
+              onSelect={(item) => {
+                dsFeedbackToast.info(`已定位至：${item.label}`);
+                onNavigate?.(item.id);
+              }}
+            />
+          </div>
+        </ComponentPreviewBox>
+      </div>
 
       {/* 6. FloatingSidebar */}
       <ComponentPreviewBox

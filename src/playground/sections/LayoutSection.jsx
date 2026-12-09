@@ -66,12 +66,7 @@ export default function LayoutSection() {
         }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold">交互式响应式栅格拓扑预览</h2>
-            <p className="mt-0.5 text-xs" style={{ color: 'var(--ds-text-muted)' }}>
-              切换断点查看 3 行栅格（Summary / Analytics / Detail）的实时列数重排规则
-            </p>
-          </div>
+          <h2 className="text-sm font-semibold">响应式栅格拓扑预览</h2>
           <div
             className="inline-flex flex-wrap gap-1 rounded-[var(--ds-radius-control)] p-1"
             style={{ backgroundColor: 'var(--ds-surface-pill)' }}
@@ -219,10 +214,10 @@ export default function LayoutSection() {
           <h2 className="text-sm font-semibold">阴影与层级（Shadow & Z-Index）</h2>
           <div className="mt-3 space-y-2.5">
             {[
-              { name: '静态外卡（已有事实）', token: '--ds-shadow-none', shadow: SURFACE_TOKENS.shadow.none },
-              { name: '卡片悬停抬升（已有事实）', token: '--ds-shadow-card-hover', shadow: SURFACE_TOKENS.shadow.cardHover },
-              { name: '浮层菜单 / Popover（已有事实）', token: '--ds-shadow-popover', shadow: SURFACE_TOKENS.shadow.popover },
-              { name: '搜索定位焦点环（已有事实）', token: '--ds-shadow-focus-ring', shadow: SURFACE_TOKENS.shadow.focusRing },
+              { name: '静态外卡', token: '--ds-shadow-none', shadow: SURFACE_TOKENS.shadow.none },
+              { name: '卡片悬停抬升', token: '--ds-shadow-card-hover', shadow: SURFACE_TOKENS.shadow.cardHover },
+              { name: '浮层菜单 / Popover', token: '--ds-shadow-popover', shadow: SURFACE_TOKENS.shadow.popover },
+              { name: '搜索焦点环', token: '--ds-shadow-focus-ring', shadow: SURFACE_TOKENS.shadow.focusRing },
             ].map((s) => (
               <div
                 key={s.token}
@@ -245,7 +240,7 @@ export default function LayoutSection() {
             style={{ borderColor: 'var(--ds-border-default)', color: 'var(--ds-text-muted)' }}
           >
             <span className="font-semibold" style={{ color: 'var(--ds-text-primary)' }}>
-              建议新增 Z-Index：
+              Z-Index：
             </span>
             {Object.entries(SURFACE_TOKENS.zIndex).map(([k, v]) => (
               <code
