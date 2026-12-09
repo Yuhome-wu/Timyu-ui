@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useMotionTemplate, useMotionValue } from 'motion/react';
 import {
   BarChart3,
   BookOpen,
@@ -70,14 +70,17 @@ function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 
               const Icon = sec.icon;
               const isActive = sec.id === activeSection;
               const linkNode = (
-                <a
+                <motion.a
                   href={`#${sec.id}`}
                   onClick={(e) => {
                     e.preventDefault();
                     onSelect(sec.id);
                   }}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative flex items-center rounded-[10px] text-xs transition-colors hover:bg-[var(--ds-surface-row-hover)] ${
+                  whileHover={{ x: collapsed ? 0 : 3, y: -1 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                  className={`group relative flex items-center rounded-[10px] text-xs transition-colors hover:bg-[var(--ds-surface-row-hover)] ${
                     collapsed ? 'justify-center p-2.5' : 'justify-between gap-2 px-2.5 py-2'
                   }`}
                   style={{
@@ -95,7 +98,7 @@ function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 
                   ) : null}
                   <span className="relative z-10 flex min-w-0 items-center gap-2.5">
                     <Icon
-                      className="size-4 shrink-0"
+                      className="size-4 shrink-0 transition-transform duration-150 group-hover:scale-110"
                       strokeWidth={1.7}
                       style={{
                         color: isActive ? 'var(--ds-accent-teal)' : 'var(--ds-text-muted)',
@@ -114,7 +117,7 @@ function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 
                       {sec.index}
                     </span>
                   ) : null}
-                </a>
+                </motion.a>
               );
 
               return (
@@ -145,6 +148,9 @@ function SidebarNav({ activeSection, onSelect, collapsed = false, layoutScope = 
 export default function DocsLayout({ activeSection, onSelectSection, children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const pointerX = useMotionValue(-200);
+  const pointerY = useMotionValue(-200);
+  const sidebarGlow = useMotionTemplate`radial-gradient(240px circle at ${pointerX}px ${pointerY}px, rgba(44, 165, 157, 0.09), transparent 72%)`;
 
   useEffect(() => {
     const saved = window.localStorage.getItem('theme');
@@ -235,8 +241,20 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
       </header>
 
       {/* Desktop Independent Full-Height Floating Sidebar */}
-      <aside
-        className={`fixed top-4 bottom-4 left-4 hidden flex-col rounded-[20px] border backdrop-blur-xl transition-[width] duration-200 ease-out lg:flex shadow-[0_14px_38px_-14px_rgba(24,24,27,0.10),0_2px_10px_-2px_rgba(24,24,27,0.04)] dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.55),0_2px_12px_-2px_rgba(0,0,0,0.32)] ${
+      <motion.aside
+        initial={false}
+        whileHover={{ y: -3 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+        onPointerMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          pointerX.set(e.clientX - rect.left);
+          pointerY.set(e.clientY - rect.top);
+        }}
+        onPointerLeave={() => {
+          pointerX.set(-200);
+          pointerY.set(-200);
+        }}
+        className={`group/sidebar fixed top-4 bottom-4 left-4 hidden flex-col overflow-hidden rounded-[20px] border backdrop-blur-xl transition-[width,border-color,box-shadow] duration-200 ease-out hover:border-[var(--ds-border-hover)] lg:flex shadow-[0_14px_38px_-14px_rgba(24,24,27,0.10),0_2px_10px_-2px_rgba(24,24,27,0.04)] hover:shadow-[0_22px_48px_-14px_rgba(24,24,27,0.16),0_6px_16px_-4px_rgba(24,24,27,0.06)] dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.55),0_2px_12px_-2px_rgba(0,0,0,0.32)] dark:hover:shadow-[0_26px_56px_-12px_rgba(0,0,0,0.72),0_8px_20px_-4px_rgba(0,0,0,0.45)] ${
           collapsed ? 'w-[72px]' : 'w-[252px]'
         }`}
         style={{
@@ -245,6 +263,12 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
           backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 94%, transparent)',
         }}
       >
+        {/* Subtle Pointer-Tracking Ambient Glow */}
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/sidebar:opacity-100"
+          style={{ background: sidebarGlow }}
+        />
         {/* Brand + Collapse Toggle */}
         <div
           className={`flex items-center border-b py-3.5 ${
@@ -342,7 +366,7 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
             }}
           />
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Main Content Canvas */}
       <div
