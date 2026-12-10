@@ -106,9 +106,10 @@ export default function MotionSection({ onNavigate }) {
     ),
     backContent: (
       <div
-        className="flex h-full w-full flex-col justify-between p-3.5"
+        className="flex h-full w-full flex-col justify-between rounded-[22px] border p-3.5"
         style={{
-          backgroundColor: 'var(--ds-surface-card)',
+          backgroundColor: 'var(--ds-surface-soft)',
+          borderColor: 'var(--ds-border-default)',
           color: 'var(--ds-text-primary)',
         }}
       >
@@ -118,13 +119,14 @@ export default function MotionSection({ onNavigate }) {
             {card.stops.map((hex) => (
               <span
                 key={hex}
-                className="size-3 rounded-full border border-black/10"
+                className="size-3 rounded-full border border-black/15 dark:border-white/20"
                 style={{ backgroundColor: hex }}
               />
             ))}
           </span>
         </div>
         <div className="space-y-1">
+          <div className="h-1.5 w-full rounded-full" style={{ background: card.bg }} />
           <p
             className="break-all text-[10px] leading-snug"
             style={{ color: 'var(--ds-text-subtle)', fontFamily: 'var(--ds-font-mono)' }}

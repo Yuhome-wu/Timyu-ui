@@ -63,6 +63,7 @@ export default function BounceCards({
   const rootRef = useRef(null);
   const cardRefs = useRef([]);
   const wakeRef = useRef(null);
+  const impulseRef = useRef(null);
   const [flippedSet, setFlippedSet] = useState(() => new Set());
   const cards = images.map(toCard);
   const hasFlip = flippable && cards.some(c => Boolean(c.backContent));
@@ -210,6 +211,11 @@ export default function BounceCards({
       raf = requestAnimationFrame(frame);
     };
     wakeRef.current = wake;
+    impulseRef.current = index => {
+      const card = bodies[index];
+      if (card && !reduce) card.vs -= 2.2;
+      wake();
+    };
 
     const pick = event => {
       const s = settingsRef.current;
@@ -249,31 +255,6 @@ export default function BounceCards({
         wake();
       }
     };
-    const triggerCard = index => {
-      const card = bodies[index];
-      if (card && !reduce) card.vs -= 2.2;
-      wake();
-      let nextFlipped = false;
-      if (settingsRef.current.flippable && cardsRef.current[index]?.backContent) {
-        setFlippedSet(prev => {
-          const next = new Set(prev);
-          if (next.has(index)) {
-            next.delete(index);
-            nextFlipped = false;
-          } else {
-            next.add(index);
-            nextFlipped = true;
-          }
-          return next;
-        });
-      }
-      clickRef.current?.(index, nextFlipped);
-    };
-    const onClick = event => {
-      const index = pick(event);
-      if (index < 0) return;
-      triggerCard(index);
-    };
     const onFocus = event => {
       const index = cardRefs.current.indexOf(event.target);
       if (index >= 0) {
@@ -281,40 +262,45 @@ export default function BounceCards({
         wake();
       }
     };
-    const onKey = event => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      const index = cardRefs.current.indexOf(event.target);
-      if (index < 0 || !settingsRef.current.clickable) return;
-      event.preventDefault();
-      triggerCard(index);
-    };
 
     root.addEventListener('pointermove', onMove);
     root.addEventListener('pointerdown', onMove);
     root.addEventListener('pointerleave', onLeave);
-    root.addEventListener('click', onClick);
     root.addEventListener('focusin', onFocus);
     root.addEventListener('focusout', onLeave);
-    root.addEventListener('keydown', onKey);
     wake();
 
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      impulseRef.current = null;
       root.removeEventListener('pointermove', onMove);
       root.removeEventListener('pointerdown', onMove);
       root.removeEventListener('pointerleave', onLeave);
-      root.removeEventListener('click', onClick);
       root.removeEventListener('focusin', onFocus);
       root.removeEventListener('focusout', onLeave);
-      root.removeEventListener('keydown', onKey);
     };
   }, []);
 
   useEffect(() => {
     wakeRef.current?.();
   });
+
+  const handleCardActivate = index => {
+    impulseRef.current?.(index);
+    let nextFlipped = false;
+    if (hasFlip && cards[index]?.backContent) {
+      nextFlipped = !flippedSet.has(index);
+      setFlippedSet(prev => {
+        const next = new Set(prev);
+        if (next.has(index)) next.delete(index);
+        else next.add(index);
+        return next;
+      });
+    }
+    onCardClick?.(index, nextFlipped);
+  };
 
   return (
     <div
@@ -348,6 +334,7 @@ export default function BounceCards({
         return (
           <div
             key={i}
+            data-bounce-index={i}
             ref={el => {
               cardRefs.current[i] = el;
             }}
@@ -356,7 +343,17 @@ export default function BounceCards({
                 ? `group/card ${CARD_SLOT} ${CLICKABLE}`
                 : `group/card ${CARD_SLOT}`
             }
-            style={{ zIndex: i + 1, perspective: canFlip ? '1000px' : undefined }}
+            style={{ zIndex: i + 1 }}
+            onClick={settings.clickable ? () => handleCardActivate(i) : undefined}
+            onKeyDown={
+              settings.clickable
+                ? event => {
+                    if (event.key !== 'Enter' && event.key !== ' ') return;
+                    event.preventDefault();
+                    handleCardActivate(i);
+                  }
+                : undefined
+            }
             {...(settings.clickable
               ? {
                   role: 'button',
@@ -372,12 +369,18 @@ export default function BounceCards({
                 style={{
                   transformStyle: 'preserve-3d',
                   transition: 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)',
-                  transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
+                  transform: isFlipped
+                    ? 'perspective(1000px) rotateY(180deg)'
+                    : 'perspective(1000px) rotateY(0deg)'
                 }}
               >
                 <div
                   className={`absolute inset-0 ${CARD_SURFACE}`}
-                  style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    transform: 'rotateY(0deg) translateZ(1px)'
+                  }}
                 >
                   {frontFace}
                 </div>
@@ -386,7 +389,7 @@ export default function BounceCards({
                   style={{
                     backfaceVisibility: 'hidden',
                     WebkitBackfaceVisibility: 'hidden',
-                    transform: 'rotateY(180deg)'
+                    transform: 'rotateY(180deg) translateZ(1px)'
                   }}
                 >
                   {card.backContent}
