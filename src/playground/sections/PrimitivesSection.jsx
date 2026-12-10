@@ -122,19 +122,19 @@ export default function PrimitivesSection() {
                 Button 语义变体
               </p>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" disabled={disabled} onClick={() => dsFeedbackToast.success('触发默认按钮')}>
+                <Button size="sm" disabled={disabled}>
                   默认按钮
                 </Button>
-                <Button size="sm" variant="secondary" disabled={disabled} onClick={() => dsFeedbackToast.info('触发次级按钮')}>
+                <Button size="sm" variant="secondary" disabled={disabled}>
                   次级按钮
                 </Button>
-                <Button size="sm" variant="outline" disabled={disabled} onClick={() => dsFeedbackToast.info('触发描边按钮')}>
+                <Button size="sm" variant="outline" disabled={disabled}>
                   描边按钮
                 </Button>
                 <Button size="sm" variant="ghost" disabled={disabled}>
                   幽灵按钮
                 </Button>
-                <Button size="sm" variant="destructive" disabled={disabled} onClick={() => dsFeedbackToast.warning('请确认危险操作')}>
+                <Button size="sm" variant="destructive" disabled={disabled}>
                   危险操作
                 </Button>
               </div>
@@ -412,7 +412,6 @@ import { toast } from 'sonner';
                   {TABLE_FIXTURES.map((item) => (
                     <CommandItem
                       key={item.name}
-                      onSelect={() => dsFeedbackToast.info(`选中：${item.name}`)}
                       className="flex items-center justify-between"
                     >
                       <span>{item.name}</span>
@@ -467,7 +466,6 @@ import { toast } from 'sonner';
             <button
               key={item.name}
               type="button"
-              onClick={() => dsFeedbackToast.info(`图标：${item.name}`)}
               className="flex flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-card)] p-3.5 text-center transition-[transform,background-color,border-color] duration-150 hover:-translate-y-0.5 hover:border-[var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] cursor-pointer"
               style={{ borderColor: 'var(--ds-border-default)' }}
             >
@@ -622,7 +620,7 @@ function OverlayScenarios() {
               {menu.map(({ label, icon, hint, variant }) => (
                 <Fragment key={icon}>
                   {variant === 'destructive' && <DropdownMenuSeparator />}
-                  <DropdownMenuItem variant={variant} onSelect={() => dsFeedbackToast.info(`已选择${label}`)}>
+                  <DropdownMenuItem variant={variant}>
                     <IconifyIcon icon={icon} width={16} height={16} />
                     {label}
                     <DropdownMenuShortcut aria-hidden="true">{hint}</DropdownMenuShortcut>

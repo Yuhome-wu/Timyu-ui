@@ -112,7 +112,6 @@ import { IconifyIcon } from '@/design-system/primitives';
               label={kpi.label}
               period={kpi.period}
               trend={kpi.trend}
-              onClick={() => dsFeedbackToast.info(`${kpi.label}：${kpi.value}${kpi.suffix}`)}
             />
           ))}
         </div>
@@ -192,7 +191,6 @@ import { IconifyIcon } from '@/design-system/primitives';
                   subtitle={row.subtitle}
                   secondaryValue={row.secondaryValue}
                   value={row.value}
-                  onClick={() => dsFeedbackToast.info(`查看 ${row.title} 详情`)}
                 />
               ))}
             </div>
@@ -342,7 +340,6 @@ import { IconifyIcon } from '@/design-system/primitives';
               groups={COMMAND_SEARCH_FIXTURES}
               placeholder="搜索组件库板块..."
               onSelect={(item) => {
-                dsFeedbackToast.info(`已定位至：${item.label}`);
                 onNavigate?.(item.id);
               }}
             />
@@ -387,10 +384,7 @@ import { IconifyIcon } from '@/design-system/primitives';
           <FloatingSidebar
             groups={demoSidebarGroups}
             activeId={demoNavId}
-            onSelect={(id) => {
-              setDemoNavId(id);
-              dsFeedbackToast.info(`切换导航项：${id}`);
-            }}
+            onSelect={setDemoNavId}
             collapsed={demoCollapsed}
             onCollapsedChange={setDemoCollapsed}
             mode="embedded"

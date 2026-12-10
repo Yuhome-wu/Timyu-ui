@@ -16,7 +16,6 @@ import {
   TiltedCard,
   TiltedCardLayer,
 } from '../../design-system/primitives/index.js';
-import { dsFeedbackToast } from '../../design-system/patterns/index.js';
 import { MOTION_FEED_FIXTURES } from '../../design-system/fixtures/components.fixtures.js';
 import { MOTION_TOKENS } from '../../design-system/tokens/index.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
@@ -196,7 +195,6 @@ export default function MotionSection({ onNavigate }) {
                   <RippleButton
                     rippleColor="#3baea0"
                     className="rounded-[var(--ds-radius-control)] border-0 bg-[var(--ds-text-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--ds-text-inverse)]"
-                    onClick={() => dsFeedbackToast.success('水波纹按钮点击反馈')}
                   >
                     触发水波纹
                   </RippleButton>
@@ -327,7 +325,6 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
                     type="button"
                     whileHover={reducedPreview ? undefined : { y: -2 }}
                     whileTap={reducedPreview ? undefined : { scale: 0.97 }}
-                    onClick={() => dsFeedbackToast.info(`微交互：${txt}`)}
                     className="rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-soft)] px-3 py-1.5 text-xs font-medium cursor-pointer"
                     style={{ borderColor: 'var(--ds-border-default)' }}
                   >
@@ -483,10 +480,7 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
             <JellyRadio
               items={['Off', 'Low', 'Medium', 'High', 'Max']}
               value={jellyVal}
-              onChange={(next) => {
-                setJellyVal(next);
-                dsFeedbackToast.info(`已选择：${next}`);
-              }}
+              onChange={setJellyVal}
               size={jellySize}
               ariaLabel="动效强度选择"
             />
