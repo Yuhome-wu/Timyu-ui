@@ -57,38 +57,137 @@ function parseHeroiconSolid(body) {
   return nodes;
 }
 
-// 1. Outline Catalog: Full Lucide (2,502 icons)
-const OUTLINE_ICONS = Object.entries(LUCIDE_ICONS).map(([rawId, data]) => {
-  const name = toKebab(rawId);
-  const matched = CATEGORY_RULES.find((rule) => rule.match(name));
-  return {
-    id: `outline:${rawId}`,
-    exportName: rawId,
-    name,
-    variant: 'outline',
-    library: 'Lucide',
-    category: matched ? matched.id : 'other',
-    data,
-  };
-});
+// 81 curated 1-to-1 [Lucide Outline, Heroicons Solid] pairs so the entire viewport flips in place
+const PAIRED_SLOTS = [
+  ['Menu', 'bars-3'],
+  ['X', 'x-mark'],
+  ['Check', 'check'],
+  ['Plus', 'plus'],
+  ['Minus', 'minus'],
+  ['ArrowRight', 'arrow-right'],
+  ['ArrowLeft', 'arrow-left'],
+  ['ArrowUp', 'arrow-up'],
+  ['ArrowDown', 'arrow-down'],
+  ['ChevronRight', 'chevron-right'],
+  ['ChevronLeft', 'chevron-left'],
+  ['ChevronUp', 'chevron-up'],
+  ['ChevronDown', 'chevron-down'],
+  ['Home', 'home'],
+  ['Search', 'magnifying-glass'],
+  ['Settings', 'cog-6-tooth'],
+  ['User', 'user'],
+  ['Users', 'users'],
+  ['Bell', 'bell'],
+  ['Heart', 'heart'],
+  ['Star', 'star'],
+  ['Bookmark', 'bookmark'],
+  ['Trash2', 'trash'],
+  ['Pencil', 'pencil'],
+  ['Copy', 'document-duplicate'],
+  ['Download', 'arrow-down-tray'],
+  ['Upload', 'arrow-up-tray'],
+  ['Share2', 'share'],
+  ['Link', 'link'],
+  ['Filter', 'funnel'],
+  ['Eye', 'eye'],
+  ['EyeOff', 'eye-slash'],
+  ['Lock', 'lock-closed'],
+  ['Unlock', 'lock-open'],
+  ['Key', 'key'],
+  ['ShieldCheck', 'shield-check'],
+  ['Mail', 'envelope'],
+  ['Send', 'paper-airplane'],
+  ['MessageCircle', 'chat-bubble-oval-left'],
+  ['Phone', 'phone'],
+  ['Video', 'video-camera'],
+  ['Camera', 'camera'],
+  ['Image', 'photo'],
+  ['Mic', 'microphone'],
+  ['Play', 'play'],
+  ['Pause', 'pause'],
+  ['Square', 'stop'],
+  ['Volume2', 'speaker-wave'],
+  ['VolumeX', 'speaker-x-mark'],
+  ['Music', 'musical-note'],
+  ['Calendar', 'calendar'],
+  ['Clock', 'clock'],
+  ['MapPin', 'map-pin'],
+  ['Globe', 'globe-alt'],
+  ['Flag', 'flag'],
+  ['Sun', 'sun'],
+  ['Moon', 'moon'],
+  ['Cloud', 'cloud'],
+  ['Zap', 'bolt'],
+  ['Flame', 'fire'],
+  ['Wifi', 'wifi'],
+  ['Power', 'power'],
+  ['Monitor', 'computer-desktop'],
+  ['Printer', 'printer'],
+  ['Cpu', 'cpu-chip'],
+  ['Terminal', 'command-line'],
+  ['Code2', 'code-bracket'],
+  ['Bug', 'bug-ant'],
+  ['FileText', 'document-text'],
+  ['Folder', 'folder'],
+  ['FolderOpen', 'folder-open'],
+  ['Archive', 'archive-box'],
+  ['Paperclip', 'paper-clip'],
+  ['Inbox', 'inbox'],
+  ['Tag', 'tag'],
+  ['ShoppingCart', 'shopping-cart'],
+  ['ShoppingBag', 'shopping-bag'],
+  ['CreditCard', 'credit-card'],
+  ['Wallet', 'wallet'],
+  ['Gift', 'gift'],
+  ['Truck', 'truck'],
+];
 
-// 2. Fill Catalog: Full Heroicons 24×24 Solid (324 authentic filled icons)
+const OUTLINE_RANK = new Map(PAIRED_SLOTS.map(([l], idx) => [l, idx]));
+const FILL_RANK = new Map(PAIRED_SLOTS.map(([, h], idx) => [h, idx]));
+const FILL_TO_LUCIDE = new Map(PAIRED_SLOTS.map(([l, h]) => [h, l]));
+
+const classifyName = (name) => {
+  const matched = CATEGORY_RULES.find((rule) => rule.match(name));
+  return matched ? matched.id : 'other';
+};
+
+// 1. Outline Catalog: Full Lucide (2,502 icons), 81 paired high-frequency icons first
+const OUTLINE_ICONS = Object.entries(LUCIDE_ICONS)
+  .map(([rawId, data]) => {
+    const name = toKebab(rawId);
+    return {
+      id: `outline:${rawId}`,
+      exportName: rawId,
+      name,
+      variant: 'outline',
+      library: 'Lucide',
+      category: classifyName(name),
+      rank: OUTLINE_RANK.has(rawId) ? OUTLINE_RANK.get(rawId) : 10000,
+      data,
+    };
+  })
+  .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
+
+// 2. Fill Catalog: Full Heroicons 24×24 Solid (324 icons), 81 paired twins locked to exact same slots & categories
 const FILL_ICONS = Object.entries(heroiconsData.icons)
   .filter(([key]) => key.endsWith('-solid') && !key.includes('-16-') && !key.includes('-20-'))
   .map(([key, def]) => {
     const name = key.replace(/-solid$/, '');
-    const matched = CATEGORY_RULES.find((rule) => rule.match(name));
+    const twinLucide = FILL_TO_LUCIDE.get(name);
+    const category = twinLucide ? classifyName(toKebab(twinLucide)) : classifyName(name);
     return {
       id: `fill:${name}`,
       exportName: name,
       name,
       variant: 'fill',
       library: 'Heroicons',
-      category: matched ? matched.id : 'other',
+      category,
+      rank: FILL_RANK.has(name) ? FILL_RANK.get(name) : 10000,
       data: parseHeroiconSolid(def.body),
     };
   })
-  .filter((item) => item.data.length > 0);
+  .filter((item) => item.data.length > 0)
+  .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
 
 const ALL_ICONS = [...OUTLINE_ICONS, ...FILL_ICONS];
 const ICON_MAP = Object.fromEntries(ALL_ICONS.map((item) => [item.id, item]));
