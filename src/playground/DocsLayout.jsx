@@ -229,8 +229,8 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
                       <span
                         className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
                         style={{
-                          backgroundColor: 'var(--ds-accent-teal-soft)',
-                          color: 'var(--ds-accent-teal)',
+                          backgroundColor: 'var(--ds-surface-pill)',
+                          color: 'var(--ds-text-muted)',
                           fontFamily: 'var(--ds-font-mono)',
                         }}
                       >
@@ -247,7 +247,7 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
                 </button>
               </span>
             </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={10}>
+            <TooltipContent side="right" sideOffset={14} className="pointer-events-none">
               展开侧边栏
             </TooltipContent>
           </Tooltip>

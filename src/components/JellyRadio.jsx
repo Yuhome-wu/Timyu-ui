@@ -1,12 +1,21 @@
 'use client';
 
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { animate, motion, motionValue, useReducedMotion, useTransform } from 'motion/react';
+import {
+  animate,
+  motion,
+  motionValue,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform
+} from 'motion/react';
 
 import './JellyRadio.css';
 
 const DEFAULT_ITEMS = ['Off', 'Low', 'Medium', 'High', 'Max'];
 const SIZES = { sm: [28, 12, 12], md: [36, 13, 16], lg: [44, 14, 20] };
+const HOVER_SPRING = { stiffness: 300, damping: 24, mass: 0.25 };
 
 const spring = (k, m, bounce) => ({
   type: 'spring',
@@ -15,10 +24,40 @@ const spring = (k, m, bounce) => ({
   mass: m
 });
 
-const Chip = forwardRef(function Chip({ mv, children, ...rest }, ref) {
-  const transform = useTransform(() => `translateX(${mv.x.get()}px) scale(${mv.sx.get()}, ${mv.sy.get()})`);
+const Chip = forwardRef(function Chip(
+  { mv, mouseX, hoverLift, hoverScale, hoverDistance, hoverDisabled, children, ...rest },
+  forwardedRef
+) {
+  const localRef = useRef(null);
+
+  const setRefs = el => {
+    localRef.current = el;
+    if (typeof forwardedRef === 'function') forwardedRef(el);
+    else if (forwardedRef) forwardedRef.current = el;
+  };
+
+  const hoverRatio = useTransform(mouseX, mx => {
+    if (hoverDisabled || mx === null || !localRef.current || hoverDistance <= 0) return 0;
+    const rect = localRef.current.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const d = Math.abs(mx - center);
+    if (d >= hoverDistance) return 0;
+    return Math.cos((d / hoverDistance) * (Math.PI / 2)) ** 2;
+  });
+
+  const hoverSpring = useSpring(hoverRatio, HOVER_SPRING);
+
+  const transform = useTransform(() => {
+    const h = hoverSpring.get();
+    const y = -(h * hoverLift);
+    const hs = 1 + (hoverScale - 1) * h;
+    return `translate3d(${mv.x.get().toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(
+      mv.sx.get() * hs
+    ).toFixed(4)}, ${(mv.sy.get() * hs).toFixed(4)})`;
+  });
+
   return (
-    <motion.button ref={ref} style={{ transform }} {...rest}>
+    <motion.button ref={setRefs} style={{ transform }} {...rest}>
       {children}
     </motion.button>
   );
@@ -43,6 +82,9 @@ export default function JellyRadio({
   bounce = 0.25,
   stagger = 22,
   stiffness = 580,
+  hoverLift = 6,
+  hoverScale = 1.08,
+  hoverDistance = 120,
   disabled = false,
   ariaLabel = 'Options',
   className = ''
@@ -55,6 +97,7 @@ export default function JellyRadio({
     list.findIndex(it => it.value === current)
   );
   const reduce = useReducedMotion();
+  const mouseX = useMotionValue(null);
   const groupRef = useRef(null);
   const chipRefs = useRef([]);
   const widths = useRef([]);
@@ -177,6 +220,10 @@ export default function JellyRadio({
       role="radiogroup"
       aria-label={ariaLabel}
       data-disabled={disabled ? '' : undefined}
+      onPointerMove={e => {
+        if (!disabled && !reduce) mouseX.set(e.clientX);
+      }}
+      onPointerLeave={() => mouseX.set(null)}
       className={`jelly-radio${className ? ` ${className}` : ''}`}
       style={{
         '--jr-chip': chipColor,
@@ -194,6 +241,11 @@ export default function JellyRadio({
         <Chip
           key={it.value}
           mv={mvFor(i)}
+          mouseX={mouseX}
+          hoverLift={hoverLift}
+          hoverScale={hoverScale}
+          hoverDistance={hoverDistance}
+          hoverDisabled={disabled || !!reduce || !!it.disabled}
           ref={el => {
             chipRefs.current[i] = el;
           }}

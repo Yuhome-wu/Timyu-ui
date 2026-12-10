@@ -1,11 +1,186 @@
-import { useState } from 'react';
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+
+const WAVE_DISTANCE = 105;
+const WAVE_SPRING = { stiffness: 300, damping: 24, mass: 0.25 };
+
+function SidebarNavItem({
+  item,
+  isActive,
+  isHovered,
+  collapsed,
+  reducedMotion,
+  layoutScope,
+  labelStyle,
+  navMouseY,
+  onHoverChange,
+  onSelect,
+}) {
+  const rowRef = useRef(null);
+  const Icon = item.icon;
+
+  const waveRatio = useTransform(navMouseY, (my) => {
+    if (!collapsed || reducedMotion || my === null || !rowRef.current) return 0;
+    const rect = rowRef.current.getBoundingClientRect();
+    const center = rect.top + rect.height / 2;
+    const d = Math.abs(my - center);
+    if (d >= WAVE_DISTANCE) return 0;
+    return Math.cos((d / WAVE_DISTANCE) * (Math.PI / 2)) ** 2;
+  });
+
+  const waveSpring = useSpring(waveRatio, WAVE_SPRING);
+
+  const waveTransform = useTransform(() => {
+    const w = waveSpring.get();
+    if (w < 0.001) return 'translate3d(0px, 0px, 0) scale(1)';
+    const scale = 1 + 0.14 * w;
+    const shiftX = 2.5 * w;
+    return `translate3d(${shiftX.toFixed(2)}px, 0px, 0) scale(${scale.toFixed(4)})`;
+  });
+
+  const itemNode = (
+    <motion.button
+      type="button"
+      onPointerEnter={() => onHoverChange(item.id)}
+      onPointerLeave={() => onHoverChange(null, item.id)}
+      onFocus={() => onHoverChange(item.id)}
+      onBlur={() => onHoverChange(null, item.id)}
+      onClick={() => onSelect?.(item.id)}
+      aria-current={isActive ? 'page' : undefined}
+      aria-label={collapsed ? item.label : undefined}
+      whileHover={reducedMotion || collapsed ? undefined : { x: 4, y: -1.5 }}
+      whileTap={reducedMotion ? undefined : { scale: 0.96 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+      className="group relative flex h-9 w-full items-center overflow-hidden rounded-[11px] text-left text-xs transition-colors cursor-pointer"
+      style={{
+        color: isActive
+          ? 'var(--ds-text-primary)'
+          : isHovered
+            ? 'var(--ds-text-primary)'
+            : 'var(--ds-text-subtle)',
+        fontWeight: isActive || isHovered ? 600 : 500,
+      }}
+    >
+      {/* Borderless Soft Mint-Sky Magnetic Gliding Hover Pill */}
+      {isHovered && !isActive ? (
+        <motion.span
+          aria-hidden="true"
+          layoutId={`${layoutScope}-hover-pill`}
+          className="absolute inset-0 overflow-hidden rounded-[11px] shadow-[0_6px_18px_-8px_rgba(120,185,180,0.22)] dark:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.42)]"
+          transition={{ type: 'spring', stiffness: 360, damping: 26, mass: 0.65 }}
+        >
+          <span
+            className="absolute inset-0 opacity-45 dark:opacity-[0.16]"
+            style={{ backgroundImage: 'var(--ds-gradient-mint-sky)' }}
+          />
+          <span
+            className="absolute top-1/2 left-1 h-3.5 w-[3px] -translate-y-1/2 rounded-full"
+            style={{
+              backgroundImage: 'var(--ds-gradient-mint-sky)',
+              opacity: collapsed ? 0 : 0.95,
+              transition: reducedMotion ? 'none' : 'opacity 100ms ease-out',
+            }}
+          />
+        </motion.span>
+      ) : null}
+
+      {/* Borderless Elevated Active Pill + Soft Mint-Sky Sheen */}
+      {isActive ? (
+        <motion.span
+          aria-hidden="true"
+          layoutId={`${layoutScope}-active-pill`}
+          initial={false}
+          className="absolute inset-0 overflow-hidden rounded-[11px] shadow-[0_6px_18px_-6px_rgba(24,24,27,0.10),0_2px_6px_-2px_rgba(120,185,180,0.14)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.60)]"
+          style={{
+            backgroundColor: 'var(--ds-surface-card)',
+          }}
+          transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+        >
+          <span
+            className="absolute inset-0 opacity-[0.34] dark:opacity-[0.14]"
+            style={{ backgroundImage: 'var(--ds-gradient-mint-sky)' }}
+          />
+          <span
+            className="absolute top-1/2 left-1 h-4 w-[3px] -translate-y-1/2 rounded-full"
+            style={{
+              backgroundImage: 'var(--ds-gradient-mint-sky)',
+              opacity: collapsed ? 0 : 1,
+              transition: reducedMotion ? 'none' : 'opacity 100ms ease-out',
+            }}
+          />
+        </motion.span>
+      ) : null}
+
+      {/* Fixed 46px Left Rail Icon Box — 0px X & Y shift between 72px and 254px */}
+      <span className="relative z-10 flex w-[46px] shrink-0 items-center justify-center">
+        {Icon ? (
+          <Icon
+            aria-hidden="true"
+            className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-115 group-hover:-rotate-3"
+            strokeWidth={1.7}
+            style={{
+              color:
+                isActive || isHovered
+                  ? 'var(--ds-text-primary)'
+                  : 'var(--ds-text-muted)',
+            }}
+          />
+        ) : null}
+      </span>
+
+      {/* Curtain-Revealed Label + Badge */}
+      <span
+        aria-hidden={collapsed}
+        className="relative z-10 flex min-w-0 flex-1 items-center justify-between gap-2 overflow-hidden pr-3 whitespace-nowrap"
+        style={labelStyle}
+      >
+        <span className="truncate">{item.label}</span>
+        {item.badge ? (
+          <span
+            className="shrink-0 text-[10px] font-semibold transition-colors"
+            style={{
+              color:
+                isActive || isHovered
+                  ? 'var(--ds-text-primary)'
+                  : 'var(--ds-text-muted)',
+              fontFamily: 'var(--ds-font-mono)',
+            }}
+          >
+            {item.badge}
+          </span>
+        ) : null}
+      </span>
+    </motion.button>
+  );
+
+  return (
+    <li ref={rowRef}>
+      <Tooltip open={collapsed && isHovered}>
+        <TooltipTrigger asChild>
+          <motion.span className="block" style={{ transform: waveTransform }}>
+            {itemNode}
+          </motion.span>
+        </TooltipTrigger>
+        <TooltipContent side="right" sideOffset={12} className="pointer-events-none">
+          {item.label}
+        </TooltipContent>
+      </Tooltip>
+    </li>
+  );
+}
 
 /**
  * Reusable Floating Sidebar Pattern with anchored 46px rail curtain expand/collapse
@@ -58,7 +233,20 @@ export default function FloatingSidebar({
 
   const pointerX = useMotionValue(-260);
   const pointerY = useMotionValue(-260);
-  const ambientGlow = useMotionTemplate`radial-gradient(280px circle at ${pointerX}px ${pointerY}px, rgba(44, 165, 157, 0.16), transparent 68%)`;
+  const navMouseY = useMotionValue(null);
+  const ambientGlow = useMotionTemplate`radial-gradient(280px circle at ${pointerX}px ${pointerY}px, rgba(207, 255, 189, 0.22), rgba(185, 223, 255, 0.16) 45%, transparent 72%)`;
+
+  useEffect(() => {
+    if (!collapsed) navMouseY.set(null);
+  }, [collapsed, navMouseY]);
+
+  const handleHoverChange = (nextId, onlyIfMatch) => {
+    if (nextId === null && onlyIfMatch !== undefined) {
+      setHoveredId((prev) => (prev === onlyIfMatch ? null : prev));
+    } else {
+      setHoveredId(nextId);
+    }
+  };
 
   const slotCtx = { collapsed, toggleCollapsed };
   const resolvedHeader = typeof header === 'function' ? header(slotCtx) : header;
@@ -102,9 +290,10 @@ export default function FloatingSidebar({
       onPointerLeave={() => {
         pointerX.set(-260);
         pointerY.set(-260);
+        navMouseY.set(null);
         setHoveredId(null);
       }}
-      className={`group/sidebar flex flex-col overflow-hidden rounded-[22px] border border-[var(--ds-border-default)] backdrop-blur-xl transition-[width,border-color,box-shadow] duration-[240ms] ease-[cubic-bezier(0.2,0,0,1)] hover:border-[#2ca59d]/55 shadow-[0_14px_38px_-14px_rgba(24,24,27,0.10),0_2px_10px_-2px_rgba(24,24,27,0.04)] hover:shadow-[0_28px_60px_-14px_rgba(24,24,27,0.20),0_8px_22px_-4px_rgba(44,165,157,0.14)] dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.55),0_2px_12px_-2px_rgba(0,0,0,0.32)] dark:hover:shadow-[0_32px_68px_-12px_rgba(0,0,0,0.82),0_8px_24px_-4px_rgba(44,165,157,0.22)] ${positionClass} ${
+      className={`group/sidebar flex flex-col overflow-hidden rounded-[22px] border border-[var(--ds-border-default)] backdrop-blur-xl transition-[width,border-color,box-shadow] duration-[240ms] ease-[cubic-bezier(0.2,0,0,1)] hover:border-zinc-900/22 dark:hover:border-white/22 shadow-[0_14px_38px_-14px_rgba(24,24,27,0.10),0_2px_10px_-2px_rgba(24,24,27,0.04)] hover:shadow-[0_28px_60px_-14px_rgba(24,24,27,0.18),0_8px_22px_-4px_rgba(24,24,27,0.08)] dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.55),0_2px_12px_-2px_rgba(0,0,0,0.32)] dark:hover:shadow-[0_32px_68px_-12px_rgba(0,0,0,0.82),0_8px_24px_-4px_rgba(0,0,0,0.45)] ${positionClass} ${
         collapsed ? 'w-[72px]' : 'w-[254px]'
       } ${className}`}
       style={{
@@ -126,7 +315,9 @@ export default function FloatingSidebar({
           className="relative z-10 flex h-[60px] shrink-0 items-center overflow-hidden border-b px-3"
           style={{ borderColor: 'var(--ds-border-default)' }}
         >
-          <div className="flex min-w-0 flex-1 items-center">{resolvedHeader}</div>
+          <div className={`flex min-w-0 flex-1 items-center ${collapsible && !collapsed ? 'pr-8' : ''}`}>
+            {resolvedHeader}
+          </div>
           {collapsible ? (
             <button
               type="button"
@@ -135,7 +326,7 @@ export default function FloatingSidebar({
               aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
               title={collapsed ? '展开侧边栏' : '收起侧边栏'}
               tabIndex={collapsed ? -1 : 0}
-              className={`inline-flex size-7 shrink-0 items-center justify-center rounded-[var(--ds-radius-item)] transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer ${
+              className={`absolute top-1/2 right-3 inline-flex size-7 -translate-y-1/2 items-center justify-center rounded-[var(--ds-radius-item)] transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer ${
                 collapsed ? 'pointer-events-none' : ''
               }`}
               style={{ color: 'var(--ds-text-muted)', ...labelStyle }}
@@ -159,7 +350,13 @@ export default function FloatingSidebar({
         <nav
           aria-label={ariaLabel}
           className="space-y-4"
-          onPointerLeave={() => setHoveredId(null)}
+          onPointerMove={(e) => {
+            if (collapsed && !reducedMotion) navMouseY.set(e.clientY);
+          }}
+          onPointerLeave={() => {
+            navMouseY.set(null);
+            setHoveredId(null);
+          }}
         >
           {groups.map((group) => (
             <div key={group.label}>
@@ -180,131 +377,21 @@ export default function FloatingSidebar({
               </div>
 
               <ul className="space-y-1">
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive = item.id === activeId;
-                  const isHovered = item.id === hoveredId;
-
-                  const itemNode = (
-                    <motion.button
-                      type="button"
-                      onPointerEnter={() => setHoveredId(item.id)}
-                      onPointerLeave={() => setHoveredId((prev) => (prev === item.id ? null : prev))}
-                      onFocus={() => setHoveredId(item.id)}
-                      onBlur={() => setHoveredId((prev) => (prev === item.id ? null : prev))}
-                      onClick={() => onSelect?.(item.id)}
-                      aria-current={isActive ? 'page' : undefined}
-                      aria-label={collapsed ? item.label : undefined}
-                      whileHover={reducedMotion ? undefined : { x: collapsed ? 0 : 4, y: -1.5 }}
-                      whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-                      transition={{ type: 'spring', stiffness: 420, damping: 24 }}
-                      className="group relative flex h-9 w-full items-center overflow-hidden rounded-[11px] text-left text-xs transition-colors cursor-pointer"
-                      style={{
-                        color: isActive
-                          ? 'var(--ds-text-primary)'
-                          : isHovered
-                            ? 'var(--ds-text-primary)'
-                            : 'var(--ds-text-subtle)',
-                        fontWeight: isActive || isHovered ? 600 : 500,
-                      }}
-                    >
-                      {/* High-Visibility Magnetic Gliding Hover Pill */}
-                      {isHovered && !isActive ? (
-                        <motion.span
-                          aria-hidden="true"
-                          layoutId={`${layoutScope}-hover-pill`}
-                          className="absolute inset-0 rounded-[11px] border border-[#2ca59d]/60 bg-[#2ca59d]/[0.22] shadow-[0_8px_22px_-6px_rgba(44,165,157,0.44)] dark:border-[#2ca59d]/70 dark:bg-[#2ca59d]/[0.30] dark:shadow-[0_10px_24px_-6px_rgba(44,165,157,0.52)]"
-                          transition={{ type: 'spring', stiffness: 360, damping: 26, mass: 0.65 }}
-                        >
-                          <span
-                            className="absolute top-1/2 left-1 h-3.5 w-[3px] -translate-y-1/2 rounded-full"
-                            style={{
-                              backgroundColor: 'var(--ds-accent-teal)',
-                              opacity: collapsed ? 0 : 0.9,
-                              transition: reducedMotion ? 'none' : 'opacity 100ms ease-out',
-                            }}
-                          />
-                        </motion.span>
-                      ) : null}
-
-                      {/* Elevated Active Card + Teal Indicator */}
-                      {isActive ? (
-                        <motion.span
-                          aria-hidden="true"
-                          layoutId={`${layoutScope}-active-pill`}
-                          initial={false}
-                          className="absolute inset-0 rounded-[11px] border border-[#2ca59d]/50 shadow-[0_8px_20px_-6px_rgba(24,24,27,0.14),0_2px_6px_-2px_rgba(44,165,157,0.18)] dark:border-[#2ca59d]/55 dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.65)]"
-                          style={{
-                            backgroundColor: 'var(--ds-surface-card)',
-                          }}
-                          transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-                        >
-                          <span
-                            className="absolute top-1/2 left-1 h-4 w-[3px] -translate-y-1/2 rounded-full"
-                            style={{
-                              backgroundColor: 'var(--ds-accent-teal)',
-                              opacity: collapsed ? 0 : 1,
-                              transition: reducedMotion ? 'none' : 'opacity 100ms ease-out',
-                            }}
-                          />
-                        </motion.span>
-                      ) : null}
-
-                      {/* Fixed 46px Left Rail Icon Box — 0px X & Y shift between 72px and 254px */}
-                      <span className="relative z-10 flex w-[46px] shrink-0 items-center justify-center">
-                        {Icon ? (
-                          <Icon
-                            aria-hidden="true"
-                            className="size-4 shrink-0 transition-transform duration-200 group-hover:scale-115 group-hover:-rotate-3"
-                            strokeWidth={1.7}
-                            style={{
-                              color:
-                                isActive || isHovered
-                                  ? 'var(--ds-accent-teal)'
-                                  : 'var(--ds-text-muted)',
-                            }}
-                          />
-                        ) : null}
-                      </span>
-
-                      {/* Curtain-Revealed Label + Badge */}
-                      <span
-                        aria-hidden={collapsed}
-                        className="relative z-10 flex min-w-0 flex-1 items-center justify-between gap-2 overflow-hidden pr-3 whitespace-nowrap"
-                        style={labelStyle}
-                      >
-                        <span className="truncate">{item.label}</span>
-                        {item.badge ? (
-                          <span
-                            className="shrink-0 text-[10px] font-semibold transition-colors"
-                            style={{
-                              color:
-                                isActive || isHovered
-                                  ? 'var(--ds-accent-teal)'
-                                  : 'var(--ds-text-muted)',
-                              fontFamily: 'var(--ds-font-mono)',
-                            }}
-                          >
-                            {item.badge}
-                          </span>
-                        ) : null}
-                      </span>
-                    </motion.button>
-                  );
-
-                  return (
-                    <li key={item.id}>
-                      <Tooltip open={collapsed && hoveredId === item.id}>
-                        <TooltipTrigger asChild>
-                          <span className="block">{itemNode}</span>
-                        </TooltipTrigger>
-                        <TooltipContent side="right" sideOffset={10}>
-                          {item.label}
-                        </TooltipContent>
-                      </Tooltip>
-                    </li>
-                  );
-                })}
+                {group.items.map((item) => (
+                  <SidebarNavItem
+                    key={item.id}
+                    item={item}
+                    isActive={item.id === activeId}
+                    isHovered={item.id === hoveredId}
+                    collapsed={collapsed}
+                    reducedMotion={reducedMotion}
+                    layoutScope={layoutScope}
+                    labelStyle={labelStyle}
+                    navMouseY={navMouseY}
+                    onHoverChange={handleHoverChange}
+                    onSelect={onSelect}
+                  />
+                ))}
               </ul>
             </div>
           ))}

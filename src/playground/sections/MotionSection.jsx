@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, RotateCcw, Wand2 } from 'lucide-react';
+import { ArrowUpRight, Compass, Layers, Palette, RotateCcw, Settings, Sparkles, Wand2 } from 'lucide-react';
 import {
   AnimatedCircularProgressBar,
   AnimatedList,
   AnimatedThemeToggler,
   BlurFade,
   BorderBeam,
+  BounceCards,
   Button,
   JellyRadio,
   MagicCard,
@@ -16,6 +17,7 @@ import {
   TiltedCard,
   TiltedCardLayer,
 } from '../../design-system/primitives/index.js';
+import { JellyDock } from '../../design-system/patterns/index.js';
 import { MOTION_FEED_FIXTURES } from '../../design-system/fixtures/components.fixtures.js';
 import { MOTION_TOKENS } from '../../design-system/tokens/index.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
@@ -27,6 +29,86 @@ export default function MotionSection({ onNavigate }) {
   const [ringValue, setRingValue] = useState(72);
   const [jellyVal, setJellyVal] = useState('Medium');
   const [jellySize, setJellySize] = useState('md');
+  const [dockVal, setDockVal] = useState('design');
+  const [bounceFocus, setBounceFocus] = useState(2);
+  const [bounceSeed, setBounceSeed] = useState(0);
+
+  const bounceCardDeck = [
+    {
+      alt: '雾紫蜜桃 Mist Peach',
+      label: 'Mist Peach',
+      zh: '雾紫蜜桃',
+      token: '--ds-gradient-mist-peach',
+      bg: 'var(--ds-gradient-mist-peach)',
+      ink: '#18181b',
+    },
+    {
+      alt: '薄荷晴空 Mint Sky',
+      label: 'Mint Sky',
+      zh: '薄荷晴空',
+      token: '--ds-gradient-mint-sky',
+      bg: 'var(--ds-gradient-mint-sky)',
+      ink: '#18181b',
+    },
+    {
+      alt: '冰清樱粉 Aqua Blush',
+      label: 'Aqua Blush',
+      zh: '冰清樱粉',
+      token: '--ds-gradient-aqua-blush',
+      bg: 'var(--ds-gradient-aqua-blush)',
+      ink: '#18181b',
+    },
+    {
+      alt: '暖杏冰蓝 Apricot Ice',
+      label: 'Apricot Ice',
+      zh: '暖杏冰蓝',
+      token: '--ds-gradient-apricot-ice',
+      bg: 'var(--ds-gradient-apricot-ice)',
+      ink: '#18181b',
+    },
+    {
+      alt: '深墨极光 Obsidian',
+      label: 'Obsidian',
+      zh: '深墨极光',
+      token: '--ds-surface-card',
+      bg: 'linear-gradient(135deg, #18181b 0%, #27272a 55%, #3f3f46 100%)',
+      ink: '#fafafa',
+    },
+  ].map((card, idx) => ({
+    alt: card.alt,
+    content: (
+      <div
+        className="flex h-full w-full flex-col justify-between p-4"
+        style={{ background: card.bg, color: card.ink }}
+      >
+        <div className="flex items-center justify-between">
+          <span
+            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+            style={{
+              backgroundColor: card.ink === '#fafafa' ? 'rgba(255,255,255,0.14)' : 'rgba(24,24,27,0.08)',
+              fontFamily: 'var(--ds-font-mono)',
+            }}
+          >
+            0{idx + 1}
+          </span>
+          <Sparkles className="size-3.5 opacity-60" />
+        </div>
+        <div>
+          <p className="text-sm font-bold tracking-tight">{card.zh}</p>
+          <p className="mt-0.5 text-[11px] opacity-70">{card.label}</p>
+        </div>
+      </div>
+    ),
+  }));
+
+  const jellyDockItems = [
+    { value: 'explore', label: '探索', icon: Compass },
+    { value: 'design', label: '色彩', icon: Palette },
+    { value: 'layers', label: '组件', icon: Layers, badge: '13' },
+    { value: 'motion', label: '动效', icon: Sparkles },
+    { value: 'studio', label: '工坊', icon: Wand2 },
+    { value: 'settings', label: '设置', icon: Settings },
+  ];
 
   return (
     <div className="space-y-5">
@@ -482,6 +564,8 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
               value={jellyVal}
               onChange={setJellyVal}
               size={jellySize}
+              hoverLift={reducedPreview ? 0 : 6}
+              hoverScale={reducedPreview ? 1 : 1.08}
               ariaLabel="动效强度选择"
             />
             <p className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
@@ -490,6 +574,123 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
           </div>
         </ComponentPreviewBox>
       </div>
+
+      {/* 4. Fusion Pattern: JellyDock (Dock Magnetic Magnification + JellyRadio Squash & Wave) */}
+      <ComponentPreviewBox
+        title="JellyDock · 果冻磁吸程序坞（Dock × JellyRadio 融合）"
+        description="结合 macOS Dock 的指针余弦磁吸放大、悬浮标签、磨砂底座，以及 JellyRadio 的点击果冻挤压形变、相邻轻推波纹与键盘单选导航。"
+        usage={[
+          '鼠标滑过时触发 Dock 磁吸放大与顶部浮标；点击选中时触发 JellyRadio 果冻挤压 + 邻居轻推波纹 + 底部青绿激活点。',
+          '原生消费 --ds-* 语义令牌适配浅/深双模式，并支持 ArrowLeft / ArrowRight / Home / End 键盘导航与 prefers-reduced-motion 降级。',
+        ]}
+        params={[
+          { param: 'magnification / distance', value: '1.24x / 140px', note: 'Dock 磁吸放大倍率与感应半径' },
+          { param: 'jelly / bounce', value: '1 / 0.25', note: '选中时的果冻挤压强度与弹性' },
+          { param: 'baseSize', value: '40px (50×36 椭圆胶囊)', note: '单胶囊基础尺寸' },
+        ]}
+        code={`import { JellyDock } from '@/design-system/patterns';
+import { Compass, Palette, Layers, Sparkles } from 'lucide-react';
+
+<JellyDock
+  items={[
+    { value: 'explore', label: '探索', icon: Compass },
+    { value: 'design', label: '色彩', icon: Palette },
+    { value: 'layers', label: '组件', icon: Layers, badge: '13' },
+    { value: 'motion', label: '动效', icon: Sparkles },
+  ]}
+  value={active}
+  onChange={setActive}
+/>`}
+      >
+        <div
+          className="flex min-h-[180px] flex-col items-center justify-center gap-4 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] px-4 pt-10 pb-6"
+          style={{ borderColor: 'var(--ds-border-default)' }}
+        >
+          <JellyDock
+            items={jellyDockItems}
+            value={dockVal}
+            onChange={setDockVal}
+            magnification={reducedPreview ? 1 : 1.24}
+            jelly={reducedPreview ? 0 : 1}
+          />
+          <p className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+            当前激活：
+            <span className="font-semibold" style={{ color: 'var(--ds-text-primary)' }}>
+              {jellyDockItems.find((it) => it.value === dockVal)?.label}
+            </span>
+          </p>
+        </div>
+      </ComponentPreviewBox>
+
+      {/* 5. React Bits: BounceCards (240Hz Spring Fan-out Card Deck) */}
+      <ComponentPreviewBox
+        title="BounceCards · 弹性扇形卡组（React Bits）"
+        description="基于 240Hz 弹簧物理的扇形入场、悬停扶正推开邻卡与点击回弹交互，支持图片 URL 或自定义内容卡片。"
+        controls={
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 bg-[var(--ds-surface-card)] text-xs"
+            onClick={() => setBounceSeed((n) => n + 1)}
+          >
+            <RotateCcw className="mr-1 size-3" />
+            重播弹入
+          </Button>
+        }
+        usage={[
+          '鼠标悬停任意卡片时自动扶正并平滑推开两侧邻卡；点击卡片触发弹簧按压回弹并回调 onCardClick。',
+          '原生支持 images 图片数组与 content 自定义 React 节点，边框色自动跟随 --ds-surface-card 适配明暗主题。',
+        ]}
+        params={[
+          { param: 'cardSize / spread', value: '164px / 76px', note: '单卡尺寸与扇形展开间距' },
+          { param: 'pushDistance / hoverScale', value: '112px / 1.07x', note: '悬停推开邻卡距离与放大倍率' },
+          { param: 'bounciness', value: '0.62', note: '弹簧弹跳系数 (0–1)' },
+        ]}
+        code={`import { BounceCards } from '@/design-system/primitives';
+
+<BounceCards
+  images={[
+    { alt: '雾紫蜜桃', content: <div>...</div> },
+    { alt: '薄荷晴空', content: <div>...</div> },
+  ]}
+  cardSize={164}
+  spread={76}
+  arc={18}
+  pushDistance={112}
+  onCardClick={(idx) => setActive(idx)}
+/>`}
+      >
+        <div
+          className="flex min-h-[268px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] px-4 py-5"
+          style={{ borderColor: 'var(--ds-border-default)' }}
+        >
+          <BounceCards
+            key={bounceSeed}
+            images={bounceCardDeck}
+            containerWidth={520}
+            containerHeight={216}
+            cardSize={156}
+            spread={74}
+            rotation={9}
+            arc={16}
+            animationDelay={0.12}
+            animationStagger={0.07}
+            bounciness={reducedPreview ? 0 : 0.62}
+            enableHover={!reducedPreview}
+            pushDistance={108}
+            hoverScale={1.07}
+            borderWidth={4}
+            radius={22}
+            onCardClick={(index) => setBounceFocus(index)}
+          />
+          <p className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+            当前焦点：
+            <span className="font-semibold" style={{ color: 'var(--ds-text-primary)' }}>
+              {bounceCardDeck[bounceFocus]?.alt}
+            </span>
+          </p>
+        </div>
+      </ComponentPreviewBox>
 
       {/* Shortcut to Background Studio */}
       <div
