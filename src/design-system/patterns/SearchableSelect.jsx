@@ -211,7 +211,7 @@ export default function SearchableSelect({
           onFocusOutside={(event) => {
             if (wrapperRef.current?.contains(event.target)) event.preventDefault();
           }}
-          className="overflow-y-auto p-0"
+          className="flex flex-col overflow-hidden p-0"
           style={{
             width: 'var(--radix-popover-trigger-width)',
             maxHeight: 'min(320px, var(--radix-popover-content-available-height))',
@@ -223,7 +223,7 @@ export default function SearchableSelect({
             fontFamily: 'var(--ds-font-sans)',
           }}
         >
-          <div id={listId} role="listbox" ref={listRef} className="flex flex-col gap-1.5">
+          <div id={listId} role="listbox" ref={listRef} className="flex min-h-0 flex-col gap-1.5 overflow-y-auto">
             {filteredOptions.length === 0 ? (
               <div
                 className="px-3 py-3 text-[16px]"
