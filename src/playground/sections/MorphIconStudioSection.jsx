@@ -368,7 +368,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
       <div
         onPointerLeave={() => setHoveredId(null)}
         onMouseLeave={() => setHoveredId(null)}
-        className="grid grid-cols-6 gap-1.5 py-1.5 sm:grid-cols-8 xl:grid-cols-10"
+        className="grid grid-cols-8 gap-0.5 py-1 sm:grid-cols-10 xl:grid-cols-[repeat(13,minmax(0,1fr))]"
       >
         {visibleIcons.map((item) => {
           const inQueue = queue.includes(item.id);
@@ -382,7 +382,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
               onPointerEnter={() => setHoveredId(item.id)}
               onMouseEnter={() => setHoveredId(item.id)}
               onClick={() => onSelect(item.id)}
-              className="group/icon relative grid aspect-square place-items-center rounded-[11px] outline-none transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+              className="group/icon relative grid aspect-square place-items-center rounded-[9px] outline-none transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-95 cursor-pointer"
               style={{
                 color:
                   isCurrent || isHovered
@@ -396,7 +396,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
               {inQueue && !isCurrent ? (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-[11px]"
+                  className="pointer-events-none absolute inset-0 rounded-[9px]"
                   style={{
                     backgroundColor: 'color-mix(in srgb, var(--ds-surface-pill) 75%, transparent)',
                   }}
@@ -408,7 +408,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
                 <motion.span
                   aria-hidden="true"
                   layoutId="morph-grid-hover-pill"
-                  className="pointer-events-none absolute inset-0 rounded-[11px]"
+                  className="pointer-events-none absolute inset-0 rounded-[9px]"
                   style={{ backgroundColor: 'var(--ds-surface-pill)' }}
                   transition={
                     reducedMotion
@@ -424,7 +424,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
                   aria-hidden="true"
                   layoutId="morph-grid-active-pill"
                   initial={false}
-                  className="pointer-events-none absolute inset-0 rounded-[11px]"
+                  className="pointer-events-none absolute inset-0 rounded-[9px]"
                   style={{ backgroundColor: 'var(--ds-text-primary)' }}
                   transition={
                     reducedMotion
@@ -447,20 +447,20 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
                 <IconPreviewSvg
                   data={item.data}
                   variant={item.variant}
-                  size={18}
+                  size={17}
                   strokeWidth={isCurrent ? 1.9 : 1.65}
                 />
               </span>
-                      {inQueue && !isCurrent ? (
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-1.5 right-1.5 z-10 size-1.5 rounded-full"
-                          style={{
-                            backgroundColor: 'var(--ds-text-muted)',
-                            opacity: 0.45,
-                          }}
-                        />
-                      ) : null}
+              {inQueue && !isCurrent ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 right-1 z-10 size-1 rounded-full"
+                  style={{
+                    backgroundColor: 'var(--ds-text-muted)',
+                    opacity: 0.45,
+                  }}
+                />
+              ) : null}
             </button>
           );
         })}
@@ -979,8 +979,8 @@ export default function MorphIconStudioSection() {
             </div>
           </div>
 
-          {/* Right Panel: Full 2,500+ Lucide Icon Browser */}
-          <div className="flex flex-col justify-between p-5">
+          {/* Right Panel: Full 2,500+ Lucide + Heroicons Fill Browser */}
+          <div className="flex flex-col p-5">
             {/* Top Filter + Search Row */}
             <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
               {/* Icon Category Picker (Mutually Exclusive Categories summing to 100% of Lucide) */}
