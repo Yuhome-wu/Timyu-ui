@@ -1,22 +1,20 @@
 /**
- * My Design System V1.0 - Color Tokens (Light Mode Canonical Baseline)
+ * TimYu'ui Design System V1.2 - Color Tokens (Light + Dark Dual-Track)
  *
- * V1.0 Scope Decision:
- * - Light mode is the sole canonical V1.0 baseline.
- * - Existing `.dark .dashboard-root` styles in `src/styles/dashboard.css` are preserved
- *   untouched as a V1.0 experimental extension and scheduled for formal V2 standardization.
+ * - `COLOR_TOKENS` defines the Light canonical baseline.
+ * - `DARK_COLOR_TOKENS` defines the standardized `.dark` overrides mirroring `tokens.css`.
  */
 
 /**
  * @typedef {Object} ColorTokens
- * @property {{ page: string, card: string, soft: string, pill: string, muted: string, hover: string, rowHover: string, reportHover: string, optionActive: string }} surface
+ * @property {{ page: string, card: string, soft: string, pill: string, muted: string, hover: string, rowHover: string, reportHover: string, optionActive: string, glass: string, glassCard: string }} surface
  * @property {{ primary: string, muted: string, subtle: string, inverse: string, placeholder: string }} text
  * @property {{ muted: string }} icon
  * @property {{ default: string, hover: string, checkbox: string, gridline: string, focus: string }} border
  * @property {{ coral: string, coralSoft: string, teal: string, tealSoft: string, blue: string, blueSoft: string, gold: string, goldSoft: string, orange: string, green: string }} accent
  * @property {{ success: string, successBg: string, successBorder: string, successText: string, warning: string, warningBg: string, warningBorder: string, warningText: string, danger: string, dangerSoft: string, info: string, infoBg: string, infoBorder: string }} status
  * @property {{ area: string, barUp: string, barDown: string, ringBlue: string, focusRing: string }} chart
- * @property {{ mistPeach: { from: string, to: string, css: string }, mintSky: { from: string, to: string, css: string }, aquaBlush: { from: string, to: string, css: string }, apricotIce: { from: string, to: string, css: string } }} gradient
+ * @property {{ mistPeach: { from: string, to: string, css: string }, mintSky: { from: string, to: string, css: string }, aquaBlush: { from: string, to: string, css: string }, apricotIce: { from: string, to: string, css: string }, hoverOpacity: number, activeOpacity: number }} gradient
  */
 
 /** @type {ColorTokens} */
@@ -32,6 +30,9 @@ export const COLOR_TOKENS = {
     rowHover: '#f8f9fa',
     reportHover: '#f1f3f5',
     optionActive: '#ebebec',
+    /** Frosted glass shell & floating control surfaces */
+    glass: 'rgba(248, 249, 250, 0.88)',
+    glassCard: 'rgba(255, 255, 255, 0.82)',
   },
   text: {
     primary: '#18181b',
@@ -105,6 +106,66 @@ export const COLOR_TOKENS = {
       to: '#b6faff',
       css: 'linear-gradient(135deg in oklch, #ffeae1 0%, #b6faff 100%)',
     },
+    hoverOpacity: 0.45,
+    activeOpacity: 0.34,
+  },
+};
+
+/**
+ * Standardized Dark Mode overrides mirroring the `.dark` block in `tokens.css`.
+ */
+export const DARK_COLOR_TOKENS = {
+  surface: {
+    page: '#09090b',
+    card: '#121215',
+    soft: '#18181b',
+    pill: '#27272a',
+    muted: '#27272a',
+    hover: '#27272a',
+    rowHover: '#1c1c20',
+    reportHover: '#27272a',
+    optionActive: '#2e2e33',
+    glass: 'rgba(24, 24, 27, 0.86)',
+    glassCard: 'rgba(18, 18, 21, 0.82)',
+  },
+  text: {
+    primary: '#fafafa',
+    muted: '#a1a1aa',
+    subtle: '#d4d4d8',
+    inverse: '#09090b',
+    placeholder: '#71717a',
+  },
+  icon: {
+    muted: '#71717a',
+  },
+  border: {
+    default: '#27272a',
+    hover: '#3f3f46',
+    checkbox: '#52525b',
+    gridline: '#27272a',
+    focus: '#38bdf8',
+  },
+  accent: {
+    coralSoft: 'rgba(242, 107, 58, 0.16)',
+    tealSoft: 'rgba(44, 165, 157, 0.18)',
+    blueSoft: 'rgba(40, 93, 118, 0.24)',
+    goldSoft: 'rgba(245, 166, 35, 0.16)',
+  },
+  status: {
+    successBg: 'rgba(16, 185, 129, 0.14)',
+    successBorder: 'rgba(16, 185, 129, 0.35)',
+    successText: '#6ee7b7',
+    warningBg: 'rgba(245, 158, 11, 0.14)',
+    warningBorder: 'rgba(245, 158, 11, 0.35)',
+    warningText: '#fcd34d',
+    dangerSoft: 'rgba(239, 68, 68, 0.16)',
+    info: '#fafafa',
+    infoBg: '#18181b',
+    infoBorder: '#27272a',
+  },
+  gradient: {
+    hoverOpacity: 0.16,
+    activeOpacity: 0.14,
   },
 };
 

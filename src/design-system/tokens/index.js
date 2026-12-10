@@ -8,15 +8,16 @@
  *   and `.dashboard-root` Light block in `src/styles/dashboard.css`.
  */
 
-import { COLOR_TOKENS, DASHBOARD_COLOR_MIRROR_MAP } from './colors.js';
+import { COLOR_TOKENS, DARK_COLOR_TOKENS, DASHBOARD_COLOR_MIRROR_MAP } from './colors.js';
 import { TYPOGRAPHY_TOKENS, DASHBOARD_TYPOGRAPHY_MIRROR_MAP } from './typography.js';
 import { SPACING_TOKENS, LAYOUT_TOKENS, DASHBOARD_SPACING_MIRROR_MAP } from './spacing.js';
-import { SURFACE_TOKENS, DASHBOARD_SURFACE_MIRROR_MAP } from './surface.js';
+import { SURFACE_TOKENS, DARK_SHADOW_TOKENS, DASHBOARD_SURFACE_MIRROR_MAP } from './surface.js';
 import { MOTION_TOKENS } from './motion.js';
 import { CHART_TOKENS, createBaseChartOption } from './chart.js';
 
 export {
   COLOR_TOKENS,
+  DARK_COLOR_TOKENS,
   DASHBOARD_COLOR_MIRROR_MAP,
   TYPOGRAPHY_TOKENS,
   DASHBOARD_TYPOGRAPHY_MIRROR_MAP,
@@ -24,6 +25,7 @@ export {
   LAYOUT_TOKENS,
   DASHBOARD_SPACING_MIRROR_MAP,
   SURFACE_TOKENS,
+  DARK_SHADOW_TOKENS,
   DASHBOARD_SURFACE_MIRROR_MAP,
   MOTION_TOKENS,
   CHART_TOKENS,
@@ -31,13 +33,17 @@ export {
 };
 
 /**
- * Unified Design Tokens object (Light Mode V1.0 Canonical).
+ * Unified Design Tokens object (V1.2 Light + Dark Dual-Track).
  */
 export const DESIGN_TOKENS = {
-  version: '1.0.0',
-  themeMode: 'light',
-  darkModeStatus: 'V1.0 experimental in dashboard.css only; V2 formal standardization',
+  version: '1.2.0',
+  themeMode: 'light+dark',
+  darkModeStatus: 'Standardized via .dark --ds-* tokens with JS & CSS parity',
   colors: COLOR_TOKENS,
+  dark: {
+    colors: DARK_COLOR_TOKENS,
+    shadow: DARK_SHADOW_TOKENS,
+  },
   typography: TYPOGRAPHY_TOKENS,
   spacing: SPACING_TOKENS,
   layout: LAYOUT_TOKENS,

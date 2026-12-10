@@ -84,8 +84,11 @@ function SidebarNavItem({
           transition={{ type: 'spring', stiffness: 360, damping: 26, mass: 0.65 }}
         >
           <span
-            className="absolute inset-0 opacity-45 dark:opacity-[0.16]"
-            style={{ backgroundImage: 'var(--ds-gradient-mint-sky)' }}
+            className="absolute inset-0"
+            style={{
+              backgroundImage: 'var(--ds-gradient-mint-sky)',
+              opacity: 'var(--ds-gradient-hover-opacity)',
+            }}
           />
           <span
             className="absolute top-1/2 left-1 h-3.5 w-[3px] -translate-y-1/2 rounded-full"
@@ -111,8 +114,11 @@ function SidebarNavItem({
           transition={{ type: 'spring', stiffness: 400, damping: 30 }}
         >
           <span
-            className="absolute inset-0 opacity-[0.34] dark:opacity-[0.14]"
-            style={{ backgroundImage: 'var(--ds-gradient-mint-sky)' }}
+            className="absolute inset-0"
+            style={{
+              backgroundImage: 'var(--ds-gradient-mint-sky)',
+              opacity: 'var(--ds-gradient-active-opacity)',
+            }}
           />
           <span
             className="absolute top-1/2 left-1 h-4 w-[3px] -translate-y-1/2 rounded-full"
@@ -294,12 +300,12 @@ export default function FloatingSidebar({
         navMouseY.set(null);
         setHoveredId(null);
       }}
-      className={`group/sidebar flex flex-col overflow-hidden rounded-[22px] border border-[var(--ds-border-default)] backdrop-blur-xl transition-[width,border-color,box-shadow] duration-[240ms] ease-[cubic-bezier(0.2,0,0,1)] hover:border-zinc-900/22 dark:hover:border-white/22 shadow-[0_14px_38px_-14px_rgba(24,24,27,0.10),0_2px_10px_-2px_rgba(24,24,27,0.04)] hover:shadow-[0_28px_60px_-14px_rgba(24,24,27,0.18),0_8px_22px_-4px_rgba(24,24,27,0.08)] dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.55),0_2px_12px_-2px_rgba(0,0,0,0.32)] dark:hover:shadow-[0_32px_68px_-12px_rgba(0,0,0,0.82),0_8px_24px_-4px_rgba(0,0,0,0.45)] ${positionClass} ${
+      className={`group/sidebar flex flex-col overflow-hidden rounded-[var(--ds-radius-shell)] border border-[var(--ds-border-default)] backdrop-blur-xl transition-[width,border-color,box-shadow] duration-[240ms] ease-[cubic-bezier(0.2,0,0,1)] hover:border-zinc-900/22 dark:hover:border-white/22 shadow-[0_14px_38px_-14px_rgba(24,24,27,0.10),0_2px_10px_-2px_rgba(24,24,27,0.04)] hover:shadow-[0_28px_60px_-14px_rgba(24,24,27,0.18),0_8px_22px_-4px_rgba(24,24,27,0.08)] dark:shadow-[0_18px_44px_-12px_rgba(0,0,0,0.55),0_2px_12px_-2px_rgba(0,0,0,0.32)] dark:hover:shadow-[0_32px_68px_-12px_rgba(0,0,0,0.82),0_8px_24px_-4px_rgba(0,0,0,0.45)] ${positionClass} ${
         collapsed ? 'w-[72px]' : 'w-[254px]'
       } ${className}`}
       style={{
         zIndex: mode === 'fixed' ? 'var(--ds-z-sticky)' : undefined,
-        backgroundColor: 'color-mix(in srgb, var(--ds-surface-soft) 92%, transparent)',
+        backgroundColor: 'var(--ds-surface-glass)',
         fontFamily: 'var(--ds-font-sans)',
       }}
     >

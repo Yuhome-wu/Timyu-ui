@@ -9,6 +9,8 @@ import {
   useTransform,
 } from 'motion/react';
 import { icons as LUCIDE_ICONS } from 'lucide';
+import { preloadRegion } from 'morphicons/dom';
+import heroiconsData from '@iconify-json/heroicons/icons.json';
 import {
   MorphIcon,
   Popover,
@@ -32,42 +34,101 @@ const CATEGORY_RULES = [
   { id: 'ui', label: '界面与交互', icon: LUCIDE_ICONS.SlidersHorizontal, match: (n) => /menu|close|check|plus|minus|search|filter|slider|setting|cog|wrench|bell|heart|star|bookmark|share|copy|trash|edit|eye|lock|unlock|shield|key|home|user|users|contact|sparkle|layout|grid|panel|sidebar|window|app|layers|info|help|alert|circle|square|dot|ellipsis|grip|toggle|switch|badge|thumbs|smile|message|chat/.test(n) },
 ];
 
-// Build full Lucide catalog (all 2,500+ icons) with mutually exclusive single-category assignment
-const ALL_ICONS = Object.entries(LUCIDE_ICONS).map(([id, data]) => {
-  const name = toKebab(id);
+// Parse @iconify-json/heroicons 24x24 solid SVG bodies into MorphIcon-ready IconNodes
+function parseHeroiconSolid(body) {
+  const nodes = [];
+  const hasEvenOddRoot = /fill-rule="evenodd"/.test(body);
+  const pathRegex = /<path\b([^>]*)\/?>/g;
+  let match;
+  while ((match = pathRegex.exec(body)) !== null) {
+    const attrs = match[1];
+    const dMatch = attrs.match(/\bd="([^"]+)"/);
+    if (!dMatch) continue;
+    const evenOdd = /fill-rule="evenodd"/.test(attrs) || hasEvenOddRoot;
+    nodes.push([
+      'path',
+      {
+        d: dMatch[1],
+        fill: 'currentColor',
+        ...(evenOdd ? { 'fill-rule': 'evenodd' } : {}),
+      },
+    ]);
+  }
+  return nodes;
+}
+
+// 1. Outline Catalog: Full Lucide (2,502 icons)
+const OUTLINE_ICONS = Object.entries(LUCIDE_ICONS).map(([rawId, data]) => {
+  const name = toKebab(rawId);
   const matched = CATEGORY_RULES.find((rule) => rule.match(name));
   return {
-    id,
+    id: `outline:${rawId}`,
+    exportName: rawId,
     name,
+    variant: 'outline',
+    library: 'Lucide',
     category: matched ? matched.id : 'other',
     data,
   };
 });
 
+// 2. Fill Catalog: Full Heroicons 24×24 Solid (324 authentic filled icons)
+const FILL_ICONS = Object.entries(heroiconsData.icons)
+  .filter(([key]) => key.endsWith('-solid') && !key.includes('-16-') && !key.includes('-20-'))
+  .map(([key, def]) => {
+    const name = key.replace(/-solid$/, '');
+    const matched = CATEGORY_RULES.find((rule) => rule.match(name));
+    return {
+      id: `fill:${name}`,
+      exportName: name,
+      name,
+      variant: 'fill',
+      library: 'Heroicons',
+      category: matched ? matched.id : 'other',
+      data: parseHeroiconSolid(def.body),
+    };
+  })
+  .filter((item) => item.data.length > 0);
+
+const ALL_ICONS = [...OUTLINE_ICONS, ...FILL_ICONS];
 const ICON_MAP = Object.fromEntries(ALL_ICONS.map((item) => [item.id, item]));
 
-const CATEGORY_COUNTS = ALL_ICONS.reduce((acc, item) => {
-  acc[item.category] = (acc[item.category] ?? 0) + 1;
-  return acc;
-}, {});
+function buildCategoryList(iconPool) {
+  const counts = iconPool.reduce((acc, item) => {
+    acc[item.category] = (acc[item.category] ?? 0) + 1;
+    return acc;
+  }, {});
+  return [
+    { id: 'all', label: '全部图标', icon: LUCIDE_ICONS.LayoutGrid, count: iconPool.length },
+    ...CATEGORY_RULES.map((rule) => ({
+      id: rule.id,
+      label: rule.label,
+      icon: rule.icon,
+      count: counts[rule.id] ?? 0,
+    })),
+    {
+      id: 'other',
+      label: '其他图标',
+      icon: LUCIDE_ICONS.Shapes,
+      count: counts.other ?? 0,
+    },
+  ];
+}
 
-const CATEGORIES = [
-  { id: 'all', label: '全部图标', icon: LUCIDE_ICONS.LayoutGrid, count: ALL_ICONS.length },
-  ...CATEGORY_RULES.map((rule) => ({
-    id: rule.id,
-    label: rule.label,
-    icon: rule.icon,
-    count: CATEGORY_COUNTS[rule.id] ?? 0,
-  })),
-  {
-    id: 'other',
-    label: '其他图标',
-    icon: LUCIDE_ICONS.Shapes,
-    count: CATEGORY_COUNTS.other ?? 0,
-  },
-];
+const OUTLINE_CATEGORIES = buildCategoryList(OUTLINE_ICONS);
+const FILL_CATEGORIES = buildCategoryList(FILL_ICONS);
 
-const DEFAULT_SET = ['Moon', 'Sun', 'Play', 'Square', 'Copy', 'Check', 'ThumbsUp', 'Share2'];
+// Showcase queue mixing Outline (Lucide) & Fill (Heroicons Solid) for live stroke <-> fill region morphs
+const DEFAULT_SET = [
+  'outline:Moon',
+  'fill:moon',
+  'outline:Sun',
+  'fill:play',
+  'outline:Copy',
+  'fill:check-circle',
+  'outline:Heart',
+  'fill:heart',
+].filter((id) => Boolean(ICON_MAP[id]));
 
 const SPRING_CONFIGS = {
   smooth: { stiffness: 180, damping: 24 },
@@ -85,24 +146,26 @@ const SPEED_OPTIONS = [
 const STROKE_OPTIONS = [1, 1.5, 2, 2.5];
 const WAVE_SPRING = { stiffness: 300, damping: 24, mass: 0.25 };
 
-/** Ultra-fast static SVG renderer for the 2,500+ icon browser grid */
-function IconPreviewSvg({ data, size = 18, strokeWidth = 1.65 }) {
+/** Ultra-fast static SVG renderer supporting both Outline (stroke) & Fill (solid) IconNodes */
+function IconPreviewSvg({ data, variant = 'outline', size = 18, strokeWidth = 1.65 }) {
   if (!Array.isArray(data)) return null;
+  const isFill = variant === 'fill';
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
+      fill={isFill ? 'currentColor' : 'none'}
+      stroke={isFill ? 'none' : 'currentColor'}
+      strokeWidth={isFill ? undefined : strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {data.map(([Tag, attrs], idx) => (
-        <Tag key={idx} {...attrs} />
-      ))}
+      {data.map(([Tag, attrs], idx) => {
+        const { 'fill-rule': fillRule, 'clip-rule': clipRule, ...rest } = attrs || {};
+        return <Tag key={idx} {...rest} fillRule={fillRule} clipRule={clipRule} />;
+      })}
     </svg>
   );
 }
@@ -161,7 +224,12 @@ function FilmstripTile({ item, isCurrent, mouseX, reducedMotion, onSelect, onRem
           style={{ backgroundImage: 'var(--ds-gradient-mint-sky)' }}
         />
         <span className="relative z-10">
-          <IconPreviewSvg data={item.data} size={16} strokeWidth={1.75} />
+          <IconPreviewSvg
+            data={item.data}
+            variant={item.variant}
+            size={16}
+            strokeWidth={1.75}
+          />
         </span>
       </button>
 
@@ -279,6 +347,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
               >
                 <IconPreviewSvg
                   data={item.data}
+                  variant={item.variant}
                   size={18}
                   strokeWidth={isCurrent ? 1.9 : 1.65}
                 />
@@ -306,15 +375,21 @@ export default function MorphIconStudioSection() {
   const [springName, setSpringName] = useState('smooth');
   const [speed, setSpeed] = useState(1);
   const [stroke, setStroke] = useState(2);
+  const [variant, setVariant] = useState('outline'); // 'outline' | 'fill'
   const [categoryId, setCategoryId] = useState('all');
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(140);
 
   const [queue, setQueue] = useState(DEFAULT_SET);
-  const [prevId, setPrevId] = useState('Square');
-  const [activeId, setActiveId] = useState('Copy');
+  const [prevId, setPrevId] = useState('outline:Moon');
+  const [activeId, setActiveId] = useState('fill:moon');
   const [playing, setPlaying] = useState(true);
+
+  // Preload morphicons Region engine so the first Outline <-> Fill morph is instant
+  useEffect(() => {
+    preloadRegion().catch(() => {});
+  }, []);
   const [scrubbing, setScrubbing] = useState(false);
   const [progress, setProgress] = useState(1);
   const [copied, setCopied] = useState(false);
@@ -336,16 +411,19 @@ export default function MorphIconStudioSection() {
 
   const filmstripMouseX = useMotionValue(null);
 
-  const activeCategory = CATEGORIES.find((c) => c.id === categoryId) ?? CATEGORIES[0];
+  const currentCategories = variant === 'fill' ? FILL_CATEGORIES : OUTLINE_CATEGORIES;
+  const activePool = variant === 'fill' ? FILL_ICONS : OUTLINE_ICONS;
+  const activeCategory =
+    currentCategories.find((c) => c.id === categoryId) ?? currentCategories[0];
 
   const filteredIcons = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return ALL_ICONS.filter((it) => {
+    return activePool.filter((it) => {
       if (categoryId !== 'all' && it.category !== categoryId) return false;
       if (!q) return true;
-      return it.name.includes(q) || it.id.toLowerCase().includes(q);
+      return it.name.includes(q) || it.exportName.toLowerCase().includes(q);
     });
-  }, [categoryId, search]);
+  }, [activePool, categoryId, search]);
 
   const visibleIcons = useMemo(
     () => filteredIcons.slice(0, visibleCount),
@@ -361,8 +439,9 @@ export default function MorphIconStudioSection() {
     };
   }, [springName, speed]);
 
-  const fromIcon = ICON_MAP[prevId] ?? ALL_ICONS[0];
-  const toIcon = ICON_MAP[activeId] ?? ALL_ICONS[1];
+  const fromIcon = ICON_MAP[prevId] ?? OUTLINE_ICONS[0];
+  const toIcon = ICON_MAP[activeId] ?? FILL_ICONS[0] ?? OUTLINE_ICONS[1];
+  const isRegionMorph = fromIcon.variant === 'fill' || toIcon.variant === 'fill';
 
   const jumpToIcon = (id) => {
     if (id === activeId || !ICON_MAP[id]) return;
@@ -402,26 +481,45 @@ export default function MorphIconStudioSection() {
     return () => window.clearInterval(timer);
   }, [playing, scrubbing, queue, speed]);
 
-  const codeSnippet = scrubbing
-    ? `import { MorphIcon } from '@/design-system/primitives';
-import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
+  const codeSnippet = useMemo(() => {
+    const lucideImports = [fromIcon, toIcon]
+      .filter((ic) => ic.variant === 'outline')
+      .map((ic) => ic.exportName)
+      .filter((v, i, arr) => arr.indexOf(v) === i);
+    const hasFill = fromIcon.variant === 'fill' || toIcon.variant === 'fill';
+    const importLines = [
+      `import { MorphIcon } from '@/design-system/primitives';`,
+      lucideImports.length ? `import { ${lucideImports.join(', ')} } from 'lucide';` : null,
+      hasFill
+        ? `// Fill 实心图标传入带 fill: 'currentColor' 的 IconNode，自动启用 Region 区域形变`
+        : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const fromRef = fromIcon.variant === 'fill' ? `${fromIcon.name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}Fill` : fromIcon.exportName;
+    const toRef = toIcon.variant === 'fill' ? `${toIcon.name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}Fill` : toIcon.exportName;
+
+    if (scrubbing) {
+      return `${importLines}
 
 <MorphIcon
-  from={${fromIcon.id}}
-  to={${toIcon.id}}
+  from={${fromRef}}
+  to={${toRef}}
   progress={${progress.toFixed(2)}}
   size={24}
   strokeWidth={${stroke}}
-/>`
-    : `import { MorphIcon } from '@/design-system/primitives';
-import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
+/>`;
+    }
+    return `${importLines}
 
 <MorphIcon
-  icon={active ? ${toIcon.id} : ${fromIcon.id}}
+  icon={active ? ${toRef} : ${fromRef}}
   size={24}
   strokeWidth={${stroke}}
   spring="${springName}"
 />`;
+  }, [fromIcon, toIcon, scrubbing, progress, stroke, springName]);
 
   const handleCopyCode = async () => {
     try {
@@ -448,7 +546,7 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
             fontFamily: 'var(--ds-font-mono)',
           }}
         >
-          Lucide 全量 · {ALL_ICONS.length} icons
+          Lucide {OUTLINE_ICONS.length} · Heroicons Fill {FILL_ICONS.length}
         </span>
       </div>
 
@@ -584,8 +682,8 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
             type="button"
             onClick={() => {
               setQueue(DEFAULT_SET);
-              setPrevId('Square');
-              setActiveId('Copy');
+              setPrevId('outline:Moon');
+              setActiveId('fill:moon');
               setScrubbing(false);
               setProgress(1);
               setPlaying(true);
@@ -668,8 +766,13 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
                   {fromIcon.name} → {toIcon.name}
                 </p>
                 <p className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
-                  Lucide · {springName} · stroke {stroke}
+                  {fromIcon.library} {fromIcon.variant} → {toIcon.library} {toIcon.variant}
                 </p>
+                {isRegionMorph ? (
+                  <p className="text-[10.5px]" style={{ color: 'var(--ds-text-muted)' }}>
+                    filled surface · region morph
+                  </p>
+                ) : null}
               </div>
             </div>
 
@@ -823,7 +926,7 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
                   }}
                 >
                   <div className="space-y-0.5">
-                    {CATEGORIES.map((cat) => {
+                    {currentCategories.map((cat) => {
                       const selected = cat.id === categoryId;
                       return (
                         <button
@@ -871,6 +974,40 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
                   </div>
                 </PopoverContent>
               </Popover>
+
+              {/* Outline | Fill Segmented Toggle (matches morphicons.com) */}
+              <div
+                className="inline-flex h-9 overflow-hidden rounded-[9px] border"
+                style={{
+                  borderColor: 'var(--ds-border-default)',
+                  backgroundColor: 'var(--ds-surface-card)',
+                }}
+              >
+                {[
+                  { id: 'outline', label: 'Outline' },
+                  { id: 'fill', label: 'Fill' },
+                ].map((opt) => {
+                  const on = variant === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setVariant(opt.id);
+                        setCategoryId('all');
+                        setVisibleCount(140);
+                      }}
+                      className="px-3 text-xs font-medium transition-colors cursor-pointer"
+                      style={{
+                        backgroundColor: on ? 'var(--ds-text-primary)' : 'transparent',
+                        color: on ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
 
               {/* Search Box */}
               <div
@@ -951,7 +1088,7 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
               className="text-[11px] text-zinc-400"
               style={{ fontFamily: 'var(--ds-font-mono)' }}
             >
-              {fromIcon.id} → {toIcon.id}
+              {fromIcon.name} ({fromIcon.variant}) → {toIcon.name} ({toIcon.variant})
             </span>
           </div>
 

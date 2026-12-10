@@ -27,6 +27,8 @@
   --ds-surface-row-hover: #f8f9fa;
   --ds-surface-report-hover: #f1f3f5;
   --ds-surface-option-active: #ebebec;
+  --ds-surface-glass: rgba(248, 249, 250, 0.88);
+  --ds-surface-glass-card: rgba(255, 255, 255, 0.82);
 
   /* Text */
   --ds-text-primary: #18181b;
@@ -84,9 +86,12 @@
   --ds-gradient-mint-sky: linear-gradient(135deg in oklch, #cfffbd 0%, #b9dfff 100%);
   --ds-gradient-aqua-blush: linear-gradient(135deg in oklch, #acfff1 0%, #ffdcdc 100%);
   --ds-gradient-apricot-ice: linear-gradient(135deg in oklch, #ffeae1 0%, #b6faff 100%);
+  --ds-gradient-hover-opacity: 0.45;
+  --ds-gradient-active-opacity: 0.34;
 
   /* Typography */
   --ds-font-sans: "Maple Medium", Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ds-font-prose: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --ds-font-mono: "Maple Medium", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ds-font-ring: 10px;
   --ds-font-xs: 11px;
@@ -113,6 +118,7 @@
   --ds-icon-stroke: 1.7;
 
   /* Radius */
+  --ds-radius-shell: 22px;
   --ds-radius-card: 12px;
   --ds-radius-inner: 10px;
   --ds-radius-popover: 20px;
@@ -154,6 +160,8 @@
   --ds-surface-row-hover: #1c1c20;
   --ds-surface-report-hover: #27272a;
   --ds-surface-option-active: #2e2e33;
+  --ds-surface-glass: rgba(24, 24, 27, 0.86);
+  --ds-surface-glass-card: rgba(18, 18, 21, 0.82);
 
   /* Text */
   --ds-text-primary: #fafafa;
@@ -189,6 +197,10 @@
   --ds-status-info: #fafafa;
   --ds-status-info-bg: #18181b;
   --ds-status-info-border: #27272a;
+
+  /* Gradient Opacity */
+  --ds-gradient-hover-opacity: 0.16;
+  --ds-gradient-active-opacity: 0.14;
 
   /* Shadow */
   --ds-shadow-card-hover: 0 10px 26px -10px rgba(0, 0, 0, 0.6), 0 2px 8px -2px rgba(0, 0, 0, 0.4);

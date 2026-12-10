@@ -10,6 +10,7 @@
     "verify:tokens": "node scripts/verify-tokens.mjs"
   },
   "dependencies": {
+    "@iconify-json/heroicons": "^1.2.3",
     "@iconify/react": "^6.0.5",
     "@tailwindcss/vite": "^4.3.5",
     "class-variance-authority": "^0.7.1",

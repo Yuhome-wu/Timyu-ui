@@ -246,7 +246,7 @@ export default function JellyDock({
       onPointerLeave={() => mouseX.set(null)}
       className={`inline-flex items-end gap-4 rounded-full border px-4 pt-2.5 pb-1.5 backdrop-blur-md ${className}`}
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 82%, transparent)',
+        backgroundColor: 'var(--ds-surface-glass-card)',
         borderColor: 'var(--ds-border-default)',
         boxShadow: '0 8px 24px -10px rgba(24, 24, 27, 0.10)',
       }}

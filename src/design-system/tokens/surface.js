@@ -11,7 +11,7 @@
 
 /**
  * @typedef {Object} SurfaceTokens
- * @property {{ card: string, inner: string, popover: string, control: string, item: string, checkbox: string, pill: string }} radius
+ * @property {{ shell: string, card: string, inner: string, popover: string, control: string, item: string, checkbox: string, pill: string }} radius
  * @property {{ hairline: string, beam: string }} borderWidth
  * @property {{ none: string, cardHover: string, popover: string, toast: string, focusRing: string }} shadow
  * @property {{ base: number, sticky: number, dropdown: number, modal: number, toast: number }} zIndex
@@ -20,6 +20,7 @@
 /** @type {SurfaceTokens} */
 export const SURFACE_TOKENS = {
   radius: {
+    shell: '22px',
     card: '12px',
     inner: '10px',
     popover: '20px',
@@ -51,6 +52,13 @@ export const SURFACE_TOKENS = {
     modal: 60,
     toast: 100,
   },
+};
+
+/** Dark mode elevated shadows mirroring `.dark` in `tokens.css` */
+export const DARK_SHADOW_TOKENS = {
+  cardHover: '0 10px 26px -10px rgba(0, 0, 0, 0.6), 0 2px 8px -2px rgba(0, 0, 0, 0.4)',
+  popover: '0 14px 32px -8px rgba(0, 0, 0, 0.65), 0 2px 8px -2px rgba(0, 0, 0, 0.4)',
+  toast: '0 14px 30px -8px rgba(0, 0, 0, 0.7), 0 2px 8px -2px rgba(0, 0, 0, 0.45)',
 };
 
 /** @type {Array<{ dsVar: string, dashboardVar: string, tokenPath: string, value: string, note?: string }>} */

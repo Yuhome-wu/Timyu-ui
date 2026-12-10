@@ -9,7 +9,7 @@
 
 /**
  * @typedef {Object} TypographyTokens
- * @property {{ sans: string, mono: string }} fontFamily
+ * @property {{ sans: string, prose: string, mono: string }} fontFamily
  * @property {{ ring: string, xs: string, sm: string, menu: string, body: string, growth: string, heading: string, metric: string, large: string }} fontSize
  * @property {{ regular: number, semibold: number, heading: number, bold: number }} fontWeight
  * @property {{ tight: number, metric: number, heading: number, body: number, prose: number }} lineHeight
@@ -20,7 +20,9 @@
 export const TYPOGRAPHY_TOKENS = {
   fontFamily: {
     sans: '"Maple Medium", Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif',
-    /** Suggested V1.0 addition for docs code snippets & token tables */
+    /** Proportional sans stack for long-form editorial prose & articles */
+    prose: 'Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif',
+    /** Monospace stack for code snippets & token tables */
     mono: '"Maple Medium", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   },
   fontSize: {
