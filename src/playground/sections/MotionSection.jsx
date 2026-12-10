@@ -39,6 +39,7 @@ export default function MotionSection({ onNavigate }) {
       label: 'Mist Peach',
       zh: '雾紫蜜桃',
       token: '--ds-gradient-mist-peach',
+      stops: ['#dbddff', '#ffd0d0'],
       bg: 'var(--ds-gradient-mist-peach)',
       ink: '#18181b',
     },
@@ -47,6 +48,7 @@ export default function MotionSection({ onNavigate }) {
       label: 'Mint Sky',
       zh: '薄荷晴空',
       token: '--ds-gradient-mint-sky',
+      stops: ['#cfffbd', '#b9dfff'],
       bg: 'var(--ds-gradient-mint-sky)',
       ink: '#18181b',
     },
@@ -55,6 +57,7 @@ export default function MotionSection({ onNavigate }) {
       label: 'Aqua Blush',
       zh: '冰清樱粉',
       token: '--ds-gradient-aqua-blush',
+      stops: ['#acfff1', '#ffdcdc'],
       bg: 'var(--ds-gradient-aqua-blush)',
       ink: '#18181b',
     },
@@ -63,6 +66,7 @@ export default function MotionSection({ onNavigate }) {
       label: 'Apricot Ice',
       zh: '暖杏冰蓝',
       token: '--ds-gradient-apricot-ice',
+      stops: ['#ffeae1', '#b6faff'],
       bg: 'var(--ds-gradient-apricot-ice)',
       ink: '#18181b',
     },
@@ -71,6 +75,7 @@ export default function MotionSection({ onNavigate }) {
       label: 'Obsidian',
       zh: '深墨极光',
       token: '--ds-surface-card',
+      stops: ['#18181b', '#3f3f46'],
       bg: 'linear-gradient(135deg, #18181b 0%, #27272a 55%, #3f3f46 100%)',
       ink: '#fafafa',
     },
@@ -95,8 +100,47 @@ export default function MotionSection({ onNavigate }) {
         </div>
         <div>
           <p className="text-sm font-bold tracking-tight">{card.zh}</p>
-          <p className="mt-0.5 text-[11px] opacity-70">{card.label}</p>
+          <p className="mt-0.5 text-[11px] opacity-70">点击翻转</p>
         </div>
+      </div>
+    ),
+    backContent: (
+      <div
+        className="flex h-full w-full flex-col justify-between p-3.5"
+        style={{
+          backgroundColor: 'var(--ds-surface-card)',
+          color: 'var(--ds-text-primary)',
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-semibold">{card.zh}</span>
+          <span className="inline-flex items-center gap-1">
+            {card.stops.map((hex) => (
+              <span
+                key={hex}
+                className="size-3 rounded-full border border-black/10"
+                style={{ backgroundColor: hex }}
+              />
+            ))}
+          </span>
+        </div>
+        <div className="space-y-1">
+          <p
+            className="break-all text-[10px] leading-snug"
+            style={{ color: 'var(--ds-text-subtle)', fontFamily: 'var(--ds-font-mono)' }}
+          >
+            {card.token}
+          </p>
+          <p
+            className="text-[10px]"
+            style={{ color: 'var(--ds-text-muted)', fontFamily: 'var(--ds-font-mono)' }}
+          >
+            {card.stops[0]} → {card.stops[1]}
+          </p>
+        </div>
+        <p className="text-[10px]" style={{ color: 'var(--ds-text-muted)' }}>
+          再次点击翻回
+        </p>
       </div>
     ),
   }));
@@ -622,10 +666,10 @@ import { Compass, Palette, Layers, Sparkles } from 'lucide-react';
         </div>
       </ComponentPreviewBox>
 
-      {/* 5. React Bits: BounceCards (240Hz Spring Fan-out Card Deck) */}
+      {/* 5. React Bits: BounceCards (240Hz Spring Fan-out + Click-to-Flip Card Deck, No 3D Parallax) */}
       <ComponentPreviewBox
-        title="BounceCards · 弹性扇形卡组（React Bits）"
-        description="基于 240Hz 弹簧物理的扇形入场、悬停扶正推开邻卡与点击回弹交互，支持图片 URL 或自定义内容卡片。"
+        title="BounceCards · 弹性扇形翻转卡组（BounceCards × 翻面）"
+        description="保留 240Hz 平面扇形弹入与悬停推开物理（无 3D 视差倾斜），融合点击翻面交互，正反面无缝切换。"
         controls={
           <Button
             size="sm"
@@ -638,26 +682,28 @@ import { Compass, Palette, Layers, Sparkles } from 'lucide-react';
           </Button>
         }
         usage={[
-          '鼠标悬停任意卡片时自动扶正并平滑推开两侧邻卡；点击卡片触发弹簧按压回弹并回调 onCardClick。',
-          '原生支持 images 图片数组与 content 自定义 React 节点，边框色自动跟随 --ds-surface-card 适配明暗主题。',
+          '鼠标悬停任意卡片时平面扶正并推开两侧邻卡（无 3D 视差倾斜）；点击卡片触发弹簧回弹并翻转查看背面 Token 与色值。',
+          '原生支持 images 图片数组与 content / backContent 自定义正反面节点，边框自动跟随 --ds-surface-card 适配明暗主题。',
         ]}
         params={[
-          { param: 'cardSize / spread', value: '164px / 76px', note: '单卡尺寸与扇形展开间距' },
-          { param: 'pushDistance / hoverScale', value: '112px / 1.07x', note: '悬停推开邻卡距离与放大倍率' },
-          { param: 'bounciness', value: '0.62', note: '弹簧弹跳系数 (0–1)' },
+          { param: 'cardSize / spread', value: '156px / 74px', note: '单卡尺寸与扇形展开间距' },
+          { param: 'pushDistance / hoverScale', value: '108px / 1.07x', note: '悬停推开邻卡距离与放大倍率' },
+          { param: 'flippable / backContent', value: 'true / ReactNode', note: '无 3D 视差的纯点击正反面翻转' },
         ]}
         code={`import { BounceCards } from '@/design-system/primitives';
 
 <BounceCards
   images={[
-    { alt: '雾紫蜜桃', content: <div>...</div> },
-    { alt: '薄荷晴空', content: <div>...</div> },
+    {
+      alt: '薄荷晴空',
+      content: <div>正面内容</div>,
+      backContent: <div>背面信息</div>,
+    },
   ]}
-  cardSize={164}
-  spread={76}
-  arc={18}
-  pushDistance={112}
-  onCardClick={(idx) => setActive(idx)}
+  flippable
+  cardSize={156}
+  spread={74}
+  arc={16}
 />`}
       >
         <div
@@ -679,7 +725,7 @@ import { Compass, Palette, Layers, Sparkles } from 'lucide-react';
             enableHover={!reducedPreview}
             pushDistance={108}
             hoverScale={1.07}
-            borderWidth={4}
+            borderWidth={0}
             radius={22}
             onCardClick={(index) => setBounceFocus(index)}
           />

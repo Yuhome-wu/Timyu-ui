@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const ROOT = 'relative touch-pan-y [-webkit-tap-highlight-color:transparent]';
-const CARD =
-  'absolute top-1/2 left-1/2 aspect-square w-[var(--bounce-cards-size)] overflow-hidden rounded-[var(--bounce-cards-radius)] border-[length:var(--bounce-cards-border)] border-solid border-[color:var(--bounce-cards-border-color)] [background:var(--bounce-cards-border-color)] [box-shadow:var(--bounce-cards-shadow)] [transform:translate(-50%,-50%)_scale(0)] transition-shadow duration-300 will-change-transform data-[active]:[box-shadow:var(--bounce-cards-shadow-active)]';
+const CARD_SLOT =
+  'absolute top-1/2 left-1/2 aspect-square w-[var(--bounce-cards-size)] [transform:translate(-50%,-50%)_scale(0)] will-change-transform';
+const CARD_SURFACE =
+  'overflow-hidden rounded-[var(--bounce-cards-radius)] border-[length:var(--bounce-cards-border)] border-solid border-[color:var(--bounce-cards-border-color)] [background:var(--bounce-cards-border-color)] [box-shadow:var(--bounce-cards-shadow)] transition-shadow duration-300 group-data-[active]/card:[box-shadow:var(--bounce-cards-shadow-active)]';
 const CLICKABLE =
-  'cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[color:var(--bounce-cards-border-color)]';
+  'cursor-pointer rounded-[var(--bounce-cards-radius)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[color:var(--bounce-cards-border-color)]';
 const IMG = 'pointer-events-none block h-full w-full object-cover select-none';
 
 const PATTERN = [1, 0.5, -0.3, -1, 0.2, 0.75, -0.6, 0.35, -0.85, 0.1];
@@ -26,8 +28,13 @@ const parseTransform = value => {
 
 const toCard = item =>
   typeof item === 'string'
-    ? { src: item, alt: '', content: null }
-    : { src: item?.src, alt: item?.alt ?? '', content: item?.content ?? null };
+    ? { src: item, alt: '', content: null, backContent: null }
+    : {
+        src: item?.src,
+        alt: item?.alt ?? '',
+        content: item?.content ?? null,
+        backContent: item?.backContent ?? null
+      };
 
 export default function BounceCards({
   images = [],
@@ -45,17 +52,20 @@ export default function BounceCards({
   enableHover = true,
   pushDistance = 160,
   hoverScale = 1.06,
-  borderWidth = 5,
-  borderColor = 'var(--ds-surface-card)',
+  borderWidth = 0,
+  borderColor = 'transparent',
   radius = 25,
   shadow = true,
+  flippable = true,
   transformStyles,
   onCardClick
 }) {
   const rootRef = useRef(null);
   const cardRefs = useRef([]);
   const wakeRef = useRef(null);
+  const [flippedSet, setFlippedSet] = useState(() => new Set());
   const cards = images.map(toCard);
+  const hasFlip = flippable && cards.some(c => Boolean(c.backContent));
   const count = cards.length;
   const middle = (count - 1) / 2;
   const reach = Math.max(1, middle);
@@ -78,10 +88,13 @@ export default function BounceCards({
     enableHover,
     pushDistance,
     hoverScale: clamp(hoverScale, 0.5, 2),
-    clickable: typeof onCardClick === 'function'
+    clickable: typeof onCardClick === 'function' || hasFlip,
+    flippable: hasFlip
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const cardsRef = useRef(cards);
+  cardsRef.current = cards;
   const clickRef = useRef(onCardClick);
   clickRef.current = onCardClick;
 
@@ -236,13 +249,30 @@ export default function BounceCards({
         wake();
       }
     };
-    const onClick = event => {
-      const index = pick(event);
-      if (index < 0) return;
+    const triggerCard = index => {
       const card = bodies[index];
       if (card && !reduce) card.vs -= 2.2;
       wake();
-      clickRef.current?.(index);
+      let nextFlipped = false;
+      if (settingsRef.current.flippable && cardsRef.current[index]?.backContent) {
+        setFlippedSet(prev => {
+          const next = new Set(prev);
+          if (next.has(index)) {
+            next.delete(index);
+            nextFlipped = false;
+          } else {
+            next.add(index);
+            nextFlipped = true;
+          }
+          return next;
+        });
+      }
+      clickRef.current?.(index, nextFlipped);
+    };
+    const onClick = event => {
+      const index = pick(event);
+      if (index < 0) return;
+      triggerCard(index);
     };
     const onFocus = event => {
       const index = cardRefs.current.indexOf(event.target);
@@ -256,9 +286,7 @@ export default function BounceCards({
       const index = cardRefs.current.indexOf(event.target);
       if (index < 0 || !settingsRef.current.clickable) return;
       event.preventDefault();
-      if (bodies[index] && !reduce) bodies[index].vs -= 2.2;
-      wake();
-      clickRef.current?.(index);
+      triggerCard(index);
     };
 
     root.addEventListener('pointermove', onMove);
@@ -308,23 +336,68 @@ export default function BounceCards({
         ...style
       }}
     >
-      {cards.map((card, i) => (
-        <div
-          key={i}
-          ref={el => {
-            cardRefs.current[i] = el;
-          }}
-          className={settings.clickable ? `${CARD} ${CLICKABLE}` : CARD}
-          style={{ zIndex: i + 1 }}
-          {...(settings.clickable ? { role: 'button', tabIndex: 0, 'aria-label': card.alt || `Card ${i + 1}` } : null)}
-        >
-          {card.content ? (
-            <div className="pointer-events-none h-full w-full select-none">{card.content}</div>
-          ) : card.src ? (
-            <img className={IMG} src={card.src} alt={card.alt} draggable={false} />
-          ) : null}
-        </div>
-      ))}
+      {cards.map((card, i) => {
+        const canFlip = flippable && Boolean(card.backContent);
+        const isFlipped = canFlip && flippedSet.has(i);
+        const frontFace = card.content ? (
+          <div className="pointer-events-none h-full w-full select-none">{card.content}</div>
+        ) : card.src ? (
+          <img className={IMG} src={card.src} alt={card.alt} draggable={false} />
+        ) : null;
+
+        return (
+          <div
+            key={i}
+            ref={el => {
+              cardRefs.current[i] = el;
+            }}
+            className={
+              settings.clickable
+                ? `group/card ${CARD_SLOT} ${CLICKABLE}`
+                : `group/card ${CARD_SLOT}`
+            }
+            style={{ zIndex: i + 1, perspective: canFlip ? '1000px' : undefined }}
+            {...(settings.clickable
+              ? {
+                  role: 'button',
+                  tabIndex: 0,
+                  'aria-label': card.alt || `Card ${i + 1}`,
+                  'aria-pressed': canFlip ? isFlipped : undefined
+                }
+              : null)}
+          >
+            {canFlip ? (
+              <div
+                className="relative h-full w-full motion-reduce:transition-none"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transition: 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)'
+                }}
+              >
+                <div
+                  className={`absolute inset-0 ${CARD_SURFACE}`}
+                  style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                >
+                  {frontFace}
+                </div>
+                <div
+                  className={`pointer-events-none absolute inset-0 select-none ${CARD_SURFACE}`}
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    WebkitBackfaceVisibility: 'hidden',
+                    transform: 'rotateY(180deg)'
+                  }}
+                >
+                  {card.backContent}
+                </div>
+              </div>
+            ) : (
+              <div className={`h-full w-full ${CARD_SURFACE}`}>{frontFace}</div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
