@@ -117,7 +117,7 @@ export default function ComponentPreviewBox({
             </button>
           </div>
           <pre
-            className="overflow-x-auto rounded-[var(--ds-radius-control)] border p-3.5 text-xs leading-[1.6]"
+            className="ds-code-scroll overflow-x-auto rounded-[var(--ds-radius-control)] border p-3.5 text-xs leading-[1.6]"
             style={{
               backgroundColor: '#18181b',
               borderColor: '#27272a',

@@ -228,7 +228,7 @@ export default function CommandCombobox({
           onFocusOutside={(event) => {
             if (wrapperRef.current?.contains(event.target)) event.preventDefault();
           }}
-          className="p-0"
+          className="overflow-y-auto p-0"
           style={{
             width: 'var(--radix-popover-trigger-width)',
             maxHeight: 'min(320px, var(--radix-popover-content-available-height))',
@@ -238,7 +238,6 @@ export default function CommandCombobox({
             backgroundColor: 'var(--ds-surface-card)',
             boxShadow: 'var(--ds-shadow-popover)',
             fontFamily: 'var(--ds-font-sans)',
-            overflowY: 'auto',
           }}
         >
           <div id={listId} role="listbox" ref={listRef} className="flex flex-col gap-1.5">

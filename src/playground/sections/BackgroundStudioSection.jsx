@@ -963,7 +963,7 @@ export default function BackgroundStudioSection() {
           </button>
         </div>
         <pre
-          className="overflow-x-auto p-4 text-xs leading-[1.6]"
+          className="ds-code-scroll overflow-x-auto p-4 text-xs leading-[1.6]"
           style={{
             backgroundColor: '#18181b',
             color: '#f4f4f5',

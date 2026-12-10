@@ -1193,7 +1193,7 @@ export default function MorphIconStudioSection() {
         <pre
           tabIndex={0}
           aria-label="React 示例代码"
-          className="morph-code-scroll my-1 mr-1.5 h-[calc(16rem-0.5rem)] overflow-auto px-5 py-3 text-xs leading-relaxed text-zinc-200"
+          className="ds-code-scroll my-1 mr-1.5 h-[calc(16rem-0.5rem)] overflow-auto px-5 py-3 text-xs leading-relaxed text-zinc-200"
           style={{ fontFamily: 'var(--ds-font-mono)' }}
         >
           <code>{codeSnippet}</code>
