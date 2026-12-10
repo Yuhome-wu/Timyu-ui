@@ -109,5 +109,7 @@ export { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 export { RippleButton } from '@/components/ui/ripple-button';
 export { default as ShapeGrid } from '@/components/ui/shape-grid';
 export { default as Grainient } from '@/components/ui/grainient';
+export { default as TiltedCard, TiltedCardLayer } from '@/components/TiltedCard';
+export { default as JellyRadio } from '@/components/JellyRadio';
 
 export { Icon as IconifyIcon } from '@iconify/react';

@@ -8,10 +8,13 @@ import {
   BlurFade,
   BorderBeam,
   Button,
+  JellyRadio,
   MagicCard,
   NumberTicker,
   RippleButton,
   Switch,
+  TiltedCard,
+  TiltedCardLayer,
 } from '../../design-system/primitives/index.js';
 import { dsFeedbackToast } from '../../design-system/patterns/index.js';
 import { MOTION_FEED_FIXTURES } from '../../design-system/fixtures/components.fixtures.js';
@@ -23,6 +26,8 @@ export default function MotionSection({ onNavigate }) {
   const [reducedPreview, setReducedPreview] = useState(false);
   const [activePill, setActivePill] = useState('overview');
   const [ringValue, setRingValue] = useState(72);
+  const [jellyVal, setJellyVal] = useState('Medium');
+  const [jellySize, setJellySize] = useState('md');
 
   return (
     <div className="space-y-5">
@@ -331,6 +336,163 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
                 ))}
               </div>
             </div>
+          </div>
+        </ComponentPreviewBox>
+      </div>
+
+      {/* 3. React Bits Interactive Primitives: TiltedCard + JellyRadio */}
+      <div className="grid gap-5 xl:grid-cols-2">
+        <ComponentPreviewBox
+          title="TiltedCard · 3D 视差倾斜卡片"
+          description="基于 240Hz 阻尼弹簧的 3D 视差卡片：支持指针倾斜、动态镜面高光、多层视差景深（TiltedCardLayer）与点击 180° 翻转。"
+          usage={[
+            '极简产品中建议将 rotateAmplitude 控制在 6–10、scaleOnHover 控制在 1.02–1.04，避免过度炫技。',
+            '适合封面图、作品卡片与参考案例预览；不建议包裹密集表单或数据表格。',
+          ]}
+          params={[
+            { param: 'rotateAmplitude', value: '8 (推荐 6–10)', note: '3D 倾斜最大角度' },
+            { param: 'scaleOnHover', value: '1.03', note: '悬停轻微抬升缩放' },
+            { param: 'backContent', value: 'ReactNode', note: '传入后支持点击 180° 翻转' },
+          ]}
+          code={`import { TiltedCard, TiltedCardLayer } from '@/design-system/primitives';
+
+<TiltedCard
+  containerHeight="220px"
+  imageWidth="100%"
+  imageHeight="220px"
+  rotateAmplitude={8}
+  scaleOnHover={1.03}
+  captionText="点击翻转查看背面"
+  backContent={<div className="p-5">背面信息</div>}
+>
+  <TiltedCardLayer depth={18}>...</TiltedCardLayer>
+</TiltedCard>`}
+        >
+          <div className="flex min-h-[240px] items-center justify-center py-2">
+            <TiltedCard
+              containerWidth="100%"
+              containerHeight="216px"
+              imageWidth="320px"
+              imageHeight="200px"
+              rotateAmplitude={reducedPreview ? 0 : 8}
+              scaleOnHover={reducedPreview ? 1 : 1.03}
+              radius={16}
+              glare={0.4}
+              shadow={0.35}
+              captionText="点击翻转查看背面"
+              backContent={
+                <div
+                  className="flex h-full w-full flex-col justify-between p-5"
+                  style={{
+                    backgroundColor: 'var(--ds-surface-card)',
+                    color: 'var(--ds-text-primary)',
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                      style={{
+                        backgroundColor: 'var(--ds-accent-teal-soft)',
+                        color: 'var(--ds-accent-teal)',
+                        fontFamily: 'var(--ds-font-mono)',
+                      }}
+                    >
+                      BACK FACE
+                    </span>
+                    <span className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
+                      再次点击翻回
+                    </span>
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold">3D 视差 + 镜面高光</p>
+                    <p className="mt-1 text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+                      内置 prefers-reduced-motion 降级与多景深图层。
+                    </p>
+                  </div>
+                </div>
+              }
+            >
+              <div
+                className="h-full w-full"
+                style={{ backgroundImage: 'var(--ds-gradient-apricot-ice)' }}
+              />
+              <TiltedCardLayer depth={20} className="flex flex-col justify-between p-5">
+                <span
+                  className="w-fit rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+                  style={{
+                    backgroundColor: 'rgba(24, 24, 27, 0.78)',
+                    color: '#ffffff',
+                    fontFamily: 'var(--ds-font-mono)',
+                  }}
+                >
+                  TimYu&apos;ui · 3D
+                </span>
+                <div style={{ color: '#18181b' }}>
+                  <p className="text-base font-bold tracking-tight">TiltedCard</p>
+                  <p className="mt-0.5 text-xs opacity-75">移动指针体验视差，点击可翻转</p>
+                </div>
+              </TiltedCardLayer>
+            </TiltedCard>
+          </div>
+        </ComponentPreviewBox>
+
+        <ComponentPreviewBox
+          title="JellyRadio · 果冻弹性单选组"
+          description="基于 Motion 弹簧的果冻挤压单选控件：选中项膨胀并轻推相邻选项，支持键盘方向键导航与减少动态降级。"
+          controls={
+            <div
+              className="inline-flex rounded-[var(--ds-radius-control)] p-0.5 text-xs"
+              style={{ backgroundColor: 'var(--ds-surface-pill)' }}
+            >
+              {['sm', 'md', 'lg'].map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => setJellySize(sz)}
+                  className={`rounded-[var(--ds-radius-item)] px-2 py-0.5 font-medium uppercase cursor-pointer ${
+                    jellySize === sz ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
+                  }`}
+                >
+                  {sz}
+                </button>
+              ))}
+            </div>
+          }
+          usage={[
+            '默认消费 --ds-surface-pill / --ds-text-primary / --ds-text-inverse，原生适配浅色与深色主题。',
+            '适合 3–5 项紧凑档位切换（如质量、频率、密度选择），内置 role="radiogroup" 与方向键支持。',
+          ]}
+          params={[
+            { param: 'size', value: 'sm | md | lg', note: '28px / 36px / 44px 三档高度' },
+            { param: 'jelly / bounce', value: '1 / 0.25', note: '果冻形变与回弹系数' },
+            { param: 'swell / barge', value: '0.2 / 6px', note: '选中膨胀比与相邻轻推距离' },
+          ]}
+          code={`import { JellyRadio } from '@/design-system/primitives';
+
+<JellyRadio
+  items={['Off', 'Low', 'Medium', 'High', 'Max']}
+  value={level}
+  onChange={setLevel}
+  size="md"
+/>`}
+        >
+          <div
+            className="flex min-h-[240px] flex-col items-center justify-center gap-5 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-5"
+            style={{ borderColor: 'var(--ds-border-default)' }}
+          >
+            <JellyRadio
+              items={['Off', 'Low', 'Medium', 'High', 'Max']}
+              value={jellyVal}
+              onChange={(next) => {
+                setJellyVal(next);
+                dsFeedbackToast.info(`已选择：${next}`);
+              }}
+              size={jellySize}
+              ariaLabel="动效强度选择"
+            />
+            <p className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+              当前选中：<span className="font-semibold" style={{ color: 'var(--ds-text-primary)' }}>{jellyVal}</span>
+            </p>
           </div>
         </ComponentPreviewBox>
       </div>
