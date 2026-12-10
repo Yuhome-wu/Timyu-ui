@@ -232,7 +232,6 @@ export default function CommandCombobox({
           style={{
             width: 'var(--radix-popover-trigger-width)',
             maxHeight: 'min(320px, var(--radix-popover-content-available-height))',
-            padding: 'var(--ds-space-2)',
             border: 'none',
             borderRadius: 'var(--ds-radius-popover)',
             backgroundColor: 'var(--ds-surface-card)',
@@ -240,7 +239,7 @@ export default function CommandCombobox({
             fontFamily: 'var(--ds-font-sans)',
           }}
         >
-          <div id={listId} role="listbox" ref={listRef} className="flex min-h-0 flex-col gap-1.5 overflow-y-auto">
+          <div id={listId} role="listbox" ref={listRef} className="flex min-h-0 flex-col gap-1.5 overflow-y-auto p-[var(--ds-space-2)]">
             {flatItems.length === 0 ? (
               <div className="px-3 py-3 text-[14px]" style={{ color: 'var(--ds-text-muted)' }}>
                 {emptyText}

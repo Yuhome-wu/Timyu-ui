@@ -1131,7 +1131,7 @@ export default function MorphIconStudioSection() {
             </div>
 
             {/* Airy Borderless Icon Matrix with FloatingSidebar-style Magnetic Gliding Gradient Pill */}
-            <div className="ds-sidebar-scroll relative z-10 max-h-[374px] overflow-y-auto pr-1.5">
+            <div className="ds-sidebar-scroll relative z-10 -mr-5 max-h-[374px] overflow-y-auto pr-5">
               <IconMatrixGrid
                 visibleIcons={visibleIcons}
                 queue={queue}
@@ -1193,7 +1193,7 @@ export default function MorphIconStudioSection() {
         <pre
           tabIndex={0}
           aria-label="React 示例代码"
-          className="ds-code-scroll my-1 mr-1.5 h-[calc(16rem-0.5rem)] overflow-auto px-5 py-3 text-xs leading-relaxed text-zinc-200"
+          className="ds-code-scroll h-64 overflow-auto px-5 py-4 text-xs leading-relaxed text-zinc-200"
           style={{ fontFamily: 'var(--ds-font-mono)' }}
         >
           <code>{codeSnippet}</code>
