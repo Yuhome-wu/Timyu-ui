@@ -1,8 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react"
-import { Moon, Sun } from "lucide-react"
+import { Moon, Sun } from "lucide"
 import { flushSync } from "react-dom"
 
+import MorphIcon from "@/components/MorphIcon"
 import { cn } from "@/lib/utils"
 
 function polygonCollapsed(point, vertexCount) {
@@ -295,7 +296,7 @@ export const AnimatedThemeToggler = ({
         toggleTheme()
       }}
     >
-      {isDark ? <Sun /> : <Moon />}
+      <MorphIcon icon={isDark ? Sun : Moon} size={18} strokeWidth={1.75} spring="smooth" />
       <span className="sr-only">Toggle theme</span>
     </button>
   )

@@ -10,6 +10,7 @@ import {
   Palette,
   PanelLeftOpen,
   Ruler,
+  Shapes,
   Sparkles,
   Type,
   Wand2,
@@ -41,7 +42,8 @@ export const DOC_SECTIONS = [
   { id: 'charts', group: '专项工坊', index: '08', label: '图表规范', icon: BarChart3 },
   { id: 'motion', group: '专项工坊', index: '09', label: '交互与动画', icon: Sparkles },
   { id: 'backgrounds', group: '专项工坊', index: '10', label: 'Background Studio', icon: Wand2 },
-  { id: 'templates', group: '专项工坊', index: '11', label: '参考案例', icon: BookOpen },
+  { id: 'morphicons', group: '专项工坊', index: '11', label: 'MorphIcon Studio', icon: Shapes },
+  { id: 'templates', group: '专项工坊', index: '12', label: '参考案例', icon: BookOpen },
 ];
 
 const NAV_GROUPS = ['基础规范', '组件资产', '专项工坊'];

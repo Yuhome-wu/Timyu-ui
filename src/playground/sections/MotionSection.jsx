@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Compass, Layers, Palette, RotateCcw, Settings, Sparkles, Wand2 } from 'lucide-react';
+import { ArrowUpRight, Compass, Layers, Palette, RotateCcw, Settings, Shapes, Sparkles, Wand2 } from 'lucide-react';
 import {
   AnimatedCircularProgressBar,
   AnimatedList,
@@ -740,37 +740,67 @@ import { Compass, Palette, Layers, Sparkles } from 'lucide-react';
         </div>
       </ComponentPreviewBox>
 
-      {/* Shortcut to Background Studio */}
-      <div
-        className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--ds-radius-card)] border p-5"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
-      >
-        <div className="flex items-center gap-3">
-          <span
-            className="grid size-9 shrink-0 place-items-center rounded-[var(--ds-radius-control)]"
-            style={{
-              backgroundColor: 'var(--ds-accent-teal-soft)',
-              color: 'var(--ds-accent-teal)',
-            }}
-          >
-            <Wand2 className="size-4" />
-          </span>
-          <div>
+      {/* Shortcuts to Dedicated Studios */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--ds-radius-card)] border p-5"
+          style={{
+            backgroundColor: 'var(--ds-surface-card)',
+            borderColor: 'var(--ds-border-default)',
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <span
+              className="grid size-9 shrink-0 place-items-center rounded-[var(--ds-radius-control)]"
+              style={{
+                backgroundColor: 'var(--ds-surface-pill)',
+                color: 'var(--ds-text-primary)',
+              }}
+            >
+              <Wand2 className="size-4" />
+            </span>
             <p className="text-sm font-semibold">Background Studio</p>
           </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8 bg-[var(--ds-surface-card)] text-xs"
+            onClick={() => onNavigate?.('backgrounds')}
+          >
+            <span>进入工坊</span>
+            <ArrowUpRight className="ml-1 size-3.5" />
+          </Button>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-8 bg-[var(--ds-surface-card)] text-xs"
-          onClick={() => onNavigate?.('backgrounds')}
+
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--ds-radius-card)] border p-5"
+          style={{
+            backgroundColor: 'var(--ds-surface-card)',
+            borderColor: 'var(--ds-border-default)',
+          }}
         >
-          <span>进入 Background Studio</span>
-          <ArrowUpRight className="ml-1 size-3.5" />
-        </Button>
+          <div className="flex items-center gap-3">
+            <span
+              className="grid size-9 shrink-0 place-items-center rounded-[var(--ds-radius-control)]"
+              style={{
+                backgroundColor: 'var(--ds-surface-pill)',
+                color: 'var(--ds-text-primary)',
+              }}
+            >
+              <Shapes className="size-4" />
+            </span>
+            <p className="text-sm font-semibold">MorphIcon Studio</p>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8 bg-[var(--ds-surface-card)] text-xs"
+            onClick={() => onNavigate?.('morphicons')}
+          >
+            <span>进入工坊</span>
+            <ArrowUpRight className="ml-1 size-3.5" />
+          </Button>
+        </div>
       </div>
     </div>
   );

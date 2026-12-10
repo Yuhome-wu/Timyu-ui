@@ -113,5 +113,6 @@ export { default as TiltedCard, TiltedCardLayer } from '@/components/TiltedCard'
 export { default as JellyRadio } from '@/components/JellyRadio';
 export { default as Dock } from '@/components/Dock';
 export { default as BounceCards } from '@/components/BounceCards';
+export { default as MorphIcon } from '@/components/MorphIcon';
 
 export { Icon as IconifyIcon } from '@iconify/react';

@@ -15,6 +15,7 @@ import PatternsSection from './sections/PatternsSection.jsx';
 import ChartsSection from './sections/ChartsSection.jsx';
 import MotionSection from './sections/MotionSection.jsx';
 import BackgroundStudioSection from './sections/BackgroundStudioSection.jsx';
+import MorphIconStudioSection from './sections/MorphIconStudioSection.jsx';
 import TemplatesSection from './sections/TemplatesSection.jsx';
 
 const VALID_IDS = new Set(DOC_SECTIONS.map((s) => s.id));
@@ -69,6 +70,8 @@ export default function UiPlayground() {
         return <MotionSection onNavigate={navigateToSection} />;
       case 'backgrounds':
         return <BackgroundStudioSection />;
+      case 'morphicons':
+        return <MorphIconStudioSection />;
       case 'templates':
         return <TemplatesSection onNavigate={navigateToSection} />;
       default:

@@ -7,7 +7,8 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen } from 'lucide';
+import MorphIcon from '@/components/MorphIcon';
 import {
   Tooltip,
   TooltipContent,
@@ -331,11 +332,12 @@ export default function FloatingSidebar({
               }`}
               style={{ color: 'var(--ds-text-muted)', ...labelStyle }}
             >
-              {collapsed ? (
-                <PanelLeftOpen className="size-4" strokeWidth={1.7} />
-              ) : (
-                <PanelLeftClose className="size-4" strokeWidth={1.7} />
-              )}
+              <MorphIcon
+                icon={collapsed ? PanelLeftOpen : PanelLeftClose}
+                size={16}
+                strokeWidth={1.7}
+                spring="snappy"
+              />
             </button>
           ) : null}
         </div>

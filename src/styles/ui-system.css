@@ -132,18 +132,15 @@
     height: 0;
   }
 
-  .ds-sidebar-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-  }
-
-  .ds-sidebar-scroll:hover {
-    scrollbar-color: color-mix(in srgb, var(--ds-text-muted) 32%, transparent) transparent;
-  }
-
   .ds-sidebar-scroll::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
+    width: 5px;
+    height: 5px;
+  }
+
+  .ds-sidebar-scroll::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   .ds-sidebar-scroll::-webkit-scrollbar-track {
@@ -152,11 +149,11 @@
 
   .ds-sidebar-scroll::-webkit-scrollbar-thumb {
     border-radius: 999px;
-    background: transparent;
+    background: color-mix(in srgb, var(--ds-text-muted) 18%, transparent);
   }
 
   .ds-sidebar-scroll:hover::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--ds-text-muted) 32%, transparent);
+    background: color-mix(in srgb, var(--ds-text-muted) 36%, transparent);
   }
 
   .ds-overlay-zoom:is([data-state="open"], [data-state="instant-open"], [data-state="delayed-open"]) {

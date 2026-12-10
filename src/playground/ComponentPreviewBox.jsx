@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Check, Code2, Copy } from 'lucide-react';
+import { Code2 } from 'lucide-react';
+import { Check as CheckData, Copy as CopyData } from 'lucide';
+import MorphIcon from '@/components/MorphIcon';
 import { dsFeedbackToast } from '../design-system/patterns/CursorFeedbackToast.jsx';
 
 /**
@@ -110,7 +112,7 @@ export default function ComponentPreviewBox({
                 color: 'var(--ds-text-subtle)',
               }}
             >
-              {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+              <MorphIcon icon={copied ? CheckData : CopyData} size={12} strokeWidth={1.9} />
               <span>{copied ? '已复制' : '复制代码'}</span>
             </button>
           </div>
