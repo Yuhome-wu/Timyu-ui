@@ -79,6 +79,12 @@
   --ds-chart-ring-blue: #1e5f74;
   --ds-chart-focus-ring: rgba(59, 174, 160, 0.25);
 
+  /* Gradient (Pastel Aurora) */
+  --ds-gradient-mist-peach: linear-gradient(135deg in oklch, #dbddff 0%, #ffd0d0 100%);
+  --ds-gradient-mint-sky: linear-gradient(135deg in oklch, #cfffbd 0%, #b9dfff 100%);
+  --ds-gradient-aqua-blush: linear-gradient(135deg in oklch, #acfff1 0%, #ffdcdc 100%);
+  --ds-gradient-apricot-ice: linear-gradient(135deg in oklch, #ffeae1 0%, #b6faff 100%);
+
   /* Typography */
   --ds-font-sans: "Maple Medium", Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --ds-font-mono: "Maple Medium", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

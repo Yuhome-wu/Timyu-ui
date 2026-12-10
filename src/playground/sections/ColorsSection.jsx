@@ -59,6 +59,40 @@ const STATUS_GROUP = {
   ],
 };
 
+const GRADIENT_GROUP = {
+  title: '渐变色板（Gradient）',
+  items: [
+    {
+      name: '--ds-gradient-mist-peach',
+      label: '雾紫蜜桃',
+      from: COLOR_TOKENS.gradient.mistPeach.from.toUpperCase(),
+      to: COLOR_TOKENS.gradient.mistPeach.to.toUpperCase(),
+      css: COLOR_TOKENS.gradient.mistPeach.css,
+    },
+    {
+      name: '--ds-gradient-mint-sky',
+      label: '薄荷晴空',
+      from: COLOR_TOKENS.gradient.mintSky.from.toUpperCase(),
+      to: COLOR_TOKENS.gradient.mintSky.to.toUpperCase(),
+      css: COLOR_TOKENS.gradient.mintSky.css,
+    },
+    {
+      name: '--ds-gradient-aqua-blush',
+      label: '冰青樱粉',
+      from: COLOR_TOKENS.gradient.aquaBlush.from.toUpperCase(),
+      to: COLOR_TOKENS.gradient.aquaBlush.to.toUpperCase(),
+      css: COLOR_TOKENS.gradient.aquaBlush.css,
+    },
+    {
+      name: '--ds-gradient-apricot-ice',
+      label: '杏桃冰蓝',
+      from: COLOR_TOKENS.gradient.apricotIce.from.toUpperCase(),
+      to: COLOR_TOKENS.gradient.apricotIce.to.toUpperCase(),
+      css: COLOR_TOKENS.gradient.apricotIce.css,
+    },
+  ],
+};
+
 function SwatchTile({ swatch, copiedKey, onCopy }) {
   const isCopied = copiedKey === swatch.name;
   return (
@@ -95,6 +129,72 @@ function SwatchTile({ swatch, copiedKey, onCopy }) {
         )}
       </div>
     </button>
+  );
+}
+
+function GradientSwatchTile({ gradient, copiedKey, onCopy }) {
+  const isTokenCopied = copiedKey === gradient.name;
+  const isCssCopied = copiedKey === `${gradient.name}:css`;
+
+  return (
+    <div
+      className="group flex flex-col overflow-hidden rounded-[var(--ds-radius-inner)] border transition-[transform,border-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:border-[var(--ds-border-hover)] hover:shadow-[var(--ds-shadow-card-hover)]"
+      style={{
+        borderColor: 'var(--ds-border-default)',
+        backgroundColor: 'var(--ds-surface-soft)',
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => onCopy(gradient.name, `var(${gradient.name})`)}
+        aria-label={`复制 ${gradient.label} 变量`}
+        className="relative h-24 w-full border-b text-left cursor-pointer"
+        style={{
+          backgroundImage: `var(${gradient.name})`,
+          borderColor: 'var(--ds-border-default)',
+        }}
+      >
+        <span
+          className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+          style={{
+            backgroundColor: 'rgba(24, 24, 27, 0.72)',
+            color: '#ffffff',
+            fontFamily: 'var(--ds-font-mono)',
+          }}
+        >
+          {isTokenCopied ? <Check className="size-3" /> : <Copy className="size-3" />}
+          <span>Token</span>
+        </span>
+      </button>
+
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+        <div className="min-w-0">
+          <p className="truncate text-xs font-semibold">{gradient.label}</p>
+          <p
+            className="mt-0.5 truncate text-[10px]"
+            style={{ fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-text-muted)' }}
+          >
+            {gradient.from} → {gradient.to}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onCopy(`${gradient.name}:css`, gradient.css)}
+          title="复制完整 CSS 渐变"
+          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--ds-radius-item)] border px-2 py-1 text-[10px] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+          style={{
+            borderColor: 'var(--ds-border-default)',
+            backgroundColor: 'var(--ds-surface-card)',
+            color: isCssCopied ? 'var(--ds-accent-teal)' : 'var(--ds-text-muted)',
+            fontFamily: 'var(--ds-font-mono)',
+          }}
+        >
+          {isCssCopied ? <Check className="size-3" /> : <Copy className="size-3" />}
+          <span>CSS</span>
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -184,6 +284,27 @@ export default function ColorsSection() {
           </div>
         </section>
       </div>
+
+      {/* Row 3: 4-Column Pastel Aurora Gradients */}
+      <section
+        className="rounded-[var(--ds-radius-card)] border p-5"
+        style={{
+          backgroundColor: 'var(--ds-surface-card)',
+          borderColor: 'var(--ds-border-default)',
+        }}
+      >
+        <h2 className="mb-4 text-sm font-semibold">{GRADIENT_GROUP.title}</h2>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {GRADIENT_GROUP.items.map((gradient) => (
+            <GradientSwatchTile
+              key={gradient.name}
+              gradient={gradient}
+              copiedKey={copiedKey}
+              onCopy={copyToken}
+            />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

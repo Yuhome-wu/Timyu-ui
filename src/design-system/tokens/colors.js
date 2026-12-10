@@ -16,6 +16,7 @@
  * @property {{ coral: string, coralSoft: string, teal: string, tealSoft: string, blue: string, blueSoft: string, gold: string, goldSoft: string, orange: string, green: string }} accent
  * @property {{ success: string, successBg: string, successBorder: string, successText: string, warning: string, warningBg: string, warningBorder: string, warningText: string, danger: string, dangerSoft: string, info: string, infoBg: string, infoBorder: string }} status
  * @property {{ area: string, barUp: string, barDown: string, ringBlue: string, focusRing: string }} chart
+ * @property {{ mistPeach: { from: string, to: string, css: string }, mintSky: { from: string, to: string, css: string }, aquaBlush: { from: string, to: string, css: string }, apricotIce: { from: string, to: string, css: string } }} gradient
  */
 
 /** @type {ColorTokens} */
@@ -82,6 +83,28 @@ export const COLOR_TOKENS = {
     barDown: '#155e75',
     ringBlue: '#1e5f74',
     focusRing: 'rgba(59, 174, 160, 0.25)',
+  },
+  gradient: {
+    mistPeach: {
+      from: '#dbddff',
+      to: '#ffd0d0',
+      css: 'linear-gradient(135deg in oklch, #dbddff 0%, #ffd0d0 100%)',
+    },
+    mintSky: {
+      from: '#cfffbd',
+      to: '#b9dfff',
+      css: 'linear-gradient(135deg in oklch, #cfffbd 0%, #b9dfff 100%)',
+    },
+    aquaBlush: {
+      from: '#acfff1',
+      to: '#ffdcdc',
+      css: 'linear-gradient(135deg in oklch, #acfff1 0%, #ffdcdc 100%)',
+    },
+    apricotIce: {
+      from: '#ffeae1',
+      to: '#b6faff',
+      css: 'linear-gradient(135deg in oklch, #ffeae1 0%, #b6faff 100%)',
+    },
   },
 };
 
