@@ -23,27 +23,49 @@ const toKebab = (name) =>
     .replace(/([A-Z])([A-Z][a-z])/g, '$1-$2')
     .toLowerCase();
 
-// Build full Lucide catalog (all 2,500+ icons) once at module load
-const ALL_ICONS = Object.entries(LUCIDE_ICONS).map(([id, data]) => ({
-  id,
-  name: toKebab(id),
-  data,
-}));
+const CATEGORY_RULES = [
+  { id: 'media', label: '媒体与播放', icon: LUCIDE_ICONS.PlayCircle, match: (n) => /play|pause|stop|volume|music|mic|video|film|camera|skip|rewind|fast|disc|radio|headphone|speaker|tv|podcast|clapperboard|image|aperture/.test(n) },
+  { id: 'arrows', label: '方向与箭头', icon: LUCIDE_ICONS.ArrowUpRight, match: (n) => /arrow|chevron|corner|move|refresh|rotate|undo|redo|repeat|shuffle|expand|minimize|maximize|navigation|compass|route|milestone/.test(n) },
+  { id: 'dev', label: '开发与系统', icon: LUCIDE_ICONS.Terminal, match: (n) => /code|terminal|git|bug|cpu|database|server|cloud|wifi|bluetooth|monitor|laptop|smartphone|tablet|hard-drive|plug|power|braces|command|binary|webhook|circuit|network|usb|battery|signal|antenna/.test(n) },
+  { id: 'files', label: '文件与办公', icon: LUCIDE_ICONS.FolderOpen, match: (n) => /file|folder|clipboard|mail|inbox|send|calendar|clock|timer|alarm|watch|paperclip|save|download|upload|archive|book|notebook|printer|pen|pencil|type|align|text|table|chart|graph|sheet|presentation/.test(n) },
+  { id: 'commerce', label: '商业与生活', icon: LUCIDE_ICONS.ShoppingBag, match: (n) => /cart|bag|credit|wallet|gift|tag|truck|store|dollar|euro|pound|yen|coins|banknote|receipt|award|trophy|crown|coffee|cup|utensils|pizza|plane|car|bike|train|ship|sun|moon|leaf|tree|flower|flame|zap|snowflake|umbrella/.test(n) },
+  { id: 'ui', label: '界面与交互', icon: LUCIDE_ICONS.SlidersHorizontal, match: (n) => /menu|close|check|plus|minus|search|filter|slider|setting|cog|wrench|bell|heart|star|bookmark|share|copy|trash|edit|eye|lock|unlock|shield|key|home|user|users|contact|sparkle|layout|grid|panel|sidebar|window|app|layers|info|help|alert|circle|square|dot|ellipsis|grip|toggle|switch|badge|thumbs|smile|message|chat/.test(n) },
+];
+
+// Build full Lucide catalog (all 2,500+ icons) with mutually exclusive single-category assignment
+const ALL_ICONS = Object.entries(LUCIDE_ICONS).map(([id, data]) => {
+  const name = toKebab(id);
+  const matched = CATEGORY_RULES.find((rule) => rule.match(name));
+  return {
+    id,
+    name,
+    category: matched ? matched.id : 'other',
+    data,
+  };
+});
 
 const ICON_MAP = Object.fromEntries(ALL_ICONS.map((item) => [item.id, item]));
 
+const CATEGORY_COUNTS = ALL_ICONS.reduce((acc, item) => {
+  acc[item.category] = (acc[item.category] ?? 0) + 1;
+  return acc;
+}, {});
+
 const CATEGORIES = [
-  { id: 'all', label: 'All Lucide', icon: LUCIDE_ICONS.LayoutGrid, match: () => true },
-  { id: 'media', label: '媒体与播放', icon: LUCIDE_ICONS.PlayCircle, match: (n) => /play|pause|stop|volume|music|mic|video|film|camera|skip|rewind|fast|disc|radio|headphones/.test(n) },
-  { id: 'ui', label: '界面与交互', icon: LUCIDE_ICONS.SlidersHorizontal, match: (n) => /menu|close|check|plus|minus|search|filter|slider|setting|bell|heart|star|bookmark|share|copy|trash|edit|eye|lock|unlock|home|user|sparkle/.test(n) },
-  { id: 'arrows', label: '方向与箭头', icon: LUCIDE_ICONS.ArrowUpRight, match: (n) => /arrow|chevron|corner|move|refresh|rotate|undo|redo|repeat|shuffle|expand|minimize|maximize/.test(n) },
-  { id: 'dev', label: '开发与系统', icon: LUCIDE_ICONS.Terminal, match: (n) => /code|terminal|git|bug|cpu|database|server|cloud|wifi|bluetooth|monitor|laptop|smartphone|hard-drive|plug|power|braces|command/.test(n) },
-  { id: 'files', label: '文件与办公', icon: LUCIDE_ICONS.FolderOpen, match: (n) => /file|folder|clipboard|mail|inbox|send|calendar|clock|paperclip|save|download|upload|archive|book|notebook|printer/.test(n) },
-  { id: 'commerce', label: '商业与生活', icon: LUCIDE_ICONS.ShoppingBag, match: (n) => /cart|bag|credit|wallet|gift|tag|truck|store|dollar|coins|receipt|award|crown|coffee|plane|sun|moon|leaf|flame|zap/.test(n) },
-].map((cat) => ({
-  ...cat,
-  count: ALL_ICONS.filter((it) => cat.match(it.name)).length,
-}));
+  { id: 'all', label: '全部图标', icon: LUCIDE_ICONS.LayoutGrid, count: ALL_ICONS.length },
+  ...CATEGORY_RULES.map((rule) => ({
+    id: rule.id,
+    label: rule.label,
+    icon: rule.icon,
+    count: CATEGORY_COUNTS[rule.id] ?? 0,
+  })),
+  {
+    id: 'other',
+    label: '其他图标',
+    icon: LUCIDE_ICONS.Shapes,
+    count: CATEGORY_COUNTS.other ?? 0,
+  },
+];
 
 const DEFAULT_SET = ['Moon', 'Sun', 'Play', 'Square', 'Copy', 'Check', 'ThumbsUp', 'Share2'];
 
@@ -286,7 +308,6 @@ export default function MorphIconStudioSection() {
   const [stroke, setStroke] = useState(2);
   const [categoryId, setCategoryId] = useState('all');
   const [categoryOpen, setCategoryOpen] = useState(false);
-  const [categoryQuery, setCategoryQuery] = useState('');
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(140);
 
@@ -320,11 +341,11 @@ export default function MorphIconStudioSection() {
   const filteredIcons = useMemo(() => {
     const q = search.trim().toLowerCase();
     return ALL_ICONS.filter((it) => {
-      if (!activeCategory.match(it.name)) return false;
+      if (categoryId !== 'all' && it.category !== categoryId) return false;
       if (!q) return true;
       return it.name.includes(q) || it.id.toLowerCase().includes(q);
     });
-  }, [activeCategory, search]);
+  }, [categoryId, search]);
 
   const visibleIcons = useMemo(
     () => filteredIcons.slice(0, visibleCount),
@@ -760,19 +781,13 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
           <div className="flex flex-col justify-between p-5">
             {/* Top Filter + Search Row */}
             <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
-              {/* Searchable Icon Category Combobox (matches morphicons.com dropdown with icons & counts) */}
-              <Popover
-                open={categoryOpen}
-                onOpenChange={(open) => {
-                  setCategoryOpen(open);
-                  if (!open) setCategoryQuery('');
-                }}
-              >
+              {/* Icon Category Picker (Mutually Exclusive Categories summing to 100% of Lucide) */}
+              <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
                 <PopoverTrigger asChild>
                   <button
                     type="button"
                     aria-label="筛选图标分类"
-                    className="inline-flex h-9 min-w-[172px] items-center justify-between gap-2.5 rounded-[9px] border px-3 text-xs font-medium transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+                    className="inline-flex h-9 min-w-[164px] items-center justify-between gap-2.5 rounded-[9px] border px-3 text-xs font-medium transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
                     style={{
                       backgroundColor: 'var(--ds-surface-card)',
                       borderColor: 'var(--ds-border-default)',
@@ -785,7 +800,7 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <span
-                        className="text-[11px]"
+                        className="text-[11px] font-normal tabular-nums"
                         style={{ color: 'var(--ds-text-muted)', fontFamily: 'var(--ds-font-mono)' }}
                       >
                         {activeCategory.count}
@@ -801,33 +816,14 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
                 <PopoverContent
                   align="start"
                   sideOffset={6}
-                  className="w-[236px] overflow-hidden rounded-[14px] border p-0 shadow-[0_18px_40px_-14px_rgba(24,24,27,0.18)]"
+                  className="w-[224px] overflow-hidden rounded-[14px] border p-1.5 shadow-[0_18px_40px_-14px_rgba(24,24,27,0.18)]"
                   style={{
                     backgroundColor: 'var(--ds-surface-card)',
                     borderColor: 'var(--ds-border-default)',
                   }}
                 >
-                  <div
-                    className="flex items-center gap-2 border-b px-3 py-2.5"
-                    style={{ borderColor: 'var(--ds-border-default)' }}
-                  >
-                    <span style={{ color: 'var(--ds-text-muted)' }}>
-                      <IconPreviewSvg data={LUCIDE_ICONS.Search} size={13} strokeWidth={1.8} />
-                    </span>
-                    <input
-                      type="text"
-                      value={categoryQuery}
-                      onChange={(e) => setCategoryQuery(e.target.value)}
-                      placeholder="搜索分类..."
-                      className="min-w-0 flex-1 bg-transparent text-xs outline-none"
-                      style={{ color: 'var(--ds-text-primary)' }}
-                    />
-                  </div>
-                  <div className="ds-sidebar-scroll max-h-[260px] space-y-0.5 overflow-y-auto p-1.5">
-                    {CATEGORIES.filter((cat) => {
-                      const q = categoryQuery.trim().toLowerCase();
-                      return !q || cat.label.toLowerCase().includes(q) || cat.id.includes(q);
-                    }).map((cat) => {
+                  <div className="space-y-0.5">
+                    {CATEGORIES.map((cat) => {
                       const selected = cat.id === categoryId;
                       return (
                         <button
@@ -837,7 +833,6 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
                             setCategoryId(cat.id);
                             setVisibleCount(140);
                             setCategoryOpen(false);
-                            setCategoryQuery('');
                           }}
                           className="flex w-full items-center justify-between gap-2 rounded-[9px] px-2.5 py-2 text-xs transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
                           style={{
@@ -852,7 +847,7 @@ import { ${fromIcon.id}, ${toIcon.id} } from 'lucide';
                           </span>
                           <span className="inline-flex items-center gap-1.5">
                             <span
-                              className="text-[11px]"
+                              className="text-[11px] font-normal tabular-nums"
                               style={{
                                 color: 'var(--ds-text-muted)',
                                 fontFamily: 'var(--ds-font-mono)',
