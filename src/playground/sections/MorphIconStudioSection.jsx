@@ -8,6 +8,7 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
+import MorphIconExamples from './MorphIconExamples.jsx';
 import { icons as LUCIDE_ICONS } from 'lucide';
 import { preloadRegion } from 'morphicons/dom';
 import heroiconsData from '@iconify-json/heroicons/icons.json';
@@ -368,7 +369,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
       <div
         onPointerLeave={() => setHoveredId(null)}
         onMouseLeave={() => setHoveredId(null)}
-        className="grid grid-cols-8 gap-0.5 py-1 sm:grid-cols-10 xl:grid-cols-[repeat(13,minmax(0,1fr))]"
+        className="grid grid-cols-8 gap-0.5 py-1 sm:grid-cols-10 lg:grid-cols-[repeat(13,minmax(0,1fr))]"
       >
         {visibleIcons.map((item) => {
           const inQueue = queue.includes(item.id);
@@ -493,14 +494,6 @@ export default function MorphIconStudioSection() {
   const [progress, setProgress] = useState(1);
   const [copied, setCopied] = useState(false);
 
-  // Real-world micro-interaction states
-  const [mediaPlay, setMediaPlay] = useState(false);
-  const [mediaMute, setMediaMute] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [locked, setLocked] = useState(false);
-  const [fav, setFav] = useState(false);
-  const [searchDemo, setSearchDemo] = useState('');
-
   // Pointer-tracking aurora on left stage + magnetic wave on filmstrip
   const stageX = useMotionValue(190);
   const stageY = useMotionValue(170);
@@ -581,44 +574,37 @@ export default function MorphIconStudioSection() {
   }, [playing, scrubbing, queue, speed]);
 
   const codeSnippet = useMemo(() => {
-    const lucideImports = [fromIcon, toIcon]
-      .filter((ic) => ic.variant === 'outline')
-      .map((ic) => ic.exportName)
-      .filter((v, i, arr) => arr.indexOf(v) === i);
-    const hasFill = fromIcon.variant === 'fill' || toIcon.variant === 'fill';
-    const importLines = [
-      `import { MorphIcon } from '@/design-system/primitives';`,
-      lucideImports.length ? `import { ${lucideImports.join(', ')} } from 'lucide';` : null,
-      hasFill
-        ? `// Fill 实心图标传入带 fill: 'currentColor' 的 IconNode，自动启用 Region 区域形变`
-        : null,
-    ]
-      .filter(Boolean)
-      .join('\n');
-
-    const fromRef = fromIcon.variant === 'fill' ? `${fromIcon.name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}Fill` : fromIcon.exportName;
-    const toRef = toIcon.variant === 'fill' ? `${toIcon.name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}Fill` : toIcon.exportName;
-
-    if (scrubbing) {
-      return `${importLines}
-
-<MorphIcon
-  from={${fromRef}}
-  to={${toRef}}
-  progress={${progress.toFixed(2)}}
-  size={24}
-  strokeWidth={${stroke}}
-/>`;
+    const imports = ["import { useState } from 'react';", "import { MorphIcon } from '@/design-system/primitives';"];
+    const definitions = [];
+    for (const [name, icon] of [['fromIcon', fromIcon], ['toIcon', toIcon]]) {
+      if (icon.variant === 'outline') {
+        imports.push(`import { ${icon.exportName} as ${name} } from 'lucide';`);
+      } else {
+        definitions.push(`const ${name} = ${JSON.stringify(icon.data)};`);
+      }
     }
-    return `${importLines}
 
-<MorphIcon
-  icon={active ? ${toRef} : ${fromRef}}
-  size={24}
-  strokeWidth={${stroke}}
-  spring="${springName}"
-/>`;
-  }, [fromIcon, toIcon, scrubbing, progress, stroke, springName]);
+    const component = scrubbing ? `export default function MorphDemo() {
+  const [progress, setProgress] = useState(${progress.toFixed(2)});
+  return (
+    <div>
+      <MorphIcon from={fromIcon} to={toIcon} progress={progress} size={24} strokeWidth={${stroke}} />
+      <input type="range" aria-label="形变进度" min="0" max="1" step="0.01"
+        value={progress} onChange={(event) => setProgress(Number(event.target.value))} />
+    </div>
+  );
+}` : `export default function MorphDemo() {
+  const [active, setActive] = useState(false);
+  return (
+    <button type="button" aria-label="切换图标" aria-pressed={active} onClick={() => setActive(!active)}>
+      <MorphIcon icon={active ? toIcon : fromIcon} size={24}
+        strokeWidth={${stroke}} spring={${JSON.stringify(activeSpring)}} />
+    </button>
+  );
+}`;
+
+    return [imports.join('\n'), definitions.join('\n'), component].filter(Boolean).join('\n\n');
+  }, [fromIcon, toIcon, scrubbing, progress, stroke, activeSpring]);
 
   const handleCopyCode = async () => {
     try {
@@ -1201,192 +1187,24 @@ export default function MorphIconStudioSection() {
               size={12}
               strokeWidth={2}
             />
-            <span>{copied ? '已复制' : 'jsx'}</span>
+            <span>{copied ? '已复制' : '复制 JSX'}</span>
           </button>
         </div>
         <pre
-          className="overflow-x-auto px-5 py-4 text-xs leading-relaxed text-zinc-200"
+          tabIndex={0}
+          aria-label="React 示例代码"
+          className="morph-code-scroll my-1 mr-1.5 h-[calc(16rem-0.5rem)] overflow-auto px-5 py-3 text-xs leading-relaxed text-zinc-200"
           style={{ fontFamily: 'var(--ds-font-mono)' }}
         >
           <code>{codeSnippet}</code>
         </pre>
       </section>
 
-      {/* 3. Real-World Micro-Interaction Strip (with hover lift) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div
-          className="flex flex-col justify-between gap-4 rounded-[var(--ds-radius-card)] border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(24,24,27,0.14)]"
-          style={{
-            backgroundColor: 'var(--ds-surface-card)',
-            borderColor: 'var(--ds-border-default)',
-          }}
-        >
-          <span className="text-xs font-semibold">媒体控制条</span>
-          <div
-            className="flex items-center justify-center gap-2 rounded-full border p-1.5"
-            style={{
-              backgroundColor: 'var(--ds-surface-soft)',
-              borderColor: 'var(--ds-border-default)',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setMediaMute((v) => !v)}
-              aria-label="静音切换"
-              className="grid size-9 place-items-center rounded-full transition-transform hover:scale-110 hover:bg-[var(--ds-surface-hover)] cursor-pointer"
-              style={{ color: 'var(--ds-text-subtle)' }}
-            >
-              <MorphIcon
-                icon={mediaMute ? LUCIDE_ICONS.VolumeX : LUCIDE_ICONS.Volume2}
-                size={17}
-                spring="snappy"
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => setMediaPlay((v) => !v)}
-              aria-label="播放暂停"
-              className="grid size-10 place-items-center rounded-full transition-transform hover:scale-105 active:scale-95 cursor-pointer"
-              style={{
-                backgroundColor: 'var(--ds-text-primary)',
-                color: 'var(--ds-text-inverse)',
-              }}
-            >
-              <MorphIcon
-                icon={mediaPlay ? LUCIDE_ICONS.Pause : LUCIDE_ICONS.Play}
-                size={18}
-                spring="bouncy"
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => setMediaPlay(true)}
-              aria-label="下一首"
-              className="grid size-9 place-items-center rounded-full transition-transform hover:scale-110 hover:bg-[var(--ds-surface-hover)] cursor-pointer"
-              style={{ color: 'var(--ds-text-subtle)' }}
-            >
-              <IconPreviewSvg data={LUCIDE_ICONS.SkipForward} size={16} />
-            </button>
-          </div>
-        </div>
-
-        <div
-          className="flex flex-col justify-between gap-4 rounded-[var(--ds-radius-card)] border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(24,24,27,0.14)]"
-          style={{
-            backgroundColor: 'var(--ds-surface-card)',
-            borderColor: 'var(--ds-border-default)',
-          }}
-        >
-          <span className="text-xs font-semibold">发送反馈</span>
-          <div className="flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() => {
-                if (sent) return;
-                setSent(true);
-                window.setTimeout(() => setSent(false), 1600);
-              }}
-              className="inline-flex h-10 items-center gap-2 rounded-full px-5 text-xs font-semibold transition-all duration-200 hover:scale-[1.03] active:scale-95 cursor-pointer"
-              style={{
-                backgroundColor: sent ? '#10b981' : 'var(--ds-text-primary)',
-                color: sent ? '#ffffff' : 'var(--ds-text-inverse)',
-              }}
-            >
-              <MorphIcon
-                icon={sent ? LUCIDE_ICONS.Check : LUCIDE_ICONS.Send}
-                size={15}
-                strokeWidth={2}
-                spring="bouncy"
-              />
-              <span>{sent ? '已发送' : '立即发送'}</span>
-            </button>
-          </div>
-        </div>
-
-        <div
-          className="flex flex-col justify-between gap-4 rounded-[var(--ds-radius-card)] border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(24,24,27,0.14)]"
-          style={{
-            backgroundColor: 'var(--ds-surface-card)',
-            borderColor: 'var(--ds-border-default)',
-          }}
-        >
-          <span className="text-xs font-semibold">快捷状态</span>
-          <div className="flex items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setLocked((v) => !v)}
-              aria-label="锁定"
-              className="grid size-10 place-items-center rounded-full transition-all hover:-translate-y-0.5 hover:scale-108 cursor-pointer"
-              style={{
-                backgroundColor: locked ? 'var(--ds-text-primary)' : 'var(--ds-surface-pill)',
-                color: locked ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
-              }}
-            >
-              <MorphIcon
-                icon={locked ? LUCIDE_ICONS.Lock : LUCIDE_ICONS.Unlock}
-                size={17}
-                spring="snappy"
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => setFav((v) => !v)}
-              aria-label="收藏"
-              className="grid size-10 place-items-center rounded-full transition-all hover:-translate-y-0.5 hover:scale-108 cursor-pointer"
-              style={{
-                backgroundColor: fav ? '#fce7f3' : 'var(--ds-surface-pill)',
-                color: fav ? '#db2777' : 'var(--ds-text-subtle)',
-              }}
-            >
-              <MorphIcon
-                icon={fav ? LUCIDE_ICONS.Star : LUCIDE_ICONS.Heart}
-                size={17}
-                spring="bouncy"
-              />
-            </button>
-          </div>
-        </div>
-
-        <div
-          className="flex flex-col justify-between gap-4 rounded-[var(--ds-radius-card)] border p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(24,24,27,0.14)]"
-          style={{
-            backgroundColor: 'var(--ds-surface-card)',
-            borderColor: 'var(--ds-border-default)',
-          }}
-        >
-          <span className="text-xs font-semibold">搜索 / 清空</span>
-          <div
-            className="flex h-10 items-center gap-2 rounded-full border px-3 transition-colors focus-within:border-[var(--ds-text-primary)]"
-            style={{
-              backgroundColor: 'var(--ds-surface-soft)',
-              borderColor: 'var(--ds-border-default)',
-            }}
-          >
-            <input
-              type="text"
-              value={searchDemo}
-              onChange={(e) => setSearchDemo(e.target.value)}
-              placeholder="输入任意文字..."
-              className="min-w-0 flex-1 bg-transparent text-xs outline-none"
-              style={{ color: 'var(--ds-text-primary)' }}
-            />
-            <button
-              type="button"
-              onClick={() => setSearchDemo((v) => (v ? '' : 'MorphIcon'))}
-              aria-label={searchDemo ? '清空' : '搜索'}
-              className="grid size-6 shrink-0 place-items-center rounded-full transition-transform hover:scale-110 hover:bg-[var(--ds-surface-hover)] cursor-pointer"
-              style={{ color: 'var(--ds-text-subtle)' }}
-            >
-              <MorphIcon
-                icon={searchDemo ? LUCIDE_ICONS.X : LUCIDE_ICONS.Search}
-                size={14}
-                strokeWidth={2}
-                spring="snappy"
-              />
-            </button>
-          </div>
-        </div>
-      </div>
+      <MorphIconExamples
+        heartFill={ICON_MAP['fill:heart'].data}
+        playFill={ICON_MAP['fill:play'].data}
+        pauseFill={ICON_MAP['fill:pause'].data}
+      />
     </div>
   );
 }

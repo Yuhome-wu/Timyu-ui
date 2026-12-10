@@ -250,3 +250,11 @@ export const COMPONENT_ADOPTION_MATRIX = {
     { name: '完整暗色模式（.dark）令牌体系', reason: 'V1.0 冻结 Light Canonical 单轨规范；Dashboard 现有 .dark 保留作实验扩展，排期 V2 正式化' },
   ],
 };
+
+/** Example content for the MorphIcon Studio controls. */
+export const MORPH_DEMOS = {
+  tracks: ['午后电台', '雨落窗边', '夜色航线'],
+  password: 'Studio-demo',
+  folder: '设计资产',
+  files: ['色板.svg', '图标.svg'],
+};
