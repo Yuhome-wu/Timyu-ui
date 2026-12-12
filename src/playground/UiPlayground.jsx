@@ -1,6 +1,6 @@
 import '../styles/ui-system.css';
 import '../design-system/tokens/tokens.css';
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Toaster, TooltipProvider } from '../design-system/primitives/index.js';
 import { CursorFeedbackToast } from '../design-system/patterns/index.js';
@@ -20,36 +20,84 @@ import TemplatesSection from './sections/TemplatesSection.jsx';
 
 const VALID_IDS = new Set(DOC_SECTIONS.map((s) => s.id));
 
-function readSectionFromHash() {
-  if (typeof window === 'undefined') return 'principles';
-  const raw = window.location.hash.replace(/^#/, '').trim();
-  return VALID_IDS.has(raw) ? raw : 'principles';
+/**
+ * 读取 Hash 路由：`#patterns` 或子目标 `#patterns/SearchableSelect`。
+ * 未知板块回落到首屏，但不改写原始 Hash。
+ *
+ * @returns {{ section: string, target: string }}
+ */
+function readRouteFromHash() {
+  if (typeof window === 'undefined') return { section: 'principles', target: '' };
+  const [rawId = '', rawTarget = ''] = window.location.hash
+    .replace(/^#/, '')
+    .trim()
+    .split('/');
+  if (!VALID_IDS.has(rawId)) return { section: 'principles', target: '' };
+  return { section: rawId, target: rawTarget };
 }
 
 export default function UiPlayground() {
-  const [activeSection, setActiveSection] = useState(readSectionFromHash);
+  const [route, setRoute] = useState(readRouteFromHash);
+  const { section, target } = route;
 
   useEffect(() => {
-    document.title = "TimYu'ui";
-
-    const syncFromHash = () => {
-      setActiveSection(readSectionFromHash());
-    };
+    const syncFromHash = () => setRoute(readRouteFromHash());
     window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+    window.addEventListener('popstate', syncFromHash);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener('popstate', syncFromHash);
+    };
   }, []);
 
-  const navigateToSection = (id) => {
-    if (!VALID_IDS.has(id)) return;
-    setActiveSection(id);
-    if (window.location.hash !== `#${id}`) {
-      window.history.replaceState(null, '', `#${id}`);
+  // 滚动位置由本组件统一接管，避免刷新/前进后退时浏览器把旧位置又盖回来。
+  useEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    return () => {
+      window.history.scrollRestoration = previous;
+    };
+  }, []);
+
+  useEffect(() => {
+    const meta = DOC_SECTIONS.find((s) => s.id === section);
+    document.title = meta ? `${meta.label} · TimYu'ui` : "TimYu'ui";
+  }, [section]);
+
+  // 切换板块后把焦点交给标题；带子目标时定位并聚焦对应示例标题。普通切换不做平滑滚动。
+  // 依赖整个 route 对象：每次导航都生成新对象，同板块重复点击也能重新定位。
+  useLayoutEffect(() => {
+    const main = document.querySelector('main');
+    if (!main) return;
+    const targetBox = target ? main.querySelector(`[data-doc-id="${CSS.escape(target)}"]`) : null;
+    const heading =
+      targetBox?.querySelector('[data-doc-heading]') ?? main.querySelector('h1');
+    if (!heading) return;
+
+    if (targetBox) {
+      // 移动端 sticky header 会盖住锚点标题：用实际 header 高度 + token 间隔撑开 scroll-margin
+      const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+      heading.style.scrollMarginTop = `calc(${Math.round(headerHeight)}px + var(--ds-space-5))`;
+      heading.scrollIntoView({ block: 'start' });
+    } else {
+      window.scrollTo(0, 0);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
+  }, [route]);
+
+  const navigateToSection = (nextSection, nextTarget = '') => {
+    if (!VALID_IDS.has(nextSection)) return;
+    const hash = `#${nextSection}${nextTarget ? `/${nextTarget}` : ''}`;
+    if (window.location.hash !== hash) {
+      window.history.pushState(null, '', hash);
+    }
+    setRoute({ section: nextSection, target: nextTarget });
   };
 
   const renderSection = () => {
-    switch (activeSection) {
+    switch (section) {
       case 'principles':
         return <PrinciplesSection onNavigate={navigateToSection} />;
       case 'colors':
@@ -84,7 +132,7 @@ export default function UiPlayground() {
       <TooltipProvider delayDuration={200}>
         <Toaster position="top-right" richColors />
         <CursorFeedbackToast />
-        <DocsLayout activeSection={activeSection} onSelectSection={navigateToSection}>
+        <DocsLayout activeSection={section} onSelectSection={navigateToSection}>
           {renderSection()}
         </DocsLayout>
       </TooltipProvider>

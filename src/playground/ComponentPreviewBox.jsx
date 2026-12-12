@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Code2 } from 'lucide-react';
 import { Check as CheckData, Copy as CopyData } from 'lucide';
 import MorphIcon from '@/components/MorphIcon';
@@ -14,6 +14,7 @@ import { dsFeedbackToast } from '../design-system/patterns/CursorFeedbackToast.j
  *
  * @param {Object} props
  * @param {string} props.title
+ * @param {string} [props.docId] 子目标锚点标识（配合 `#patterns/<docId>` 深链接定位）
  * @param {string} [props.description] AI-readable spec note (hidden in UI)
  * @param {import('react').ReactNode} [props.controls]
  * @param {import('react').ReactNode} props.children
@@ -23,12 +24,15 @@ import { dsFeedbackToast } from '../design-system/patterns/CursorFeedbackToast.j
  */
 export default function ComponentPreviewBox({
   title,
+  docId,
   controls,
   children,
   code = '',
 }) {
   const [showCode, setShowCode] = useState(false);
   const [copied, setCopied] = useState(false);
+  const codeId = useId();
+  const codeRef = useRef(null);
 
   const handleCopy = async () => {
     if (!code) return;
@@ -38,12 +42,23 @@ export default function ComponentPreviewBox({
       dsFeedbackToast.success('代码已复制');
       window.setTimeout(() => setCopied(false), 1400);
     } catch {
-      dsFeedbackToast.info('当前环境不支持剪贴板写入，请手动选中复制');
+      // 剪贴板不可用时选中代码文本，键盘与鼠标都能直接手动复制
+      const node = codeRef.current;
+      if (node) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        node.focus({ preventScroll: true });
+      }
+      dsFeedbackToast.info('当前环境不支持剪贴板写入，代码已选中，请手动复制');
     }
   };
 
   return (
     <section
+      data-doc-id={docId}
       className="overflow-hidden rounded-[var(--ds-radius-card)] border"
       style={{
         backgroundColor: 'var(--ds-surface-card)',
@@ -52,36 +67,41 @@ export default function ComponentPreviewBox({
     >
       {/* Header */}
       <div
-        className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5"
+        className="flex flex-wrap items-center justify-between gap-[var(--ds-space-3)] border-b px-[var(--ds-space-5)] py-[var(--ds-space-3)]"
         style={{ borderColor: 'var(--ds-border-default)' }}
       >
         <h3
-          className="text-[15px] font-semibold leading-[1.35]"
+          data-doc-heading={docId ? '' : undefined}
+          tabIndex={docId ? -1 : undefined}
+          className="rounded-[var(--ds-radius-item)] text-[length:var(--ds-font-growth)] font-semibold leading-[1.35]"
           style={{ color: 'var(--ds-text-primary)' }}
         >
           {title}
         </h3>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
           {controls}
           {code ? (
             <button
               type="button"
               onClick={() => setShowCode((v) => !v)}
-              className="inline-flex h-7 items-center gap-1 rounded-[var(--ds-radius-item)] border px-2.5 text-[11px] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+              aria-expanded={showCode}
+              aria-controls={codeId}
+              aria-label={`${showCode ? '隐藏' : '查看'}「${title}」示例代码`}
+              className="inline-flex h-[var(--ds-space-7)] items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border px-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer"
               style={{
                 borderColor: showCode
-                  ? 'var(--ds-accent-teal)'
+                  ? 'var(--ds-border-hover)'
                   : 'var(--ds-border-default)',
                 backgroundColor: showCode
-                  ? 'var(--ds-accent-teal-soft)'
+                  ? 'var(--ds-surface-pill)'
                   : 'var(--ds-surface-card)',
                 color: showCode
-                  ? 'var(--ds-accent-teal)'
+                  ? 'var(--ds-text-primary)'
                   : 'var(--ds-text-subtle)',
               }}
             >
-              <Code2 className="size-3.5" />
+              <Code2 className="size-[var(--ds-space-3)]" />
               <span>代码</span>
             </button>
           ) : null}
@@ -90,23 +110,26 @@ export default function ComponentPreviewBox({
 
       {/* Live Preview Stage */}
       <div
-        className="px-5 py-6"
+        className="px-[var(--ds-space-5)] py-[var(--ds-space-6)]"
         style={{ backgroundColor: 'var(--ds-surface-soft)' }}
       >
         {children}
       </div>
 
-      {/* Optional On-Demand Code Drawer */}
-      {showCode && code ? (
+      {/* On-Demand Code Drawer：常驻以保持 aria-controls 目标存在，折叠时 hidden */}
+      {code ? (
         <div
-          className="border-t px-5 py-3.5"
+          id={codeId}
+          hidden={!showCode}
+          className="border-t px-[var(--ds-space-5)] py-[var(--ds-space-3)]"
           style={{ borderColor: 'var(--ds-border-default)' }}
         >
-          <div className="mb-2 flex items-center justify-end">
+          <div className="mb-[var(--ds-space-2)] flex items-center justify-end">
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-[var(--ds-radius-item)] border px-2 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+              aria-label={`复制「${title}」示例代码`}
+              className="inline-flex items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-[length:var(--ds-font-xs)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer"
               style={{
                 borderColor: 'var(--ds-border-default)',
                 color: 'var(--ds-text-subtle)',
@@ -117,11 +140,13 @@ export default function ComponentPreviewBox({
             </button>
           </div>
           <pre
-            className="ds-code-scroll overflow-x-auto rounded-[var(--ds-radius-control)] border p-3.5 text-xs leading-[1.6]"
+            ref={codeRef}
+            tabIndex={-1}
+            className="overflow-x-auto rounded-[var(--ds-radius-control)] border p-[var(--ds-space-4)] text-[length:var(--ds-font-sm)] leading-[1.6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]"
             style={{
-              backgroundColor: '#18181b',
-              borderColor: '#27272a',
-              color: '#f4f4f5',
+              backgroundColor: 'var(--ds-surface-soft)',
+              borderColor: 'var(--ds-border-default)',
+              color: 'var(--ds-text-primary)',
               fontFamily: 'var(--ds-font-mono)',
             }}
           >

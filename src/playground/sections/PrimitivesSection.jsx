@@ -147,11 +147,12 @@ export default function PrimitivesSection() {
               <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_136px]">
                 <Input
                   disabled={disabled}
+                  aria-label="筛选关键词"
                   placeholder="输入关键词筛选..."
                   className="bg-[var(--ds-surface-soft)]"
                 />
                 <Select value={period} onValueChange={setPeriod} disabled={disabled}>
-                  <SelectTrigger className="bg-[var(--ds-surface-soft)]">
+                  <SelectTrigger aria-label="时间范围" className="bg-[var(--ds-surface-soft)]">
                     <SelectValue placeholder="时间范围" />
                   </SelectTrigger>
                   <SelectContent>
@@ -265,8 +266,14 @@ import { toast } from 'sonner';
                   </span>
                   <span className="text-2xl font-bold tracking-tight">{sliderVal[0]}%</span>
                 </div>
-                <Slider value={sliderVal} onValueChange={setSliderVal} max={100} step={1} />
-                <Progress value={sliderVal[0]} />
+                <Slider
+                  value={sliderVal}
+                  onValueChange={setSliderVal}
+                  max={100}
+                  step={1}
+                  thumbLabels={['实时联动进度']}
+                />
+                <Progress value={sliderVal[0]} aria-label="实时联动进度" />
               </TabsContent>
 
               <TabsContent value="skeleton" className="space-y-3 pt-1">
@@ -404,9 +411,15 @@ import { toast } from 'sonner';
               <Search className="size-3.5" />
               <span>Command 实时过滤</span>
             </div>
-            <Command className="flex-1 rounded-[var(--ds-radius-control)] border" style={{ borderColor: 'var(--ds-border-default)' }}>
+            {/* defaultValue 不匹配任何条目：首帧无选中项，避免 cmdk 挂载时滚动文档 */}
+            <Command
+              defaultValue="__idle__"
+              label="组件命令检索"
+              className="flex-1 rounded-[var(--ds-radius-control)] border"
+              style={{ borderColor: 'var(--ds-border-default)' }}
+            >
               <CommandInput placeholder="输入组件名快速定位..." />
-              <CommandList className="max-h-[248px]">
+              <CommandList label="组件检索结果" className="max-h-[248px]">
                 <CommandEmpty>未找到匹配组件</CommandEmpty>
                 <CommandGroup heading="组合组件">
                   {TABLE_FIXTURES.map((item) => (

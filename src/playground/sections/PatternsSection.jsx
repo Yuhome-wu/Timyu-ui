@@ -59,6 +59,7 @@ export default function PatternsSection({ onNavigate }) {
       {/* 1. StatKpiCard */}
       <ComponentPreviewBox
         title="StatKpiCard · KPI 摘要卡片"
+        docId="StatKpiCard"
         description="支持 5 档语义色调（coral / teal / blue / gold / neutral）、趋势方向、可选 MagicCard 聚光与 NumberTicker 滚动计数。"
         status="pattern"
         controls={
@@ -122,6 +123,7 @@ import { IconifyIcon } from '@/design-system/primitives';
         {/* 2. SectionCardHeading & MetricListRow */}
         <ComponentPreviewBox
           title="SectionCardHeading + MetricListRow"
+          docId="MetricListRow"
           description="组合标准卡片标题栏（含三点操作菜单）与高密度指标列表行，支持 compact (44px) 与 comfortable (52px) 两档密度。"
           controls={
             <div className="inline-flex rounded-[var(--ds-radius-control)] p-0.5 text-xs" style={{ backgroundColor: 'var(--ds-surface-pill)' }}>
@@ -133,6 +135,8 @@ import { IconifyIcon } from '@/design-system/primitives';
                   key={d.id}
                   type="button"
                   onClick={() => setRowDensity(d.id)}
+                  aria-pressed={rowDensity === d.id}
+                  aria-label={`行密度 ${d.label}`}
                   className={`rounded-[var(--ds-radius-item)] px-2 py-1 font-medium cursor-pointer ${
                     rowDensity === d.id ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
                   }`}
@@ -200,6 +204,7 @@ import { IconifyIcon } from '@/design-system/primitives';
         {/* 3. NotificationPopover + CursorFeedbackToast */}
         <ComponentPreviewBox
           title="NotificationPopover + CursorFeedbackToast"
+          docId="NotificationPopover"
           description="复刻已验收的顶部通知中心（已读不发灰、可逆切换）与指针上方轻提示。"
           controls={
             <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
@@ -276,6 +281,7 @@ import { IconifyIcon } from '@/design-system/primitives';
         {/* 4. SearchableSelect */}
         <ComponentPreviewBox
           title="SearchableSelect · 可搜索选择框"
+          docId="SearchableSelect"
           description="截图复刻：36px 触发框 + 2px 焦点描边、20px 圆角浮层、胶囊形高亮选项；支持输入过滤、方向键 / Enter / Esc 导航与上下自动翻转。"
           usage={[
             '展开时输入框清空并列出全部选项，输入即按 label 过滤；选中后收起并回填选项 label。',
@@ -315,6 +321,7 @@ import { IconifyIcon } from '@/design-system/primitives';
         {/* 5. CommandCombobox */}
         <ComponentPreviewBox
           title="CommandCombobox · 就地输入命令搜索"
+          docId="CommandCombobox"
           description="真实输入框 + 下方锚定结果浮层：点击即出现光标，聚焦或输入即展开分组结果，方向键 / Enter / Esc 导航，无需先点开模态面板。"
           usage={[
             '触发框是真实 input，点击立即出现光标；聚焦或输入时在下方 8px 处锚定展开结果，页面不被遮罩打断。',
@@ -336,9 +343,13 @@ import { IconifyIcon } from '@/design-system/primitives';
 />`}
         >
           <div className="mx-auto min-h-[340px] w-full max-w-[340px] pt-7">
+            {/* 本页演示不再自行绑定全局快捷键，统一搜索由后续阶段接入 */}
             <CommandCombobox
               groups={COMMAND_SEARCH_FIXTURES}
               placeholder="搜索组件库板块..."
+              ariaLabel="搜索组件库板块"
+              shortcutHint=""
+              enableShortcut={false}
               onSelect={(item) => {
                 onNavigate?.(item.id);
               }}
@@ -350,6 +361,7 @@ import { IconifyIcon } from '@/design-system/primitives';
       {/* 6. FloatingSidebar */}
       <ComponentPreviewBox
         title="FloatingSidebar · 磁吸浮动侧边栏"
+        docId="FloatingSidebar"
         description="全高独立悬浮导航壳：支持整栏悬停浮起、指针径向追光、高对比青绿磁吸滑行浮标、选中项独立浮卡与一键折叠窄栏（本站左侧栏即由本组件驱动）。"
         controls={
           <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
