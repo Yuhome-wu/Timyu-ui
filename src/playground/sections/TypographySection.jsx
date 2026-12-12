@@ -14,35 +14,55 @@ const TYPE_SCALE_CARDS = TYPE_SPECIMEN_FIXTURES.map((item) => ({
 
 export default function TypographySection() {
   return (
-    <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">03. 字体排版</h1>
+    <div className="space-y-[var(--ds-space-5)]">
+      <h1
+        className="font-bold tracking-tight"
+        style={{ fontSize: 'var(--ds-font-metric)' }}
+      >
+        03. 字体排版
+      </h1>
 
       {/* Row 1: 3-Column Bento Specimens (Sans / Mono / Tabular Nums) */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-[var(--ds-space-4)] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
         {/* Sans */}
         <section
-          className="flex flex-col justify-between rounded-[var(--ds-radius-card)] border p-5"
+          className="flex min-w-0 flex-col justify-between rounded-[var(--ds-radius-card)] border p-[var(--ds-space-5)]"
           style={{
             backgroundColor: 'var(--ds-surface-card)',
             borderColor: 'var(--ds-border-default)',
           }}
         >
           <span
-            className="w-fit rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+            className="w-fit rounded-full px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-semibold"
             style={{
               backgroundColor: 'var(--ds-accent-teal-soft)',
-              color: 'var(--ds-accent-teal)',
+              color: 'var(--ds-text-subtle)',
+              fontSize: 'var(--ds-font-xs)',
             }}
           >
             Sans · Maple Medium
           </span>
-          <div className="my-5">
-            <p className="text-4xl font-bold tracking-tight">Aa 永</p>
-            <p className="mt-2 text-sm font-medium">简体中文与 0123456789 混排</p>
+          <div className="my-[var(--ds-space-5)]">
+            <p
+              className="font-bold tracking-tight"
+              style={{ fontSize: 'var(--ds-font-large)' }}
+            >
+              Aa 永
+            </p>
+            <p
+              className="mt-[var(--ds-space-2)] font-medium"
+              style={{ fontSize: 'var(--ds-font-body)' }}
+            >
+              简体中文与 0123456789 混排
+            </p>
           </div>
           <p
-            className="truncate text-[11px]"
-            style={{ fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-text-muted)' }}
+            className="truncate"
+            style={{
+              fontFamily: 'var(--ds-font-mono)',
+              fontSize: 'var(--ds-font-xs)',
+              color: 'var(--ds-text-muted)',
+            }}
           >
             --ds-font-sans
           </p>
@@ -50,28 +70,40 @@ export default function TypographySection() {
 
         {/* Mono */}
         <section
-          className="flex flex-col justify-between rounded-[var(--ds-radius-card)] border p-5"
+          className="flex min-w-0 flex-col justify-between rounded-[var(--ds-radius-card)] border p-[var(--ds-space-5)]"
           style={{
             backgroundColor: 'var(--ds-surface-card)',
             borderColor: 'var(--ds-border-default)',
           }}
         >
           <span
-            className="w-fit rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+            className="w-fit rounded-full px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-semibold"
             style={{
               backgroundColor: 'var(--ds-accent-blue-soft)',
-              color: 'var(--ds-accent-blue)',
+              color: 'var(--ds-text-subtle)',
+              fontSize: 'var(--ds-font-xs)',
             }}
           >
             Mono · 等宽代码
           </span>
-          <div className="my-5" style={{ fontFamily: 'var(--ds-font-mono)' }}>
-            <p className="text-4xl font-bold tracking-tight">01 {}</p>
-            <p className="mt-2 text-xs">const token = &apos;--ds-radius-card&apos;;</p>
+          <div className="my-[var(--ds-space-5)]" style={{ fontFamily: 'var(--ds-font-mono)' }}>
+            <p
+              className="font-bold tracking-tight"
+              style={{ fontSize: 'var(--ds-font-large)' }}
+            >
+              01 {}
+            </p>
+            <p className="mt-[var(--ds-space-2)]" style={{ fontSize: 'var(--ds-font-sm)' }}>
+              const token = &apos;--ds-radius-card&apos;;
+            </p>
           </div>
           <p
-            className="truncate text-[11px]"
-            style={{ fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-text-muted)' }}
+            className="truncate"
+            style={{
+              fontFamily: 'var(--ds-font-mono)',
+              fontSize: 'var(--ds-font-xs)',
+              color: 'var(--ds-text-muted)',
+            }}
           >
             --ds-font-mono
           </p>
@@ -79,51 +111,68 @@ export default function TypographySection() {
 
         {/* Tabular Nums Comparison */}
         <section
-          className="flex flex-col justify-between rounded-[var(--ds-radius-card)] border p-5"
+          className="flex min-w-0 flex-col justify-between rounded-[var(--ds-radius-card)] border p-[var(--ds-space-5)]"
           style={{
             backgroundColor: 'var(--ds-surface-card)',
             borderColor: 'var(--ds-border-default)',
           }}
         >
           <span
-            className="w-fit rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+            className="w-fit rounded-full px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-semibold"
             style={{
               backgroundColor: 'var(--ds-accent-coral-soft)',
-              color: 'var(--ds-accent-coral)',
+              color: 'var(--ds-text-subtle)',
+              fontSize: 'var(--ds-font-xs)',
             }}
           >
             Tabular Nums 对齐
           </span>
-          <div className="my-4 grid grid-cols-2 gap-2.5">
+          <div className="my-[var(--ds-space-4)] grid grid-cols-2 gap-[var(--ds-space-3)]">
             <div
-              className="rounded-[var(--ds-radius-inner)] border p-3"
+              className="min-w-0 rounded-[var(--ds-radius-inner)] border p-[var(--ds-space-3)]"
               style={{
                 borderColor: 'var(--ds-border-default)',
                 backgroundColor: 'var(--ds-surface-soft)',
               }}
             >
-              <p className="mb-1.5 text-[10px] font-semibold" style={{ color: 'var(--ds-accent-teal)' }}>
+              <p
+                className="mb-[var(--ds-space-2)] font-semibold"
+                style={{ fontSize: 'var(--ds-font-ring)', color: 'var(--ds-text-subtle)' }}
+              >
                 tabular
               </p>
-              <div className="space-y-0.5 text-right text-xs font-semibold" style={{ fontVariantNumeric: 'tabular-nums' }}>
+              <div
+                className="space-y-[var(--ds-space-1)] text-right font-semibold"
+                style={{
+                  fontSize: 'var(--ds-font-sm)',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
                 <div>11,111.11</div>
                 <div>88,888.88</div>
                 <div>14,250.00</div>
               </div>
             </div>
             <div
-              className="rounded-[var(--ds-radius-inner)] border p-3"
+              className="min-w-0 rounded-[var(--ds-radius-inner)] border p-[var(--ds-space-3)]"
               style={{
                 borderColor: 'var(--ds-border-default)',
                 backgroundColor: 'var(--ds-surface-soft)',
               }}
             >
-              <p className="mb-1.5 text-[10px] font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
+              <p
+                className="mb-[var(--ds-space-2)] font-semibold"
+                style={{ fontSize: 'var(--ds-font-ring)', color: 'var(--ds-text-muted)' }}
+              >
                 proportional
               </p>
               <div
-                className="space-y-0.5 text-right text-xs font-semibold"
-                style={{ fontVariantNumeric: 'proportional-nums', fontFamily: 'Inter, sans-serif' }}
+                className="space-y-[var(--ds-space-1)] text-right font-semibold"
+                style={{
+                  fontSize: 'var(--ds-font-sm)',
+                  fontVariantNumeric: 'proportional-nums',
+                  fontFamily: 'var(--ds-font-prose)',
+                }}
               >
                 <div>11,111.11</div>
                 <div>88,888.88</div>
@@ -132,8 +181,11 @@ export default function TypographySection() {
             </div>
           </div>
           <p
-            className="text-[11px]"
-            style={{ fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-text-muted)' }}
+            style={{
+              fontFamily: 'var(--ds-font-mono)',
+              fontSize: 'var(--ds-font-xs)',
+              color: 'var(--ds-text-muted)',
+            }}
           >
             font-variant-numeric: tabular-nums
           </p>
@@ -142,36 +194,46 @@ export default function TypographySection() {
 
       {/* Row 2: Type Scale Bento Grid */}
       <section
-        className="rounded-[var(--ds-radius-card)] border p-5"
+        className="rounded-[var(--ds-radius-card)] border p-[var(--ds-space-5)]"
         style={{
           backgroundColor: 'var(--ds-surface-card)',
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <h2 className="mb-4 text-sm font-semibold">字阶矩阵</h2>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <h2
+          className="mb-[var(--ds-space-4)] font-semibold"
+          style={{ fontSize: 'var(--ds-font-body)' }}
+        >
+          字阶矩阵
+        </h2>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-[var(--ds-space-3)] md:grid-cols-[repeat(2,minmax(0,1fr))] xl:grid-cols-[repeat(3,minmax(0,1fr))]">
           {TYPE_SCALE_CARDS.map((row) => (
             <div
               key={row.token}
-              className="flex flex-col justify-between rounded-[var(--ds-radius-inner)] border p-4"
+              className="flex min-w-0 flex-col justify-between rounded-[var(--ds-radius-inner)] border p-[var(--ds-space-4)]"
               style={{
                 borderColor: 'var(--ds-border-default)',
                 backgroundColor: 'var(--ds-surface-soft)',
               }}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-[var(--ds-space-2)]">
                 <code
-                  className="text-[11px] font-semibold"
-                  style={{ fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-accent-teal)' }}
+                  className="min-w-0 break-words font-semibold"
+                  style={{
+                    fontFamily: 'var(--ds-font-mono)',
+                    fontSize: 'var(--ds-font-xs)',
+                    color: 'var(--ds-text-primary)',
+                  }}
                 >
                   {row.token}
                 </code>
                 <span
-                  className="rounded-full px-2 py-0.5 text-[10px]"
+                  className="shrink-0 rounded-full px-[var(--ds-space-2)] py-[var(--ds-space-1)]"
                   style={{
                     backgroundColor: 'var(--ds-surface-pill)',
                     color: 'var(--ds-text-muted)',
                     fontFamily: 'var(--ds-font-mono)',
+                    fontSize: 'var(--ds-font-ring)',
                   }}
                 >
                   {row.size}
@@ -179,7 +241,7 @@ export default function TypographySection() {
               </div>
 
               <div
-                className="my-4 truncate"
+                className="my-[var(--ds-space-4)] truncate"
                 style={{
                   fontSize: row.size,
                   fontWeight: Number(row.weight.split('/')[0]),
@@ -190,8 +252,11 @@ export default function TypographySection() {
               </div>
 
               <p
-                className="text-[11px]"
-                style={{ fontFamily: 'var(--ds-font-mono)', color: 'var(--ds-text-muted)' }}
+                style={{
+                  fontFamily: 'var(--ds-font-mono)',
+                  fontSize: 'var(--ds-font-xs)',
+                  color: 'var(--ds-text-muted)',
+                }}
               >
                 w{row.weight} · lh {row.lh}
               </p>

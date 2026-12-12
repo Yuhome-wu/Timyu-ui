@@ -105,6 +105,12 @@
 
   /* Spacing & Layout */
   --ds-layout-max-width: 1280px;
+  --ds-layout-sidebar-width: 254px;
+  --ds-layout-sidebar-collapsed-width: 72px;
+  --ds-layout-sidebar-rail: 46px;
+  --ds-layout-sidebar-item-height: 36px;
+  --ds-layout-sidebar-header-height: 60px;
+  --ds-layout-sidebar-footer-height: 56px;
   --ds-space-1: 4px;
   --ds-space-2: 8px;
   --ds-space-3: 12px;
