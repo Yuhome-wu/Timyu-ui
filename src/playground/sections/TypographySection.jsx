@@ -33,7 +33,7 @@ export default function TypographySection() {
           }}
         >
           <span
-            className="w-fit rounded-full px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-semibold"
+            className="w-fit rounded-[var(--ds-radius-pill)] px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-semibold"
             style={{
               backgroundColor: 'var(--ds-accent-teal-soft)',
               color: 'var(--ds-text-subtle)',
@@ -77,7 +77,7 @@ export default function TypographySection() {
           }}
         >
           <span
-            className="w-fit rounded-full px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-semibold"
+            className="w-fit rounded-[var(--ds-radius-pill)] px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-semibold"
             style={{
               backgroundColor: 'var(--ds-accent-blue-soft)',
               color: 'var(--ds-text-subtle)',
@@ -118,7 +118,7 @@ export default function TypographySection() {
           }}
         >
           <span
-            className="w-fit rounded-full px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-semibold"
+            className="w-fit rounded-[var(--ds-radius-pill)] px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-semibold"
             style={{
               backgroundColor: 'var(--ds-accent-coral-soft)',
               color: 'var(--ds-text-subtle)',
@@ -228,7 +228,7 @@ export default function TypographySection() {
                   {row.token}
                 </code>
                 <span
-                  className="shrink-0 rounded-full px-[var(--ds-space-2)] py-[var(--ds-space-1)]"
+                  className="shrink-0 rounded-[var(--ds-radius-pill)] px-[var(--ds-space-2)] py-[var(--ds-space-1)]"
                   style={{
                     backgroundColor: 'var(--ds-surface-pill)',
                     color: 'var(--ds-text-muted)',
@@ -243,7 +243,7 @@ export default function TypographySection() {
               <div
                 className="my-[var(--ds-space-4)] truncate"
                 style={{
-                  fontSize: row.size,
+                  fontSize: `var(${row.token})`,
                   fontWeight: Number(row.weight.split('/')[0]),
                   lineHeight: Number(row.lh),
                 }}

@@ -10,11 +10,11 @@ export const CASE_SHOWCASE_LIST = [
   {
     id: '2026.12.7',
     date: '2026.12.7',
-    title: '数据仪表盘（简体中文高保真复现）',
+    title: '数据仪表盘',
     status: '已验收 · 冻结基线',
     cover: dashboard20261207Cover,
     summary:
-      '首个完整落地的参考案例：1280px 无侧边栏紧凑三行栅格，完整覆盖 Light 46 项令牌镜像、交互式图表、全局命令搜索与指针轻提示。',
+      '1280px 无侧边栏的紧凑三行栅格：顶部筛选与 KPI、中部手绘内联 SVG 图表、底部明细列表，全站沿用 Light 46 项令牌镜像，配全局命令搜索与指针轻提示。',
     directory: '1ui-TimYu/2026.12.7',
     previewUrl: './cases/2026.12.7/index.html',
     runHint: '已内置于 ./cases/2026.12.7/index.html，点击即可直接预览',
@@ -24,8 +24,14 @@ export const CASE_SHOWCASE_LIST = [
       'BorderBeam',
       'SearchableSelect',
       'CommandCombobox',
-      'ECharts SVG',
       'CursorFeedbackToast',
+    ],
+    relatedComponents: [
+      { label: 'MagicCard', section: 'motion', target: 'MagicCard' },
+      { label: 'BorderBeam', section: 'motion', target: 'MagicCard' },
+      { label: 'SearchableSelect', section: 'patterns', target: 'SearchableSelect' },
+      { label: 'CommandCombobox', section: 'patterns', target: 'CommandCombobox' },
+      { label: 'CursorFeedbackToast', section: 'patterns', target: 'NotificationPopover' },
     ],
   },
 ];

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { Menu } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import {
   Sheet,
@@ -26,13 +26,81 @@ const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
 
 /**
- * TimYu'ui Personal UI Library Shell — Powered by reusable FloatingSidebar Pattern.
+ * 侧边栏搜索入口：展开态显示「搜索 + Ctrl K」，折叠态退化为带可访问名称的图标按钮。
  */
-export default function DocsLayout({ activeSection, onSelectSection, children }) {
+function SidebarSearchButton({ collapsed, onOpen }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={collapsed ? '打开搜索（Ctrl K）' : undefined}
+      title={collapsed ? '搜索（Ctrl K）' : undefined}
+      className={`flex w-full items-center rounded-[var(--ds-radius-inner)] border text-left cursor-pointer transition-colors hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
+      style={{
+        height: 'var(--ds-layout-sidebar-item-height)',
+        borderColor: 'var(--ds-border-default)',
+        backgroundColor: 'var(--ds-surface-soft)',
+        color: 'var(--ds-text-subtle)',
+        fontSize: 'var(--ds-font-sm)',
+        fontWeight: 500,
+      }}
+    >
+      <span
+        className="flex shrink-0 items-center justify-center"
+        style={{ width: 'var(--ds-layout-sidebar-rail)' }}
+      >
+        <Search
+          aria-hidden="true"
+          className="size-[var(--ds-space-4)] shrink-0"
+          strokeWidth={1.7}
+          style={{ color: 'var(--ds-text-muted)' }}
+        />
+      </span>
+      {collapsed ? null : (
+        <>
+          <span className="min-w-0 flex-1 truncate">搜索</span>
+          <kbd
+            className="shrink-0 rounded-[var(--ds-radius-item)] border"
+            style={{
+              marginRight: 'var(--ds-space-2)',
+              padding: 'var(--ds-space-1)',
+              borderColor: 'var(--ds-border-default)',
+              backgroundColor: 'var(--ds-surface-card)',
+              color: 'var(--ds-text-muted)',
+              fontFamily: 'var(--ds-font-mono)',
+              fontSize: 'var(--ds-font-ring)',
+              lineHeight: 1,
+            }}
+          >
+            Ctrl K
+          </kbd>
+        </>
+      )}
+    </button>
+  );
+}
+
+/**
+ * TimYu'ui Personal UI Library Shell — Powered by reusable FloatingSidebar Pattern.
+ *
+ * @param {Object} props
+ * @param {string} props.activeSection
+ * @param {(section: string, target?: string) => void} props.onSelectSection
+ * @param {() => void} [props.onOpenSearch] 打开全局搜索（对话框与快捷键由集成方提供）
+ * @param {import('react').ReactNode} props.children
+ */
+export default function DocsLayout({
+  activeSection,
+  onSelectSection,
+  onOpenSearch,
+  children,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [brandTipOpen, setBrandTipOpen] = useState(false);
+  const selectedFromSheetRef = useRef(false);
   const reducedMotion = useReducedMotion() === true;
+  const canSearch = typeof onOpenSearch === 'function';
 
   useEffect(() => {
     const saved = window.localStorage.getItem('theme');
@@ -58,8 +126,21 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
   );
 
   const handleSelect = (id) => {
+    if (mobileOpen) selectedFromSheetRef.current = true;
     setMobileOpen(false);
     onSelectSection(id);
+  };
+
+  const handleMobileOpenChange = (open) => {
+    if (open) selectedFromSheetRef.current = false;
+    setMobileOpen(open);
+  };
+
+  // 条目跳转后焦点必须留在板块标题上，Radix 关闭时不能把焦点拉回菜单触发按钮。
+  const handleSheetCloseAutoFocus = (event) => {
+    if (!selectedFromSheetRef.current) return;
+    selectedFromSheetRef.current = false;
+    event.preventDefault();
   };
 
   const fadeStyle = (hidden) => ({
@@ -91,7 +172,7 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
           style={{ height: 'var(--ds-space-12)' }}
         >
           <div className="flex min-w-0 items-center gap-[var(--ds-space-2)]">
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <Sheet open={mobileOpen} onOpenChange={handleMobileOpenChange}>
               <SheetTrigger asChild>
                 <button
                   type="button"
@@ -108,7 +189,13 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
               </SheetTrigger>
               <SheetContent
                 side="left"
-                className="w-[var(--ds-layout-sidebar-width)] p-[var(--ds-space-4)]"
+                onCloseAutoFocus={handleSheetCloseAutoFocus}
+                className="w-[calc(var(--ds-layout-sidebar-width)+var(--ds-space-8))] p-[var(--ds-space-4)]"
+                style={{
+                  backgroundColor: 'var(--ds-surface-card)',
+                  backdropFilter: 'none',
+                  WebkitBackdropFilter: 'none',
+                }}
               >
                 <SheetHeader className="mb-[var(--ds-space-4)] text-left">
                   <SheetTitle style={{ fontSize: 'var(--ds-font-body)' }}>TimYu&apos;ui</SheetTitle>
@@ -149,17 +236,35 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
             </span>
           </div>
 
-          <AnimatedThemeToggler
-            aria-label="切换浅色与深色模式"
-            className={`inline-flex shrink-0 items-center justify-center rounded-[var(--ds-radius-control)] border cursor-pointer hover:bg-[var(--ds-surface-hover)] [&_svg]:size-[var(--ds-space-4)] ${FOCUS_RING_CLASS}`}
-            style={{
-              width: 'var(--ds-space-8)',
-              height: 'var(--ds-space-8)',
-              borderColor: 'var(--ds-border-default)',
-              backgroundColor: 'var(--ds-surface-card)',
-              color: 'var(--ds-text-primary)',
-            }}
-          />
+          <div className="flex shrink-0 items-center gap-[var(--ds-space-2)]">
+            {canSearch ? (
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="打开搜索（Ctrl K）"
+                title="搜索（Ctrl K）"
+                className={`inline-flex shrink-0 items-center justify-center rounded-[var(--ds-radius-control)] border cursor-pointer hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
+                style={{
+                  width: 'var(--ds-space-8)',
+                  height: 'var(--ds-space-8)',
+                  borderColor: 'var(--ds-border-default)',
+                }}
+              >
+                <Search className="size-[var(--ds-space-4)]" />
+              </button>
+            ) : null}
+            <AnimatedThemeToggler
+              aria-label="切换浅色与深色模式"
+              className={`inline-flex shrink-0 items-center justify-center rounded-[var(--ds-radius-control)] border cursor-pointer hover:bg-[var(--ds-surface-hover)] [&_svg]:size-[var(--ds-space-4)] ${FOCUS_RING_CLASS}`}
+              style={{
+                width: 'var(--ds-space-8)',
+                height: 'var(--ds-space-8)',
+                borderColor: 'var(--ds-border-default)',
+                backgroundColor: 'var(--ds-surface-card)',
+                color: 'var(--ds-text-primary)',
+              }}
+            />
+          </div>
         </div>
       </header>
 
@@ -174,6 +279,13 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
         layoutScope="docs-desktop"
         ariaLabel="组件库目录"
         className="hidden lg:flex"
+        toolbar={
+          canSearch
+            ? ({ collapsed: isCollapsed }) => (
+                <SidebarSearchButton collapsed={isCollapsed} onOpen={onOpenSearch} />
+              )
+            : undefined
+        }
         header={({ collapsed: isCollapsed, toggleCollapsed }) => (
           <Tooltip open={isCollapsed && brandTipOpen}>
             <TooltipTrigger asChild>
@@ -223,7 +335,7 @@ export default function DocsLayout({ activeSection, onSelectSection, children })
                         TimYu&apos;ui
                       </span>
                       <span
-                        className="shrink-0 rounded-full font-medium"
+                        className="shrink-0 rounded-[var(--ds-radius-pill)] font-medium"
                         style={{
                           padding: 'var(--ds-space-1) var(--ds-space-2)',
                           backgroundColor: 'var(--ds-surface-pill)',
