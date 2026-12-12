@@ -8,6 +8,7 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
+import { getSectionTitle } from '../docSections.js';
 import MorphIconExamples from './MorphIconExamples.jsx';
 import { icons as LUCIDE_ICONS } from 'lucide';
 import { preloadRegion } from 'morphicons/dom';
@@ -484,7 +485,8 @@ export default function MorphIconStudioSection() {
   const [queue, setQueue] = useState(DEFAULT_SET);
   const [prevId, setPrevId] = useState('outline:Moon');
   const [activeId, setActiveId] = useState('fill:moon');
-  const [playing, setPlaying] = useState(true);
+  // 图标循环默认暂停，由用户主动播放
+  const [playing, setPlaying] = useState(false);
 
   // Preload morphicons Region engine so the first Outline <-> Fill morph is instant
   useEffect(() => {
@@ -621,7 +623,7 @@ export default function MorphIconStudioSection() {
     <div className="space-y-6">
       {/* Page Title */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight">11. MorphIcon Studio</h1>
+        <h1 className="text-xl font-bold tracking-tight">{getSectionTitle('morphicons')}</h1>
         <span
           className="rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
           style={{

@@ -1,12 +1,14 @@
-# My Design System V1.1 — TimYu'ui 个人通用前端设计规范
+# TimYu'ui V1.2 — 个人通用前端设计规范
+
+默认浅色，可切换深色。12 个板块，20 组可运行示例。Ctrl/Cmd + K 搜索板块、组件与案例。复制示例需沿用本项目依赖和 @ 指向 src 的别名。
 
 > **硬性优先级红线（最高约束）**：
 > **`截图复现任务 > 项目特有规范 > 个人通用规范`**
 >
 > 本文档约束新建前端项目、个人组件库演进与通用页面开发。凡以**截图高保真复现**为目标的任务，本通用规范自动让位，严格服从目标截图与该项目专属规范。
 >
-> - 首个完整参考案例（Dashboard 简体中文高保真复现）专属规范已独立归档至：[docs/cases/dashboard-zh-repro/DESIGN.md](docs/cases/dashboard-zh-repro/DESIGN.md)。
-> - 实时展示库入口：`TimYu'ui`（11 大板块，Hash 锚点导航，独立全高 `FloatingSidebar` 架构）。
+> - 首个完整参考案例（Dashboard 简体中文高保真复现）专属规范随案例归档于：[public/cases/2026.12.7/backup/DESIGN.md](public/cases/2026.12.7/backup/DESIGN.md)，静态页入口 [public/cases/2026.12.7/index.html](public/cases/2026.12.7/index.html)。
+> - 实时展示库入口：`TimYu'ui`（12 个板块，Hash 锚点导航，支持 `#<板块>/<docId>` 子目标深链接，独立全高 `FloatingSidebar` 架构）。
 > - 单一令牌数据源：`src/design-system/tokens/index.js` + `src/design-system/tokens/tokens.css`（`:root` 浅色 + `.dark` 深色），由 `npm run verify:tokens` 自动校验。
 
 ---
@@ -131,7 +133,7 @@
 
 ### 5.2 规范 B：Dashboard 手绘内联 SVG 复现规格（只读归档）
 
-原 Dashboard 复现任务中的硬编码 SVG 坐标（`472×250` 面积图、`352×180` 双向 8 柱图、`44×44` `r=19` 进度环、`126×136` 人物插画）**完全独立归档**于 [docs/cases/dashboard-zh-repro/DESIGN.md](docs/cases/dashboard-zh-repro/DESIGN.md) 与 `backup/index.html`，绝不混入规范 A。
+原 Dashboard 复现任务中的硬编码 SVG 坐标（`472×250` 面积图、`352×180` 双向 8 柱图、`44×44` `r=19` 进度环、`126×136` 人物插画）**完全独立归档**于 [public/cases/2026.12.7/backup/DESIGN.md](public/cases/2026.12.7/backup/DESIGN.md) 与 `public/cases/2026.12.7/backup/index.html`，绝不混入规范 A。
 
 ---
 
@@ -148,18 +150,24 @@
 
 ### 6.2 浮层与弹出交互规范（V1.1 新增 · 吸收 Motion Primitives / Vaul / Base UI 精髓）
 
-以「克制的物理弹簧 + 低透明毛玻璃材质 + 空间连续性」为核心，兼容浅色与深色模式，杜绝生硬淡入与花哨霓虹：
+以「克制的物理弹簧 + 实色外壳与实色弹层 + 空间连续性」为核心，兼容浅色与深色模式，杜绝生硬淡入与花哨霓虹。日常文档一律使用实色外壳与实色弹层：底色取 `--ds-surface-card`、细边 `--ds-border-default`、投影 `--ds-shadow-popover`，不使用毛玻璃、背景模糊与光效：
 
 | 浮层类型 | 核心交互与动效参数 | 材质与阴影规范 | 无障碍与降级 |
 | --- | --- | --- | --- |
-| **Morphing Dialog（原地变形弹窗）** | 触发卡片与展开弹窗共享 `layoutId`，点击触发器原地长成浮层；标题/图标使用 `layout="position"` 平滑位移；弹簧 `{ type: 'spring', bounce: 0.05, duration: 0.25 }`（或 `stiffness: 240, damping: 26`） | 毛玻璃遮罩（浅色 `bg-white/75 backdrop-blur-xs`，深色 `dark:bg-black/55 backdrop-blur-xs`）+ 双层低透明投影 `--ds-shadow-popover` + `1px` 细边 | 支持 `Esc` 与点击遮罩关闭、焦点回退；`prefers-reduced-motion` 下关闭位移动画仅保留淡入淡出 |
-| **Morphing Popover（原地变形气泡）** | 触发按钮与展开气泡共享 `layoutId`，弹簧 `{ type: 'spring', bounce: 0.08, duration: 0.30 }`；内容采用 Linear/Vercel 风格微模糊进出场 `opacity: 0, filter: 'blur(8px)' → opacity: 1, filter: 'blur(0px)'`（`0.22s easeOut`） | 磨砂半透卡面（`color-mix(in srgb, var(--ds-surface-card) 92%, transparent)` + `backdrop-blur-md`）+ 双层柔和投影 | 点击外部或 `Esc` 关闭；减少动态下跳过 `blur` 滤镜过渡 |
-| **Spring Drawer（手势物理抽屉）** | 基于 `motion/react` 手势拖拽（底部/右侧），内置顶部/侧边拖拽把手（handle），支持 1:1 跟手拖拽与松手速度/位移阈值自动关闭或弹回（弹簧 `stiffness: 340, damping: 32`） | 毛玻璃遮罩 + `20px` 顶部圆角 + `--ds-surface-card` 实体层与细边 | 支持 `Esc` / 遮罩点击 / 按钮关闭；减少动态下直接切入切出 |
-| **Dropdown Menu & Tooltip（触发源方向缩放）** | 绑定 Radix `--radix-*-content-transform-origin` 从触发器方向微缩放（`scale(0.95) → scale(1)`，`150ms–180ms` 可中途打断）；下拉菜单项支持清晰悬停高亮与右侧快捷键对齐 | 磨砂半透容器（`backdrop-blur-md`）+ `--ds-border-default` 1px 细边 + 双层低透明投影；Tooltip 延迟 `200ms` | 保留 Radix 完整键盘导航与 `aria-*` 语义 |
+| **Morphing Dialog（原地变形弹窗）** | 触发卡片与展开弹窗共享 `layoutId`，点击触发器原地长成浮层；标题/图标使用 `layout="position"` 平滑位移；弹簧 `{ type: 'spring', bounce: 0.05, duration: 0.25 }`（或 `stiffness: 240, damping: 26`） | 实色遮罩（浅色 `--ds-surface-page`、深色 `--ds-surface-page` 加不透明度）+ 实色弹层 `--ds-surface-card` + 双层低透明投影 `--ds-shadow-popover` + `1px` 细边 | 支持 `Esc` 与点击遮罩关闭、焦点回退；`prefers-reduced-motion` 下关闭位移动画仅保留淡入淡出 |
+| **Morphing Popover（原地变形气泡）** | 触发按钮与展开气泡共享 `layoutId`，弹簧 `{ type: 'spring', bounce: 0.08, duration: 0.30 }`；内容仅做透明度与轻微位移进出场，不使用模糊滤镜 | 实色卡面 `--ds-surface-card` + `--ds-border-default` 细边 + `--ds-shadow-popover` 双层柔和投影 | 点击外部或 `Esc` 关闭；减少动态下跳过进出场位移 |
+| **Spring Drawer（手势物理抽屉）** | 基于 `motion/react` 手势拖拽（底部/右侧），内置顶部/侧边拖拽把手（handle），支持 1:1 跟手拖拽与松手速度/位移阈值自动关闭或弹回（弹簧 `stiffness: 340, damping: 32`） | 实色遮罩 + `--ds-radius-popover` 圆角 + `--ds-surface-card` 实色层与细边 | 支持 `Esc` / 遮罩点击 / 按钮关闭；减少动态下直接切入切出 |
+| **Dropdown Menu & Tooltip（触发源方向缩放）** | 绑定 Radix `--radix-*-content-transform-origin` 从触发器方向微缩放（`scale(0.95) → scale(1)`，`150ms–180ms` 可中途打断）；下拉菜单项支持清晰悬停高亮与右侧快捷键对齐 | 实色容器 `--ds-surface-card` + `--ds-border-default` 1px 细边 + 双层低透明投影；Tooltip 延迟 `200ms` | 保留 Radix 完整键盘导航与 `aria-*` 语义 |
 
 ---
 
 ## 7. 组件资产清单与纳入标准
+
+### 7.0 工坊按需演示（V1.2）
+
+- **Background Studio 与 MorphIcon Studio 默认暂停**，由用户主动点击播放，避免开页即出现装饰动效。
+- 文档示例中的聚光边框（`MagicCard`）与流光（`BorderBeam`）默认关闭，仅在演示或强调单指标时开启。
+- 所有动效遵循 `MotionConfig reducedMotion="user"`，系统减少动态时自动降级。
 
 - **已入库通用组件（可直接取用）**：
   - 基础原语（`src/design-system/primitives/`）：Shadcn UI 全部 20 项 + Magic UI 全部 8 项 + React Bits 动态背景 2 项（`ShapeGrid`、`Grainient`）+ `@iconify/react`。
@@ -167,7 +175,7 @@
 - **隔离归档（不混入通用库）**：
   - `CustomerPortraitArt`（案例专属插画）；
   - Dashboard 内联 SVG 坐标（归档为规范 B）；
-  - Dashboard 业务文案与固定指标（隔离于 `src/data/dashboardData.js`，演示数据放 `src/design-system/fixtures/`）。
+  - Dashboard 业务文案与固定指标（随案例静态页归档，通用演示数据统一放 `src/design-system/fixtures/`）。
 
 ---
 

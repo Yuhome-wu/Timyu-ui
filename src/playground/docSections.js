@@ -40,3 +40,14 @@ export const DOC_SECTIONS = [
   { id: 'morphicons', group: '专项工坊', index: '11', label: 'MorphIcon Studio', icon: Shapes },
   { id: 'templates', group: '专项工坊', index: '12', label: '参考案例', icon: BookOpen },
 ];
+
+/**
+ * 生成板块标题 `"NN. 名称"`，供各板块 h1 与搜索索引共用，避免出现与 DOC_SECTIONS 不一致的旧标题。
+ *
+ * @param {string} id 板块 id（对应 DOC_SECTIONS）
+ * @returns {string} 未知 id 返回空字符串
+ */
+export function getSectionTitle(id) {
+  const section = DOC_SECTIONS.find((entry) => entry.id === id);
+  return section ? `${section.index}. ${section.label}` : '';
+}

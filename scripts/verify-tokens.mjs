@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * My Design System V1.0 - Standalone Template Token & Guardrail Verifier
+ * My Design System - Standalone Template Token & Guardrail Verifier
  *
  * 用法：
  *   node scripts/verify-tokens.mjs                 # 源码级校验（默认，npm run verify:tokens）
@@ -28,6 +28,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   ALL_DASHBOARD_MIRROR_MAPS,
+  DESIGN_TOKENS,
   getTokenByPath,
 } from '../src/design-system/tokens/index.js';
 
@@ -77,14 +78,18 @@ const FORBIDDEN_PATTERN_COPY = [
 /**
  * 本轮纳入样式写死校验的文档核心消费端文件。
  * 冻结目录（backup/、public/、docs/cases/）与 src/styles/dashboard.css 一律不扫描。
- * PrinciplesSection 在本工作树仍是旧版，等集成后再纳入；各 Section 示例页留待后续轮次逐步收紧。
+ * 其余示例板块仍含旧版样式，留待各自负责人整理后再逐个纳入。
  * @type {string[]}
  */
 export const CONSUMER_STYLE_FILES = [
   'src/playground/DocsLayout.jsx',
+  'src/playground/CasePreviewDialog.jsx',
   'src/design-system/patterns/FloatingSidebar.jsx',
   'src/playground/ComponentPreviewBox.jsx',
   'src/playground/DocSearch.jsx',
+  'src/playground/sections/PrinciplesSection.jsx',
+  'src/playground/sections/TemplatesSection.jsx',
+  'src/playground/sections/TypographySection.jsx',
 ];
 
 function stripCssComments(css) {
@@ -170,17 +175,21 @@ function extractVarsFromBody(body) {
  * 说明：
  * - 间距只拦截默认 Tailwind 数值尺度（如 p-4 / mt-2 / gap-1.5 / size-4），
  *   `*-0`（无间距）、`w-1/2` 之类结构性比例、`inset-0` 等布局类一律豁免。
- * - 圆角只拦截 bare `rounded`、方向变体与 `rounded-sm|md|lg|xl|2xl|3xl`；
- *   `rounded-full` / `rounded-none` 属于形状类，不计入尺度违规。
- * - 字号拦截默认尺度与含 px/rem/em 的任意值；`text-[length:var(--ds-font-*)]` 合法。
+ * - 圆角拦截 bare `rounded`、方向变体、`rounded-sm|md|lg|xl|2xl|3xl` 与 `rounded-full`；
+ *   `rounded-none` 表示无圆角，与 `*-0` 一致豁免。
+ * - 字号拦截默认尺度与含 px/rem/em 的任意值；用 --ds-font-* 变量绑定任意值字号的写法合法。
  * - 颜色拦截十六进制、rgb()/hsl() 与 Tailwind 调色板类名。
  */
 const SPACING_SCALE_RE =
   /(?<![\w-])(?:-?(?:p|px|py|pt|pb|pl|pr|ps|pe|m|mx|my|mt|mb|ml|mr|ms|me|gap|gap-x|gap-y|space-x|space-y|inset|inset-x|inset-y|top|right|bottom|left|size|w|h|min-w|min-h|max-w|max-h|basis))-([0-9]+(?:\.[0-9]+)?)(?![\w/.:[])/g;
 const RADIUS_SCALE_RE =
-  /(?<![\w-])rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|ee))?(?:-(?:sm|md|lg|xl|2xl|3xl))?(?![\w-])/g;
+  /(?<![\w-])rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|ee))?(?:-(?:sm|md|lg|xl|2xl|3xl|full))?(?![\w-])/g;
 const FONT_SCALE_RE = /(?<![\w-])text-(?:xs|sm|base|lg|xl|2xl|3xl|4xl|5xl)(?![\w-])/g;
-const FONT_ARBITRARY_RE = /(?<![\w-])text-\[[^\]]*\d+(?:\.\d+)?(?:px|rem|em)[^\]]*\]/g;
+// 任意值里带 px/rem/em 的字面长度：p-[12px] / rounded-[12px] / text-[15px] / max-h-[300px]
+const ARBITRARY_LENGTH_RE = /(?<![\w-])[\w-]*-\[[^\]]*\d+(?:\.\d+)?(?:px|rem|em)[^\]]*\]/g;
+// 内联 fontSize / padding / borderRadius 直接写死数值或像素
+const INLINE_LENGTH_RE =
+  /(?<![\w$])(?:fontSize|padding|paddingTop|paddingRight|paddingBottom|paddingLeft|paddingInline|paddingBlock|borderRadius)\s*:\s*([^,}\n]+)/g;
 const COLOR_RE =
   /#[0-9a-fA-F]{3,8}(?![\w-])|\b(?:rgba?|hsla?)\s*\(|(?<![\w-])(?:bg|text|border|ring|fill|stroke|from|via|to|outline)-(?:white|black|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-(?:50|[1-9]00|950))?(?![\w-])/g;
 
@@ -202,14 +211,43 @@ export function scanConsumerStyles(entries) {
       }
       for (const match of line.matchAll(RADIUS_SCALE_RE)) found.push(`默认 Tailwind 圆角尺度 "${match[0]}"`);
       for (const match of line.matchAll(FONT_SCALE_RE)) found.push(`默认 Tailwind 字号尺度 "${match[0]}"`);
-      for (const match of line.matchAll(FONT_ARBITRARY_RE)) found.push(`写死字号 "${match[0]}"`);
+      for (const match of line.matchAll(ARBITRARY_LENGTH_RE)) found.push(`写死长度像素值 "${match[0]}"`);
       for (const match of line.matchAll(COLOR_RE)) found.push(`写死颜色 "${match[0]}"`);
+      for (const match of line.matchAll(INLINE_LENGTH_RE)) {
+        const value = match[1].trim();
+        if (/var\(--ds-/.test(value)) continue;
+        if (/^['"]?0['"]?$/.test(value)) continue;
+        if (!/\d/.test(value)) continue;
+        found.push(`写死内联长度 "${match[0].trim()}"`);
+      }
       for (const issue of found) {
         errors.push(`[Consumer Style] ${file}:${index + 1} ${issue}`);
       }
     });
   }
   return errors;
+}
+
+/**
+ * 读取并校验必检消费端文件；缺失必检源视为失败，不静默跳过。
+ * @param {string[]} [files]
+ * @param {string} [root]
+ * @returns {{ errors: string[], checked: number }}
+ */
+export function scanConsumerFiles(files = CONSUMER_STYLE_FILES, root = ROOT) {
+  const errors = [];
+  const entries = [];
+  for (const rel of files) {
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) {
+      errors.push(`[Consumer Guard] 缺少必检文件：${rel}`);
+      continue;
+    }
+    entries.push({ file: rel, content: fs.readFileSync(abs, 'utf8') });
+  }
+  if (entries.length === 0) errors.push('[Consumer Guard] 未找到任何必检消费端文件');
+  errors.push(...scanConsumerStyles(entries));
+  return { errors, checked: entries.length };
 }
 
 /**
@@ -371,11 +409,9 @@ export function verifyTokenSources() {
     checks.push(`Reusable patterns copy isolation (${patternFiles.length} files × ${FORBIDDEN_PATTERN_COPY.length} forbidden terms)`);
   }
 
-  const consumerEntries = CONSUMER_STYLE_FILES.filter((rel) => fs.existsSync(path.join(ROOT, rel))).map(
-    (rel) => ({ file: rel, content: fs.readFileSync(path.join(ROOT, rel), 'utf8') })
-  );
-  errors.push(...scanConsumerStyles(consumerEntries));
-  checks.push(`Consumer style guard (${consumerEntries.length} doc-core files)`);
+  const consumer = scanConsumerFiles();
+  errors.push(...consumer.errors);
+  checks.push(`Consumer style guard (${consumer.checked}/${CONSUMER_STYLE_FILES.length} doc-core files)`);
 
   return { errors, checks };
 }
@@ -385,10 +421,11 @@ export function verifyTokenSources() {
  * @param {string[]} argv
  */
 function parseArgs(argv) {
-  const result = { runtimePath: null, error: null };
+  const result = { runtimeRequested: false, runtimePath: null, error: null };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--runtime') {
+      result.runtimeRequested = true;
       const next = argv[i + 1];
       if (!next || next.startsWith('--')) {
         result.error = '--runtime 需要指定 JSON 文件路径';
@@ -397,7 +434,13 @@ function parseArgs(argv) {
       result.runtimePath = next;
       i += 1;
     } else if (arg.startsWith('--runtime=')) {
-      result.runtimePath = arg.slice('--runtime='.length);
+      result.runtimeRequested = true;
+      const inlinePath = arg.slice('--runtime='.length).trim();
+      if (!inlinePath) {
+        result.error = '--runtime= 后面的 JSON 路径不能为空';
+        return result;
+      }
+      result.runtimePath = inlinePath;
     } else {
       result.error = `未知参数 "${arg}"`;
       return result;
@@ -408,7 +451,7 @@ function parseArgs(argv) {
 
 function readRuntimePayload(runtimePath) {
   const resolved = path.resolve(process.cwd(), runtimePath);
-  if (!fs.existsSync(resolved)) {
+  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
     return { error: `[Runtime Invalid] 找不到运行时 JSON 文件：${runtimePath}` };
   }
   try {
@@ -436,14 +479,15 @@ function main() {
     process.exit(1);
   }
 
-  if (args.runtimePath) {
+  if (args.runtimeRequested) {
     const { payload, error } = readRuntimePayload(args.runtimePath);
     const result = error ? { errors: [error], checks: [] } : verifyRuntime(payload);
     if (!report(result, 'Runtime Token Verification')) process.exit(1);
     return;
   }
 
-  if (!report(verifyTokenSources(), 'My Design System V1.0 (Standalone) - Token Verification')) {
+  const title = `My Design System v${DESIGN_TOKENS.version} - Token Verification`;
+  if (!report(verifyTokenSources(), title)) {
     process.exit(1);
   }
 }

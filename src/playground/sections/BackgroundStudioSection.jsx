@@ -8,6 +8,7 @@ import {
   Sparkles,
   Grid3x3,
 } from 'lucide-react';
+import { getSectionTitle } from '../docSections.js';
 import {
   Button,
   Grainient,
@@ -233,7 +234,8 @@ const STUDIO_ITEMS = [
 
 export default function BackgroundStudioSection() {
   const [activeBg, setActiveBg] = useState('shape-grid');
-  const [paused, setPaused] = useState(false);
+  // 背景默认暂停，由用户主动播放，避免开页即动
+  const [paused, setPaused] = useState(true);
   const [copied, setCopied] = useState(false);
 
   const [shapePreset, setShapePreset] = useState('classic');
@@ -326,7 +328,7 @@ export default function BackgroundStudioSection() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold">10. Background Studio</h1>
+              <h1 className="text-xl font-bold">{getSectionTitle('backgrounds')}</h1>
               <span
                 className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
                 style={{

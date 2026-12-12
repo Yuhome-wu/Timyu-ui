@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { LAYOUT_TOKENS, SURFACE_TOKENS } from '../../design-system/tokens/index.js';
+import { getSectionTitle } from '../docSections.js';
 
 const BREAKPOINT_PRESETS = [
   {
@@ -46,7 +47,7 @@ export default function LayoutSection() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">05. 布局与响应式</h1>
+      <h1 className="text-xl font-bold tracking-tight">{getSectionTitle('layout')}</h1>
       {/* AI-NOTE: 居中最大宽度 1280px（有效内容区 1224px）三行栅格模板，4 级圆角、1px 细边与克制悬停阴影 */}
 
       {/* Interactive Breakpoint Simulator */}

@@ -1,20 +1,21 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowUpRight, Expand } from 'lucide-react';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '../../design-system/primitives/index.js';
+import { Button } from '../../design-system/primitives/index.js';
 import { CASE_SHOWCASE_LIST } from '../../design-system/fixtures/template.fixtures.js';
 import { DOC_SECTIONS } from '../docSections.js';
+import CasePreviewDialog from '../CasePreviewDialog.jsx';
 
 const TEMPLATES_SECTION = DOC_SECTIONS.find((section) => section.id === 'templates');
 
 export default function TemplatesSection() {
   const [previewCase, setPreviewCase] = useState(null);
+  // 记录触发按钮，截图查看器关闭时把焦点还给它
+  const previewTriggerRef = useRef(null);
+
+  const openPreview = (event, item) => {
+    previewTriggerRef.current = event.currentTarget;
+    setPreviewCase(item);
+  };
 
   return (
     <div className="space-y-[var(--ds-space-5)]">
@@ -52,7 +53,7 @@ export default function TemplatesSection() {
             {/* Cover Image (clickable for full preview) */}
             <button
               type="button"
-              onClick={() => setPreviewCase(item)}
+              onClick={(event) => openPreview(event, item)}
               className="relative block w-full overflow-hidden border-b text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]"
               style={{
                 borderColor: 'var(--ds-border-default)',
@@ -85,7 +86,7 @@ export default function TemplatesSection() {
                     className="rounded-[var(--ds-radius-pill)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-semibold"
                     style={{
                       backgroundColor: 'var(--ds-accent-blue-soft)',
-                      color: 'var(--ds-accent-blue)',
+                      color: 'var(--ds-text-primary)',
                       fontFamily: 'var(--ds-font-mono)',
                       fontSize: 'var(--ds-font-xs)',
                     }}
@@ -144,6 +145,16 @@ export default function TemplatesSection() {
                 className="mt-[var(--ds-space-4)] flex flex-wrap items-center justify-end gap-[var(--ds-space-2)] border-t pt-[var(--ds-space-4)]"
                 style={{ borderColor: 'var(--ds-border-default)' }}
               >
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-[var(--ds-radius-control)]"
+                  style={{ fontSize: 'var(--ds-font-sm)' }}
+                  onClick={(event) => openPreview(event, item)}
+                >
+                  <Expand className="size-[var(--ds-space-3)]" aria-hidden="true" />
+                  查看大图
+                </Button>
                 {item.previewUrl ? (
                   <Button
                     size="sm"
@@ -168,33 +179,12 @@ export default function TemplatesSection() {
         ))}
       </div>
 
-      {/* Fullscreen Screenshot Lightbox Dialog */}
-      <Dialog open={Boolean(previewCase)} onOpenChange={(open) => !open && setPreviewCase(null)}>
-        <DialogContent className="sm:max-w-[var(--ds-layout-max-width)] p-[var(--ds-space-4)]">
-          {previewCase ? (
-            <>
-              <DialogHeader>
-                <DialogTitle style={{ fontSize: 'var(--ds-font-heading)' }}>
-                  {previewCase.date} · {previewCase.title}
-                </DialogTitle>
-                <DialogDescription style={{ fontSize: 'var(--ds-font-sm)' }}>
-                  {previewCase.summary}
-                </DialogDescription>
-              </DialogHeader>
-              <div
-                className="max-h-[75vh] overflow-auto rounded-[var(--ds-radius-inner)] border"
-                style={{ borderColor: 'var(--ds-border-default)' }}
-              >
-                <img
-                  src={previewCase.cover}
-                  alt={`${previewCase.title} 高清预览`}
-                  className="w-full"
-                />
-              </div>
-            </>
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      {/* 真实截图查看器：封面与「查看大图」共用同一实例 */}
+      <CasePreviewDialog
+        item={previewCase}
+        onClose={() => setPreviewCase(null)}
+        triggerRef={previewTriggerRef}
+      />
     </div>
   );
 }

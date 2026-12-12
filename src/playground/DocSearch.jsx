@@ -9,6 +9,7 @@ import {
   CommandList,
 } from '@/design-system/primitives';
 import { DOC_SEARCH_TARGETS } from '@/design-system/fixtures/docsSearch.fixtures.js';
+import { CASE_SHOWCASE_LIST } from '@/design-system/fixtures/template.fixtures.js';
 import { DOC_SECTIONS } from './docSections.js';
 
 /**
@@ -39,17 +40,43 @@ export default function DocSearch({ open, onOpenChange, onSelect, openerRef }) {
       keywords: [section.label, `#${section.id}`],
     }));
 
-    const demoGroups = DOC_SECTIONS.map((section) => ({
-      heading: `${section.index} ${section.label}`,
-      items: DOC_SEARCH_TARGETS.filter((entry) => entry.section === section.id).map((entry) => ({
-        id: `${entry.section}/${entry.target}`,
-        section: entry.section,
-        target: entry.target,
-        label: entry.label,
-        meta: entry.meta,
-        keywords: entry.keywords ?? [],
-      })),
-    })).filter((group) => group.items.length > 0);
+    // 参考案例直接读取 CASE_SHOWCASE_LIST，新增案例无需再改搜索索引。
+    const caseItems = CASE_SHOWCASE_LIST.map((item) => ({
+      id: `case-${item.id}`,
+      section: 'templates',
+      target: '',
+      label: item.title,
+      meta: [item.id, item.status, '参考案例'].filter(Boolean).join(' · '),
+      // 补中英文案例名：标题为中文，英文 Dashboard 等需显式进入匹配文本
+      keywords: [
+        'Dashboard',
+        'dashboard',
+        '仪表盘',
+        '参考案例',
+        'cases',
+        item.summary,
+        item.directory,
+        item.runHint,
+        ...(item.tags ?? []),
+      ].filter(Boolean),
+    }));
+
+    const demoGroups = DOC_SECTIONS.map((section) => {
+      const targets = DOC_SEARCH_TARGETS.filter((entry) => entry.section === section.id).map(
+        (entry) => ({
+          id: `${entry.section}/${entry.target}`,
+          section: entry.section,
+          target: entry.target,
+          label: entry.label,
+          meta: entry.meta,
+          keywords: entry.keywords ?? [],
+        })
+      );
+      return {
+        heading: `${section.index} ${section.label}`,
+        items: section.id === 'templates' ? [...targets, ...caseItems] : targets,
+      };
+    }).filter((group) => group.items.length > 0);
 
     return [{ heading: '板块', items: sectionItems }, ...demoGroups];
   }, []);

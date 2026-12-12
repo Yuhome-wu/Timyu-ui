@@ -1,4 +1,5 @@
 import { LAYOUT_TOKENS, SPACING_TOKENS } from '../../design-system/tokens/index.js';
+import { getSectionTitle } from '../docSections.js';
 
 /*
  * AI-NOTE:
@@ -35,7 +36,7 @@ const COMPONENT_DIMENSIONS = [
 export default function SpacingSection() {
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">04. 间距系统</h1>
+      <h1 className="text-xl font-bold tracking-tight">{getSectionTitle('spacing')}</h1>
 
       {/* Balanced 2-Column Bento: Spacing Ruler + Component Dimensions */}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">

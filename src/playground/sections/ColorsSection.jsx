@@ -2,6 +2,7 @@ import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { COLOR_TOKENS } from '../../design-system/tokens/index.js';
 import { dsFeedbackToast } from '../../design-system/patterns/CursorFeedbackToast.jsx';
+import { getSectionTitle } from '../docSections.js';
 
 /*
  * AI-NOTE:
@@ -214,7 +215,7 @@ export default function ColorsSection() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">02. 色彩系统</h1>
+      <h1 className="text-xl font-bold tracking-tight">{getSectionTitle('colors')}</h1>
 
       {/* Row 1: 2-Column Bento (Surface + Text/Border) */}
       <div className="grid gap-5 xl:grid-cols-2">

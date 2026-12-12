@@ -11,6 +11,8 @@
  * @property {string} label 中文名称
  * @property {string} meta 英文组件名 / 补充说明
  * @property {string[]} [keywords] 组件别名（中文俗称、缩写、相关英文）
+ *
+ * 注意：参考案例不写在这里，由 DocSearch 直接读取 CASE_SHOWCASE_LIST 生成。
  */
 
 /** @type {DocSearchTarget[]} */
@@ -28,7 +30,24 @@ export const DOC_SEARCH_TARGETS = [
     target: 'MorphingDialog',
     label: '浮层与弹出交互',
     meta: 'MorphingDialog · MorphingPopover · SpringDrawer',
-    keywords: ['弹窗', '对话框', 'dialog', 'modal', '气泡', 'popover', '抽屉', 'drawer', '菜单', 'menu', '提示', 'tooltip'],
+    keywords: [
+      '弹窗',
+      '对话框',
+      'dialog',
+      'modal',
+      'morphingdialog',
+      '气泡',
+      'popover',
+      'morphingpopover',
+      '抽屉',
+      'drawer',
+      'springdrawer',
+      '菜单',
+      'menu',
+      'dropdownmenu',
+      '提示',
+      'tooltip',
+    ],
   },
   {
     section: 'primitives',
@@ -118,7 +137,24 @@ export const DOC_SEARCH_TARGETS = [
     target: 'MagicCard',
     label: 'Magic UI 动效套件',
     meta: 'MagicCard · BorderBeam · NumberTicker',
-    keywords: ['动效', 'animation', '聚光', 'magic', '流光', 'borderbeam', '数字滚动', 'numberticker', 'blurfade'],
+    keywords: [
+      '动效',
+      'animation',
+      '聚光',
+      'magic',
+      'magiccard',
+      '流光',
+      'borderbeam',
+      '数字滚动',
+      'numberticker',
+      'blurfade',
+      'ripplebutton',
+      'animatedcircularprogressbar',
+      'animatedthemetoggler',
+      'animatedlist',
+      '入场',
+      '主题切换',
+    ],
   },
   {
     section: 'motion',
@@ -161,14 +197,5 @@ export const DOC_SEARCH_TARGETS = [
     label: '弹性扇形翻转卡组',
     meta: 'BounceCards',
     keywords: ['卡组', '卡片', 'cards', '弹入', 'bounce', '翻转'],
-  },
-
-  // 12 参考案例
-  {
-    section: 'templates',
-    target: '',
-    label: '数据仪表盘（简体中文高保真复现）',
-    meta: 'Dashboard · 2026.12.7 · 参考案例',
-    keywords: ['参考案例', 'cases', '仪表盘', 'dashboard', '案例'],
   },
 ];

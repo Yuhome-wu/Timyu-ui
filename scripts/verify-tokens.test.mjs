@@ -20,6 +20,7 @@ import {
 import {
   CONSUMER_STYLE_FILES,
   normalizeValue,
+  scanConsumerFiles,
   scanConsumerStyles,
   verifyRuntime,
   verifyTokenSources,
@@ -44,7 +45,8 @@ test('token 化的样式样本不报错', () => {
       className="flex min-w-0 items-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-card)] px-[var(--ds-space-4)] text-[length:var(--ds-font-sm)] outline-2 outline-offset-2"
       style={{ backgroundColor: 'var(--ds-surface-card)', color: 'var(--ds-text-primary)' }}
     />
-    <span className="w-full max-w-none inset-0 top-1/2 p-0 m-0 gap-0 rounded-full" />
+    <span className="w-full max-w-none inset-0 top-1/2 p-0 m-0 gap-0 rounded-none" />
+    <div className="max-h-[50vh]" style={{ padding: 'var(--ds-space-2)', fontSize: 'var(--ds-font-sm)', borderRadius: 'var(--ds-radius-card)' }} />
   `;
   assert.deepEqual(scan(sample), []);
 });
@@ -69,6 +71,14 @@ test('默认 Tailwind 圆角 / 字号 / 间距尺度必失败', () => {
     'className="gap-3"',
     'className="size-4"',
     'className="-mt-2"',
+    'className="p-[12px]"',
+    'className="rounded-[12px]"',
+    'className="rounded-full"',
+    'className="text-[15px]"',
+    'style={{ fontSize: 14 }}',
+    "style={{ fontSize: '12px' }}",
+    "style={{ padding: '8px' }}",
+    'style={{ borderRadius: 12 }}',
   ];
   for (const bad of badSamples) {
     assert.ok(scan(bad).length > 0, `应当失败：${bad}`);
@@ -167,6 +177,22 @@ test('运行时采样：结构错误必失败', () => {
   assert.ok(verifyRuntime({ dashboardRootVars: [], computedChecks: [{}] }).errors.length > 0);
 });
 
+test('必检消费端文件缺失时不得静默跳过', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-consumer-'));
+  fs.writeFileSync(path.join(dir, 'exists.jsx'), '<div className="gap-[var(--ds-space-2)]" />', 'utf8');
+  const result = scanConsumerFiles(['exists.jsx', 'missing.jsx'], dir);
+  assert.equal(result.checked, 1);
+  assert.ok(result.errors.some((err) => err.includes('缺少必检文件') && err.includes('missing.jsx')));
+  const empty = scanConsumerFiles([], dir);
+  assert.ok(empty.errors.some((err) => err.includes('未找到任何必检消费端文件')));
+});
+
+test('仓库必检消费端文件全部存在', () => {
+  const result = scanConsumerFiles();
+  assert.equal(result.checked, CONSUMER_STYLE_FILES.length);
+  assert.deepEqual(result.errors, []);
+});
+
 function runCli(args) {
   return spawnSync(process.execPath, [SCRIPT, ...args], { cwd: ROOT, encoding: 'utf8' });
 }
@@ -175,6 +201,7 @@ test('CLI：默认模式退出码为 0', () => {
   const result = runCli([]);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /PASSED/);
+  assert.match(result.stdout, /My Design System v\d+\.\d+\.\d+/);
 });
 
 test('CLI：--runtime 合法 / 缺项 / 坏 JSON 的退出码', () => {
@@ -204,7 +231,19 @@ test('CLI：--runtime 合法 / 缺项 / 坏 JSON 的退出码', () => {
 
   const missingArg = runCli(['--runtime']);
   assert.notEqual(missingArg.status, 0);
+  assert.match(missingArg.stderr, /需要指定 JSON 文件路径/);
+
+  const emptyInline = runCli(['--runtime=']);
+  assert.notEqual(emptyInline.status, 0);
+  assert.match(emptyInline.stderr, /不能为空/);
+
+  const inlineGood = runCli([`--runtime=${goodPath}`]);
+  assert.equal(inlineGood.status, 0, inlineGood.stderr);
+  assert.match(inlineGood.stdout, /Runtime Token Verification PASSED/);
 
   const missingFile = runCli(['--runtime', path.join(dir, 'nope.json')]);
   assert.notEqual(missingFile.status, 0);
+
+  const dirPath = runCli(['--runtime', dir]);
+  assert.notEqual(dirPath.status, 0);
 });

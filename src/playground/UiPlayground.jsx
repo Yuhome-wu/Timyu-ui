@@ -37,11 +37,20 @@ function readRouteFromHash() {
   return { section: rawId, target: rawTarget };
 }
 
+/** 当前地址是否指向有效板块（含子目标），用于区分「首访首页」与「深链接」。 */
+function hasHashRoute() {
+  if (typeof window === 'undefined') return false;
+  const [rawId = ''] = window.location.hash.replace(/^#/, '').trim().split('/');
+  return VALID_IDS.has(rawId);
+}
+
 export default function UiPlayground() {
   const [route, setRoute] = useState(readRouteFromHash);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchOpenerRef = useRef(null);
   const searchOpenRef = useRef(false);
+  // 首访首页不抢标题焦点；深链接与后续跳转/前进后退仍由标题接收焦点。
+  const shouldFocusHeadingRef = useRef(hasHashRoute());
   const { section, target } = route;
 
   // 搜索入口统一记录触发点，关闭时把焦点还给它（DocsLayout 负责渲染按钮）。
@@ -71,7 +80,10 @@ export default function UiPlayground() {
   }, []);
 
   useEffect(() => {
-    const syncFromHash = () => setRoute(readRouteFromHash());
+    const syncFromHash = () => {
+      shouldFocusHeadingRef.current = true;
+      setRoute(readRouteFromHash());
+    };
     window.addEventListener('hashchange', syncFromHash);
     window.addEventListener('popstate', syncFromHash);
     return () => {
@@ -96,6 +108,7 @@ export default function UiPlayground() {
 
   // 切换板块后把焦点交给标题；带子目标时定位并聚焦对应示例标题。普通切换不做平滑滚动。
   // 依赖整个 route 对象：每次导航都生成新对象，同板块重复点击也能重新定位。
+  // 首访首页（无 hash、无子目标）不滚动也不抢焦点，避免开站即出现整行标题焦点框。
   useLayoutEffect(() => {
     const main = document.querySelector('main');
     if (!main) return;
@@ -103,6 +116,10 @@ export default function UiPlayground() {
     const heading =
       targetBox?.querySelector('[data-doc-heading]') ?? main.querySelector('h1');
     if (!heading) return;
+
+    const shouldFocus = Boolean(targetBox) || shouldFocusHeadingRef.current;
+    if (!shouldFocus) return;
+    shouldFocusHeadingRef.current = false;
 
     if (targetBox) {
       // 移动端 sticky header 会盖住锚点标题：用实际 header 高度 + token 间隔撑开 scroll-margin
@@ -119,6 +136,7 @@ export default function UiPlayground() {
 
   const navigateToSection = (nextSection, nextTarget = '') => {
     if (!VALID_IDS.has(nextSection)) return;
+    shouldFocusHeadingRef.current = true;
     const hash = `#${nextSection}${nextTarget ? `/${nextTarget}` : ''}`;
     if (window.location.hash !== hash) {
       window.history.pushState(null, '', hash);
