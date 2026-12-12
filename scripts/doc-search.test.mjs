@@ -11,6 +11,8 @@ import assert from 'node:assert/strict';
 import {
   DOC_SEARCH_TARGETS,
   buildDocSearchGroups,
+  buildDocSearchQuickAccess,
+  filterDocSearchItems,
   scoreDocSearchEntry,
 } from '../src/design-system/fixtures/docsSearch.fixtures.js';
 import { DOC_SECTIONS } from '../src/playground/docSections.js';
@@ -132,4 +134,57 @@ test('空输入展示全部条目，无匹配时返回空列表', () => {
   assert.equal(search('').length, ITEMS.length);
   assert.equal(search('   ').length, ITEMS.length);
   assert.deepEqual(search('zzzqqq'), []);
+});
+
+test('面板排序与 cmdk sort 一致：分值倒序、同分保持原序', () => {
+  for (const query of ['', 'Button', 'Select', 'Command', '设计概览', 'zzzqqq']) {
+    assert.deepEqual(
+      filterDocSearchItems(ITEMS, query).map((item) => item.id),
+      search(query).map((entry) => entry.item.id)
+    );
+  }
+  assert.equal(filterDocSearchItems(ITEMS, 'Button')[0].id, 'primitives/Button');
+});
+
+test('行标签去编号，并带简短分类与渐变族', () => {
+  for (const item of ITEMS) {
+    assert.ok(!/^\d{2}\s/.test(item.label), `行标签仍带编号：${item.label}`);
+    assert.ok(!item.label.includes('#'));
+    assert.ok(item.category && item.category.length <= 6, `分类不简短：${item.category}`);
+    assert.ok(['mint-sky', 'mist-peach', 'aqua-blush', 'apricot-ice'].includes(item.tint));
+  }
+  const primitivesSection = ITEMS.find((item) => item.id === 'section-primitives');
+  assert.equal(primitivesSection.label, '基础组件');
+  // 测试入参没有 group，回落到板块族的语义分类
+  assert.equal(primitivesSection.category, '基础组件');
+  assert.equal(ITEMS.find((item) => item.id === 'primitives/Button').category, '基础组件');
+  const withGroups = buildDocSearchGroups({
+    sections: DOC_SECTIONS,
+    targets: DOC_SEARCH_TARGETS,
+    cases: CASES,
+  }).flatMap((group) => group.items);
+  // UI 传入真实 DOC_SECTIONS，板块行改用侧栏分组名，避免与行标签重复
+  assert.equal(withGroups.find((item) => item.id === 'section-primitives').category, '组件资产');
+  assert.equal(withGroups.find((item) => item.id === 'section-colors').category, '基础规范');
+});
+
+test('空输入精选 6 行：三行快速访问 + 三个工坊与案例', () => {
+  const quick = buildDocSearchQuickAccess(ITEMS);
+  assert.deepEqual(
+    quick.map((group) => group.heading),
+    ['快速访问', '工坊与案例']
+  );
+  assert.deepEqual(
+    quick.flatMap((group) => group.items.map((item) => item.id)),
+    [
+      'section-primitives',
+      'section-patterns',
+      'section-colors',
+      'section-morphicons',
+      'section-backgrounds',
+      'case-2026.12.7',
+    ]
+  );
+  assert.equal(quick.flatMap((group) => group.items).length, 6);
+  assert.deepEqual(buildDocSearchQuickAccess([]), []);
 });

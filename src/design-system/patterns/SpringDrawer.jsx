@@ -58,9 +58,9 @@ export default function SpringDrawer({
               </Dialog.Overlay>
               <Dialog.Content asChild>
                 <motion.div
-                  className={`fixed z-50 flex flex-col border border-(--ds-border-default) bg-(--ds-surface-card) text-(--ds-text-primary) shadow-(--ds-shadow-popover) outline-none ${bottom
-                    ? 'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-[20px] pt-9'
-                    : 'inset-y-0 right-0 w-[min(26rem,calc(100%-1rem))] rounded-l-[20px] pl-7'}`}
+                  className={`ds-overlay-surface fixed z-50 flex flex-col border outline-none ${bottom
+                    ? 'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-[var(--ds-radius-popover)] pt-[var(--ds-space-10)]'
+                    : 'inset-y-0 right-0 w-[min(26rem,calc(100%-1rem))] rounded-l-[var(--ds-radius-popover)] pl-[var(--ds-space-7)]'}`}
                   style={{ [axis]: position }}
                   initial={reducedMotion ? false : { [axis]: '100%' }}
                   animate={{ [axis]: 0 }}
@@ -78,21 +78,21 @@ export default function SpringDrawer({
                     aria-hidden="true"
                     onPointerDown={(event) => dragControls.start(event)}
                     className={`absolute grid touch-none select-none place-items-center cursor-grab active:cursor-grabbing ${bottom
-                      ? 'inset-x-12 top-0 h-8'
-                      : 'inset-y-12 left-0 w-7'}`}
+                      ? 'inset-x-[var(--ds-space-12)] top-0'
+                      : 'inset-y-[var(--ds-space-12)] left-0 w-7'}`}
                   >
-                    <span className={`rounded-full bg-(--ds-text-muted)/50 ${bottom ? 'h-1 w-10' : 'h-10 w-1'}`} />
+                    <span className={`rounded-[var(--ds-radius-pill)] bg-(--ds-text-muted)/50 ${bottom ? 'h-1 w-10' : 'h-10 w-1'}`} />
                   </div>
-                  <div className={`min-h-0 overflow-y-auto overscroll-contain px-5 pb-6 ${bottom ? 'mx-auto w-full max-w-lg' : 'pt-6'}`}>
-                    <Dialog.Title className="pr-10 text-lg font-semibold">{title}</Dialog.Title>
-                    <Dialog.Description className="mt-2 text-sm text-(--ds-text-muted)">
+                  <div className={`min-h-0 overflow-y-auto overscroll-contain px-[var(--ds-space-5)] pb-[var(--ds-space-6)] ${bottom ? 'mx-auto w-full max-w-lg' : 'pt-[var(--ds-space-6)]'}`}>
+                    <Dialog.Title className="pr-[var(--ds-space-10)] text-[length:var(--ds-font-heading)] font-semibold">{title}</Dialog.Title>
+                    <Dialog.Description className="mt-[var(--ds-space-2)] text-[length:var(--ds-font-body)] text-(--ds-text-muted)">
                       {description}
                     </Dialog.Description>
                     {children}
                   </div>
                   <Dialog.Close
                     aria-label={closeLabel}
-                    className="ds-overlay-close absolute top-3 right-3"
+                    className="ds-overlay-close absolute top-[var(--ds-space-3)] right-[var(--ds-space-3)]"
                   >
                     <X aria-hidden="true" className="size-4" />
                   </Dialog.Close>

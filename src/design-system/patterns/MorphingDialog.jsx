@@ -43,10 +43,10 @@ export default function MorphingDialog({
           {open ? (
             <div
               aria-hidden="true"
-              className="invisible flex min-h-20 w-full items-center gap-3 rounded-[14px] border p-3"
+              className="invisible flex min-h-20 w-full items-center gap-[var(--ds-space-3)] rounded-[var(--ds-radius-card)] border p-[var(--ds-space-3)]"
             >
               {icon ? <span>{icon}</span> : null}
-              <span className="min-w-0 flex-1 text-sm font-semibold">{title}</span>
+              <span className="min-w-0 flex-1 text-[length:var(--ds-font-body)] font-semibold">{title}</span>
               {badge ? <span>{badge}</span> : null}
             </div>
           ) : (
@@ -55,8 +55,8 @@ export default function MorphingDialog({
                 type="button"
                 layoutId={sharedId}
                 transition={{ layout: spring }}
-                style={{ borderRadius: 14 }}
-                className="flex min-h-20 w-full cursor-pointer items-center gap-3 border border-(--ds-border-default) bg-(--ds-surface-card) p-3 text-left text-(--ds-text-primary) shadow-xs outline-offset-4 transition-colors hover:border-(--ds-border-hover) hover:bg-(--ds-surface-soft)"
+                style={{ borderRadius: 'var(--ds-radius-card)' }}
+                className="flex min-h-20 w-full cursor-pointer items-center gap-[var(--ds-space-3)] border border-(--ds-border-default) bg-(--ds-surface-card) p-[var(--ds-space-3)] text-left text-(--ds-text-primary) shadow-xs outline-offset-4 transition-colors hover:border-(--ds-border-hover) hover:bg-(--ds-surface-soft)"
               >
                 {icon ? (
                   <motion.span layoutId={iconId} layout="position">
@@ -66,7 +66,7 @@ export default function MorphingDialog({
                 <motion.span
                   layoutId={titleId}
                   layout="position"
-                  className="min-w-0 flex-1 text-sm font-semibold"
+                  className="min-w-0 flex-1 text-[length:var(--ds-font-body)] font-semibold"
                 >
                   {title}
                 </motion.span>
@@ -95,14 +95,14 @@ export default function MorphingDialog({
                   <Dialog.Content asChild>
                     <motion.div
                       layoutId={sharedId}
-                      style={{ borderRadius: 20 }}
+                      style={{ borderRadius: 'var(--ds-radius-popover)' }}
                       initial={reducedMotion ? { opacity: 0 } : false}
                       animate={{ opacity: 1 }}
                       exit={reducedMotion ? { opacity: 0 } : undefined}
                       transition={{ layout: spring, opacity: fade }}
-                      className="pointer-events-auto relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain border border-(--ds-border-default) bg-(--ds-surface-card) p-6 text-(--ds-text-primary) shadow-(--ds-shadow-popover) outline-none"
+                      className="ds-overlay-surface pointer-events-auto relative max-h-[calc(100dvh-var(--ds-space-8))] w-full max-w-lg overflow-y-auto overscroll-contain border p-[var(--ds-space-6)] outline-none"
                     >
-                      <div className="flex flex-wrap items-center gap-3 pr-9">
+                      <div className="flex flex-wrap items-center gap-[var(--ds-space-3)] pr-[var(--ds-space-10)]">
                         {icon ? (
                           <motion.span layoutId={iconId} layout="position">
                             {icon}
@@ -112,7 +112,7 @@ export default function MorphingDialog({
                           <motion.h2
                             layoutId={titleId}
                             layout="position"
-                            className="text-lg font-semibold"
+                            className="text-[length:var(--ds-font-heading)] font-semibold"
                           >
                             {title}
                           </motion.h2>
@@ -123,13 +123,13 @@ export default function MorphingDialog({
                           </motion.span>
                         ) : null}
                       </div>
-                      <Dialog.Description className="mt-3 text-sm text-(--ds-text-muted)">
+                      <Dialog.Description className="mt-[var(--ds-space-3)] text-[length:var(--ds-font-body)] text-(--ds-text-muted)">
                         {description}
                       </Dialog.Description>
                       {children}
                       <Dialog.Close
                         aria-label={closeLabel}
-                        className="ds-overlay-close absolute top-4 right-4"
+                        className="ds-overlay-close absolute top-[var(--ds-space-4)] right-[var(--ds-space-4)]"
                       >
                         <X aria-hidden="true" className="size-4" />
                       </Dialog.Close>

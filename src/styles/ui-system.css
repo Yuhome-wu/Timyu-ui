@@ -107,9 +107,20 @@
 @layer components {
   .ds-overlay-surface {
     border-color: var(--ds-border-default);
-    background-color: var(--ds-surface-card);
     color: var(--ds-text-primary);
+    font-family: var(--ds-font-sans);
+    /* 轻磨砂：令牌层没有独立模糊半径，复用 spacing 尺度，避免写死像素。 */
+    background-color: var(--ds-surface-glass-card);
+    -webkit-backdrop-filter: blur(var(--ds-space-4)) saturate(1.4);
+    backdrop-filter: blur(var(--ds-space-4)) saturate(1.4);
     box-shadow: var(--ds-shadow-popover);
+  }
+
+  /* 提示层保持不透明高对比，箭头 fill 才与底色一致。 */
+  .ds-overlay-surface[data-slot="tooltip-content"] {
+    background-color: var(--ds-surface-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .ds-overlay-scrim {
@@ -198,6 +209,353 @@
 
   .ds-tooltip-arrow {
     fill: var(--ds-surface-card);
+  }
+}
+/*
+ * 文档命令面板（DocSearch）：只覆写 cmdk + Dialog 原型的内部间距与材质，
+ * 不进 @layer，才能压过原型自带的 Tailwind 工具类；颜色/字号/间距/圆角全部取值令牌。
+ */
+.ds-docsearch-panel {
+  /* 响应式上沿：面板高度按精选六行估算，视图高时居中、矮时贴近顶部但始终留白。 */
+  --ds-docsearch-top: clamp(
+    var(--ds-space-4),
+    calc((100dvh - var(--ds-space-12) * 9) / 2),
+    20dvh
+  );
+
+  display: flex;
+  flex-direction: column;
+  top: var(--ds-docsearch-top);
+  gap: 0;
+  padding: 0;
+  /* 底边同样留出上沿距离，短屏不出界。 */
+  max-height: calc(100dvh - var(--ds-docsearch-top) * 2);
+  overflow: hidden;
+  border-radius: var(--ds-radius-shell);
+}
+
+/* 宽泛检索时面板不超 64dvh；精选六行仍用上面的上沿预算完整可见。 */
+.ds-docsearch-panel[data-searching] {
+  max-height: min(calc(100dvh - var(--ds-docsearch-top) * 2), 64dvh);
+}
+
+.ds-docsearch {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  background-color: transparent;
+  border-radius: inherit;
+  font-family: var(--ds-font-sans);
+}
+
+.ds-docsearch-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-border-default);
+  transition: border-color var(--ds-duration-fast) ease-out;
+}
+
+/* 输入框为弹层唯一主输入：用焦点边框色给键盘用户明确反馈。 */
+.ds-docsearch-head:focus-within {
+  border-bottom-color: var(--ds-border-focus);
+}
+
+.ds-docsearch-head [data-slot="command-input-wrapper"] {
+  height: auto;
+  flex: 1 1 auto;
+  gap: var(--ds-space-2);
+  padding: 0;
+  border: 0;
+}
+
+.ds-docsearch-head [data-slot="command-input-wrapper"] svg {
+  width: var(--ds-space-5);
+  height: var(--ds-space-5);
+  opacity: 1;
+  color: var(--ds-text-muted);
+}
+
+.ds-docsearch-head [data-slot="command-input"] {
+  height: auto;
+  padding: 0;
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-font-body);
+  color: var(--ds-text-primary);
+}
+
+.ds-docsearch-head [data-slot="command-input"]::placeholder {
+  color: var(--ds-text-placeholder);
+}
+
+.ds-docsearch-esc,
+.ds-docsearch-clear {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  min-width: var(--ds-space-8);
+  height: var(--ds-space-7);
+  padding-inline: var(--ds-space-2);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-control);
+  background-color: var(--ds-surface-soft);
+  color: var(--ds-text-subtle);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-font-xs);
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) ease-out, color var(--ds-duration-fast) ease-out;
+}
+
+.ds-docsearch-esc:hover,
+.ds-docsearch-clear:hover {
+  background-color: var(--ds-surface-hover);
+  color: var(--ds-text-primary);
+}
+
+.ds-docsearch-esc:focus-visible,
+.ds-docsearch-clear:focus-visible,
+.ds-docsearch-reset:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-shadow-focus-ring);
+}
+
+/* 列表 + 空状态区域：只在这里滚动/收缩。 */
+.ds-docsearch-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ds-docsearch-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  padding: var(--ds-space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 无结果时列表保留为空 listbox（不然 aria-controls 指向隐藏元素），由状态块占位。 */
+.ds-docsearch-list-empty {
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.ds-docsearch-list [data-slot="command-group"] {
+  padding: 0;
+}
+
+.ds-docsearch-list [cmdk-group-heading] {
+  padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-1);
+  color: var(--ds-text-muted);
+  font-size: var(--ds-font-xs);
+  font-weight: 600;
+}
+
+.ds-docsearch-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: var(--ds-radius-inner);
+  color: var(--ds-text-primary);
+  font-size: var(--ds-font-menu);
+  cursor: pointer;
+  user-select: none;
+  transition: color var(--ds-duration-fast) ease-out;
+}
+
+/* 选中底：四种既有渐变的一整条圆角底，透明度随明暗主题衰减。 */
+.ds-docsearch-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: var(--ds-docsearch-tint, none);
+  opacity: 0;
+  transition: opacity var(--ds-duration-fast) ease-out;
+}
+
+.ds-docsearch-row[data-selected="true"] {
+  background-color: transparent;
+  color: var(--ds-text-primary);
+}
+
+.ds-docsearch-row[data-selected="true"]::before {
+  opacity: var(--ds-gradient-hover-opacity);
+}
+
+.ds-docsearch-row[data-tint="mint-sky"] {
+  --ds-docsearch-tint: var(--ds-gradient-mint-sky);
+}
+
+.ds-docsearch-row[data-tint="mist-peach"] {
+  --ds-docsearch-tint: var(--ds-gradient-mist-peach);
+}
+
+.ds-docsearch-row[data-tint="aqua-blush"] {
+  --ds-docsearch-tint: var(--ds-gradient-aqua-blush);
+}
+
+.ds-docsearch-row[data-tint="apricot-ice"] {
+  --ds-docsearch-tint: var(--ds-gradient-apricot-ice);
+}
+
+.ds-docsearch-icon {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: var(--ds-space-7);
+  height: var(--ds-space-7);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-item);
+  background-color: var(--ds-surface-soft);
+  color: var(--ds-text-subtle);
+}
+
+.ds-docsearch-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: var(--ds-docsearch-tint, none);
+  opacity: var(--ds-gradient-active-opacity);
+}
+
+.ds-docsearch-label {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
+/* 窄屏放不下时自动换到下一行，命中英文名（Select 等）独立成行。 */
+.ds-docsearch-hint {
+  flex: 0 1 auto;
+  margin-inline-start: auto;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-font-xs);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+/* 浅色渐变底上 muted 偏淡，选中行改用更深的 subtle。 */
+.ds-docsearch-row[data-selected="true"] .ds-docsearch-hint {
+  color: var(--ds-text-subtle);
+}
+
+.ds-docsearch-panel .ds-docsearch-row .ds-docsearch-open {
+  flex: 0 0 auto;
+  color: var(--ds-text-subtle);
+  opacity: 0;
+  transition: opacity var(--ds-duration-fast) ease-out;
+}
+
+.ds-docsearch-row[data-selected="true"] .ds-docsearch-open {
+  opacity: 1;
+}
+
+.ds-docsearch-empty {
+  display: grid;
+  flex: 1 1 auto;
+  place-content: center;
+  gap: var(--ds-space-2);
+  justify-items: center;
+  padding: var(--ds-space-6) var(--ds-space-4);
+  color: var(--ds-text-subtle);
+  font-size: var(--ds-font-body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ds-docsearch-reset {
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-control);
+  background-color: var(--ds-surface-soft);
+  color: var(--ds-text-primary);
+  font-size: var(--ds-font-sm);
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) ease-out;
+}
+
+.ds-docsearch-reset:hover {
+  background-color: var(--ds-surface-hover);
+}
+
+.ds-docsearch-foot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-top: 1px solid var(--ds-border-default);
+  background-color: var(--ds-surface-soft);
+  color: var(--ds-text-muted);
+  font-size: var(--ds-font-xs);
+}
+
+.ds-docsearch-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-text-subtle);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ds-docsearch-brand-mark {
+  display: grid;
+  place-items: center;
+  width: var(--ds-space-5);
+  height: var(--ds-space-5);
+  border-radius: var(--ds-radius-item);
+  background-color: var(--ds-text-primary);
+  color: var(--ds-text-inverse);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-font-xs);
+  font-weight: 700;
+}
+
+.ds-docsearch-hints {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+}
+
+.ds-docsearch-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--ds-space-4);
+  height: var(--ds-space-5);
+  padding-inline: var(--ds-space-1);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-checkbox);
+  background-color: var(--ds-surface-card);
+  color: var(--ds-text-subtle);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-font-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-docsearch-row,
+  .ds-docsearch-row::before,
+  .ds-docsearch-panel .ds-docsearch-row .ds-docsearch-open,
+  .ds-docsearch-esc,
+  .ds-docsearch-clear,
+  .ds-docsearch-reset,
+  .ds-docsearch-head {
+    transition: none;
   }
 }
 

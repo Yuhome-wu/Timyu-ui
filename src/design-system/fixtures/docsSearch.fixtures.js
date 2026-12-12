@@ -201,6 +201,35 @@ export const DOC_SEARCH_TARGETS = [
 ];
 
 /**
+ * 板块 → 行内语义分类 + 选中渐变（复用四种既有 Pastel Aurora 渐变，不新增色值）。
+ * category 只在板块对象缺少 `group`（如测试的最小入参）时兜底，UI 优先用侧栏分组名。
+ * @type {Record<string, { category: string, tint: 'mint-sky' | 'mist-peach' | 'aqua-blush' | 'apricot-ice' }>}
+ */
+export const DOC_SEARCH_SECTION_TRAITS = {
+  principles: { category: '基础规范', tint: 'mint-sky' },
+  colors: { category: '基础规范', tint: 'mint-sky' },
+  typography: { category: '基础规范', tint: 'mint-sky' },
+  spacing: { category: '基础规范', tint: 'mint-sky' },
+  layout: { category: '基础规范', tint: 'mint-sky' },
+  primitives: { category: '基础组件', tint: 'mist-peach' },
+  patterns: { category: '组合组件', tint: 'aqua-blush' },
+  charts: { category: '工坊与案例', tint: 'apricot-ice' },
+  motion: { category: '工坊与案例', tint: 'apricot-ice' },
+  backgrounds: { category: '工坊与案例', tint: 'apricot-ice' },
+  morphicons: { category: '工坊与案例', tint: 'apricot-ice' },
+  templates: { category: '参考案例', tint: 'apricot-ice' },
+};
+
+/** 空输入展示的精选入口 id（顺序即展示顺序），其余条目只在输入后检索。 */
+export const DOC_SEARCH_QUICK_LINK_IDS = [
+  'section-primitives',
+  'section-patterns',
+  'section-colors',
+  'section-morphicons',
+  'section-backgrounds',
+];
+
+/**
  * 检索分层权重：组件 docId、元数据英文名与中文名称优先，别名次之，案例 tags 最低。
  * 值越大越优先；同层内 exact > prefix > 连续子串。
  * @type {Record<string, number>}
@@ -301,32 +330,40 @@ export function scoreDocSearchEntry(_value, search, keywords) {
 }
 
 /**
- * 组装搜索分组。`sections` 只需 `{ id, index, label }`，`cases` 只需
+ * 组装搜索分组。`sections` 只需 `{ id, index, label, group? }`，`cases` 只需
  * `{ id, title, status, tags }`；案例不索引目录路径或启动命令。
+ * 每条 item 额外带 `category`（行右侧的简短语义分类）与 `tint`（选中渐变的板块族）；
+ * 分组额外带 `title`（不含编号），供面板标题使用。
  *
  * @param {Object} [options]
- * @param {Array<{ id: string, index: string, label: string }>} [options.sections]
+ * @param {Array<{ id: string, index: string, label: string, group?: string }>} [options.sections]
  * @param {DocSearchTarget[]} [options.targets]
  * @param {Array<{ id: string, title: string, status?: string, tags?: string[] }>} [options.cases]
- * @returns {Array<{ heading: string, items: Array<{ id: string, section: string, target: string, label: string, meta: string, keywords: string[] }> }>}
+ * @returns {Array<{ heading: string, title: string, items: Array<{ id: string, section: string, target: string, label: string, meta: string, category: string, tint: string, keywords: string[] }> }>}
  */
 export function buildDocSearchGroups({
   sections = [],
   targets = DOC_SEARCH_TARGETS,
   cases = [],
 } = {}) {
-  const sectionItems = sections.map((section) => ({
-    id: `section-${section.id}`,
-    section: section.id,
-    target: '',
-    label: `${section.index} ${section.label}`,
-    meta: `#${section.id}`,
-    keywords: buildDocSearchKeywords({
-      id: section.id,
+  const sectionItems = sections.map((section) => {
+    const traits = DOC_SEARCH_SECTION_TRAITS[section.id] ?? { category: '板块', tint: 'mist-peach' };
+    return {
+      id: `section-${section.id}`,
+      section: section.id,
+      target: '',
+      // 行标签不带章节编号，编号只用于侧栏与页面标题。
       label: section.label,
-      aliases: [`#${section.id}`],
-    }),
-  }));
+      meta: section.id,
+      category: section.group ?? traits.category,
+      tint: traits.tint,
+      keywords: buildDocSearchKeywords({
+        id: section.id,
+        label: section.label,
+        aliases: [`#${section.id}`],
+      }),
+    };
+  });
 
   // 参考案例直接来自 CASE_SHOWCASE_LIST；英文名显式声明，tags 仅作低优先级补充。
   const caseItems = cases.map((item) => ({
@@ -335,6 +372,8 @@ export function buildDocSearchGroups({
     target: '',
     label: item.title,
     meta: [item.id, item.status, '参考案例'].filter(Boolean).join(' · '),
+    category: '参考案例',
+    tint: 'apricot-ice',
     keywords: buildDocSearchKeywords({
       id: item.id,
       label: item.title,
@@ -345,6 +384,7 @@ export function buildDocSearchGroups({
 
   const demoGroups = sections
     .map((section) => {
+      const traits = DOC_SEARCH_SECTION_TRAITS[section.id] ?? { category: '板块', tint: 'mist-peach' };
       const items = targets
         .filter((entry) => entry.section === section.id)
         .map((entry) => ({
@@ -353,6 +393,8 @@ export function buildDocSearchGroups({
           target: entry.target,
           label: entry.label,
           meta: entry.meta,
+          category: traits.category,
+          tint: traits.tint,
           keywords: buildDocSearchKeywords({
             id: entry.target,
             label: entry.label,
@@ -362,10 +404,51 @@ export function buildDocSearchGroups({
         }));
       return {
         heading: `${section.index} ${section.label}`,
+        title: section.label,
         items: section.id === 'templates' ? [...items, ...caseItems] : items,
       };
     })
     .filter((group) => group.items.length > 0);
 
-  return [{ heading: '板块', items: sectionItems }, ...demoGroups];
+  return [{ heading: '板块', title: '板块', items: sectionItems }, ...demoGroups];
+}
+
+/**
+ * 精选入口：空输入时展示的两组合计 6 行（不占主导的“全部”入口不提供，输入即检索全量）。
+ *
+ * @param {Array<ReturnType<typeof buildDocSearchGroups>[number]['items'][number]>} items 全量条目（已展开）
+ * @returns {Array<{ heading: string, title: string, items: Array<Object> }>} 缺失的 id 自动跳过
+ */
+export function buildDocSearchQuickAccess(items = []) {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const pick = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
+  const firstCase = items.find((item) => item.id.startsWith('case-'));
+
+  const groups = [
+    { heading: '快速访问', title: '快速访问', items: pick(DOC_SEARCH_QUICK_LINK_IDS.slice(0, 3)) },
+    {
+      heading: '工坊与案例',
+      title: '工坊与案例',
+      items: [...pick(DOC_SEARCH_QUICK_LINK_IDS.slice(3)), ...(firstCase ? [firstCase] : [])],
+    },
+  ];
+  return groups.filter((group) => group.items.length > 0);
+}
+
+/**
+ * 命令面板的检索排序（cmdk `shouldFilter=false`，排序在渲染前一次算清）：
+ * 分值倒序、同分保持索引顺序，与 cmdk 内部 sort 语义一致，避免条目集切换时首项错乱。
+ *
+ * @param {Array<{ id: string, keywords?: string[] }>} items
+ * @param {string} query 原样输入，内部小写去空白
+ * @returns {Array<{ id: string, keywords?: string[] }>} 空查询原样返回
+ */
+export function filterDocSearchItems(items = [], query = '') {
+  const text = toLower(query);
+  if (!text) return items;
+  return items
+    .map((item, index) => ({ item, index, score: scoreDocSearchEntry(item.id, text, item.keywords) }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((entry) => entry.item);
 }
