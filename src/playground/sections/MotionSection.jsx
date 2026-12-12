@@ -21,10 +21,17 @@ import { JellyDock } from '../../design-system/patterns/index.js';
 import { MOTION_FEED_FIXTURES } from '../../design-system/fixtures/components.fixtures.js';
 import { MOTION_TOKENS } from '../../design-system/tokens/index.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
+import { DOC_SECTIONS } from '../docSections.js';
+
+const MOTION_SECTION = DOC_SECTIONS.find((section) => section.id === 'motion');
+
+const SCROLL_BOX_CLASS =
+  'max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
 
 export default function MotionSection({ onNavigate }) {
   const [replaySeed, setReplaySeed] = useState(0);
   const [reducedPreview, setReducedPreview] = useState(false);
+  const [beamOn, setBeamOn] = useState(false);
   const [activePill, setActivePill] = useState('overview');
   const [ringValue, setRingValue] = useState(72);
   const [jellyVal, setJellyVal] = useState('Medium');
@@ -32,6 +39,13 @@ export default function MotionSection({ onNavigate }) {
   const [dockVal, setDockVal] = useState('design');
   const [bounceFocus, setBounceFocus] = useState(2);
   const [bounceSeed, setBounceSeed] = useState(0);
+
+  // 入场与循环动效默认静止：只有用户点「重播入场」或打开「流光边框」后才播放。
+  const entranceOn = replaySeed > 0 && !reducedPreview;
+  const fadeProps = (delay = 0) =>
+    entranceOn
+      ? { delay, duration: 0.32, offset: 4, blur: '4px' }
+      : { duration: 0.01, offset: 0, blur: '0px' };
 
   const bounceCardDeck = [
     {
@@ -156,9 +170,30 @@ export default function MotionSection({ onNavigate }) {
     { value: 'settings', label: '设置', icon: Settings },
   ];
 
+  const feedRows = MOTION_FEED_FIXTURES.map((ev) => (
+    <div
+      key={ev.id}
+      className="flex items-center justify-between gap-[var(--ds-space-2)] rounded-[var(--ds-radius-control)] border px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-[length:var(--ds-font-sm)]"
+      style={{ borderColor: 'var(--ds-border-default)' }}
+    >
+      <span className="flex items-center gap-[var(--ds-space-2)]">
+        <span
+          className="size-[var(--ds-space-2)] rounded-full"
+          style={{ backgroundColor: ev.color }}
+        />
+        <span>{ev.title}</span>
+      </span>
+      <span className="text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
+        {ev.time}
+      </span>
+    </div>
+  ));
+
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">09. 交互与动画</h1>
+      <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
+        {MOTION_SECTION.index}. {MOTION_SECTION.label}
+      </h1>
 
       {/* 1. Magic UI 8-Component Showcase */}
       <ComponentPreviewBox
@@ -166,6 +201,10 @@ export default function MotionSection({ onNavigate }) {
         title="Magic UI 动效套件"
         controls={
           <div className="flex flex-wrap items-center gap-[var(--ds-space-3)] text-[length:var(--ds-font-xs)]">
+            <label className="inline-flex items-center gap-[var(--ds-space-2)] cursor-pointer">
+              <Switch checked={beamOn} onCheckedChange={setBeamOn} />
+              <span style={{ color: 'var(--ds-text-muted)' }}>流光边框</span>
+            </label>
             <label className="inline-flex items-center gap-[var(--ds-space-2)] cursor-pointer">
               <Switch checked={reducedPreview} onCheckedChange={setReducedPreview} />
               <span style={{ color: 'var(--ds-text-muted)' }}>减少动态预览</span>
@@ -230,12 +269,7 @@ export default function MagicCardExample() {
         <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {/* BlurFade + NumberTicker + BorderBeam */}
-            <BlurFade
-              key={`bf1-${replaySeed}-${reducedPreview}`}
-              duration={reducedPreview ? 0.01 : 0.32}
-              offset={reducedPreview ? 0 : 4}
-              blur={reducedPreview ? '0px' : '4px'}
-            >
+            <BlurFade key={`bf1-${replaySeed}-${reducedPreview}`} {...fadeProps()}>
               <div
                 className="relative flex h-full flex-col justify-between overflow-hidden rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
                 style={{ borderColor: 'var(--ds-border-default)' }}
@@ -245,32 +279,30 @@ export default function MagicCardExample() {
                     NumberTicker + BorderBeam
                   </p>
                   <p className="mt-1.5 text-2xl font-bold">
-                    <NumberTicker
-                      key={`nt-${replaySeed}`}
-                      value={98.4}
-                      decimalPlaces={1}
-                      className="tracking-normal text-inherit"
-                    />
+                    {replaySeed > 0 && !reducedPreview ? (
+                      <NumberTicker
+                        key={`nt-${replaySeed}`}
+                        value={98.4}
+                        decimalPlaces={1}
+                        className="tracking-normal text-inherit"
+                      />
+                    ) : (
+                      '98.4'
+                    )}
                     %
                   </p>
                 </div>
                 <p className="mt-3 text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
-                  流光边框 {reducedPreview ? '（减少动态已关闭）' : '（1.4px / 9.5s）'}
+                  流光边框 {beamOn && !reducedPreview ? '（1.4px / 9.5s）' : '（默认关闭）'}
                 </p>
-                {!reducedPreview ? (
-                  <BorderBeam size={100} duration={9.5} borderWidth={1.4} colorFrom="#2ca59d" colorTo="#f5a623" />
+                {beamOn && !reducedPreview ? (
+                  <BorderBeam size={100} duration={9.5} borderWidth={1.4} colorFrom="var(--ds-accent-teal)" colorTo="var(--ds-accent-gold)" />
                 ) : null}
               </div>
             </BlurFade>
 
             {/* MagicCard */}
-            <BlurFade
-              key={`bf2-${replaySeed}-${reducedPreview}`}
-              delay={reducedPreview ? 0 : 0.06}
-              duration={reducedPreview ? 0.01 : 0.32}
-              offset={reducedPreview ? 0 : 4}
-              blur={reducedPreview ? '0px' : '4px'}
-            >
+            <BlurFade key={`bf2-${replaySeed}-${reducedPreview}`} {...fadeProps(0.06)}>
               <MagicCard
                 className="h-full rounded-[var(--ds-radius-card)] p-4"
                 gradientColor="rgba(59, 174, 160, 0.16)"
@@ -288,13 +320,7 @@ export default function MagicCardExample() {
             </BlurFade>
 
             {/* AnimatedCircularProgressBar */}
-            <BlurFade
-              key={`bf3-${replaySeed}-${reducedPreview}`}
-              delay={reducedPreview ? 0 : 0.12}
-              duration={reducedPreview ? 0.01 : 0.32}
-              offset={reducedPreview ? 0 : 4}
-              blur={reducedPreview ? '0px' : '4px'}
-            >
+            <BlurFade key={`bf3-${replaySeed}-${reducedPreview}`} {...fadeProps(0.12)}>
               <div
                 className="flex h-full flex-col items-center justify-between rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
                 style={{ borderColor: 'var(--ds-border-default)' }}
@@ -326,13 +352,7 @@ export default function MagicCardExample() {
             </BlurFade>
 
             {/* RippleButton + AnimatedThemeToggler (Experimental V1.0) */}
-            <BlurFade
-              key={`bf4-${replaySeed}-${reducedPreview}`}
-              delay={reducedPreview ? 0 : 0.18}
-              duration={reducedPreview ? 0.01 : 0.32}
-              offset={reducedPreview ? 0 : 4}
-              blur={reducedPreview ? '0px' : '4px'}
-            >
+            <BlurFade key={`bf4-${replaySeed}-${reducedPreview}`} {...fadeProps(0.18)}>
               <div
                 className="flex h-full flex-col justify-between rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
                 style={{ borderColor: 'var(--ds-border-default)' }}
@@ -412,28 +432,17 @@ export default function AnimatedListExample() {
   );
 }`}
         >
-          <div
-            className="h-[196px] overflow-hidden rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-3.5"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
-            <AnimatedList key={`al-${replaySeed}`} delay={reducedPreview ? 10 : 750} className="gap-2">
-              {MOTION_FEED_FIXTURES.map((ev) => (
-                <div
-                  key={ev.id}
-                  className="flex items-center justify-between rounded-[var(--ds-radius-control)] border px-3 py-2 text-xs"
-                  style={{ borderColor: 'var(--ds-border-default)' }}
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="size-2 rounded-full" style={{ backgroundColor: ev.color }} />
-                    <span>{ev.title}</span>
-                  </span>
-                  <span className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
-                    {ev.time}
-                  </span>
-                </div>
-              ))}
+          {replaySeed > 0 ? (
+            <AnimatedList
+              key={`al-${replaySeed}`}
+              delay={reducedPreview ? 10 : 750}
+              className="gap-[var(--ds-space-2)]"
+            >
+              {feedRows}
             </AnimatedList>
-          </div>
+          ) : (
+            <div className="flex flex-col gap-[var(--ds-space-2)]">{feedRows}</div>
+          )}
         </ComponentPreviewBox>
 
         {/* Motion Micro-Interactions */}
@@ -489,10 +498,7 @@ export default function LayoutMotionExample() {
   );
 }`}
         >
-          <div
-            className="flex h-[196px] flex-col justify-between rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
+          <div className="flex flex-col justify-between gap-[var(--ds-space-5)]">
             <div>
               <p className="mb-2.5 text-[11px] font-medium" style={{ color: 'var(--ds-text-muted)' }}>
                 layoutId 弹簧切换
@@ -720,19 +726,23 @@ export default function JellyRadioExample() {
   );
 }`}
         >
-          <div
-            className="flex min-h-[240px] flex-col items-center justify-center gap-5 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-5"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
-            <JellyRadio
-              items={['Off', 'Low', 'Medium', 'High', 'Max']}
-              value={jellyVal}
-              onChange={setJellyVal}
-              size={jellySize}
-              hoverLift={reducedPreview ? 0 : 6}
-              hoverScale={reducedPreview ? 1 : 1.08}
-              ariaLabel="动效强度选择"
-            />
+          <div className="flex flex-col items-center justify-center gap-[var(--ds-space-5)]">
+            <div
+              className={`${SCROLL_BOX_CLASS} py-[var(--ds-space-2)]`}
+              tabIndex={0}
+              role="group"
+              aria-label="动效强度选项（可横向滚动）"
+            >
+              <JellyRadio
+                items={['Off', 'Low', 'Medium', 'High', 'Max']}
+                value={jellyVal}
+                onChange={setJellyVal}
+                size={jellySize}
+                hoverLift={reducedPreview ? 0 : 6}
+                hoverScale={reducedPreview ? 1 : 1.08}
+                ariaLabel="动效强度选择"
+              />
+            </div>
             <p className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
               当前选中：<span className="font-semibold" style={{ color: 'var(--ds-text-primary)' }}>{jellyVal}</span>
             </p>
@@ -781,17 +791,21 @@ export default function JellyDockExample() {
   );
 }`}
       >
-        <div
-          className="flex min-h-[180px] flex-col items-center justify-center gap-4 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] px-4 pt-10 pb-6"
-          style={{ borderColor: 'var(--ds-border-default)' }}
-        >
-          <JellyDock
-            items={jellyDockItems}
-            value={dockVal}
-            onChange={setDockVal}
-            magnification={reducedPreview ? 1 : 1.24}
-            jelly={reducedPreview ? 0 : 1}
-          />
+        <div className="flex flex-col items-center justify-center gap-[var(--ds-space-4)]">
+          <div
+            className={`${SCROLL_BOX_CLASS} pt-[var(--ds-space-10)] pb-[var(--ds-space-2)]`}
+            tabIndex={0}
+            role="group"
+            aria-label="JellyDock 入口（可横向滚动）"
+          >
+            <JellyDock
+              items={jellyDockItems}
+              value={dockVal}
+              onChange={setDockVal}
+              magnification={reducedPreview ? 1 : 1.24}
+              jelly={reducedPreview ? 0 : 1}
+            />
+          </div>
           <p className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
             当前激活：
             <span className="font-semibold" style={{ color: 'var(--ds-text-primary)' }}>
@@ -870,29 +884,33 @@ export default function BounceCardsExample() {
   );
 }`}
       >
-        <div
-          className="flex min-h-[268px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] px-4 py-5"
-          style={{ borderColor: 'var(--ds-border-default)' }}
-        >
-          <BounceCards
-            key={bounceSeed}
-            images={bounceCardDeck}
-            containerWidth={520}
-            containerHeight={216}
-            cardSize={156}
-            spread={74}
-            rotation={9}
-            arc={16}
-            animationDelay={0.12}
-            animationStagger={0.07}
-            bounciness={reducedPreview ? 0 : 0.62}
-            enableHover={!reducedPreview}
-            pushDistance={108}
-            hoverScale={1.07}
-            borderWidth={0}
-            radius={22}
-            onCardClick={(index) => setBounceFocus(index)}
-          />
+        <div className="flex flex-col items-center justify-center gap-[var(--ds-space-3)]">
+          <div
+            className={`${SCROLL_BOX_CLASS} pb-[var(--ds-space-2)]`}
+            tabIndex={0}
+            role="group"
+            aria-label="BounceCards 卡组（可横向滚动）"
+          >
+            <BounceCards
+              key={bounceSeed}
+              images={bounceCardDeck}
+              containerWidth={520}
+              containerHeight={216}
+              cardSize={156}
+              spread={74}
+              rotation={9}
+              arc={16}
+              animationDelay={0.12}
+              animationStagger={0.07}
+              bounciness={reducedPreview ? 0 : 0.62}
+              enableHover={!reducedPreview}
+              pushDistance={108}
+              hoverScale={1.07}
+              borderWidth={0}
+              radius={22}
+              onCardClick={(index) => setBounceFocus(index)}
+            />
+          </div>
           <p className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
             当前焦点：
             <span className="font-semibold" style={{ color: 'var(--ds-text-primary)' }}>

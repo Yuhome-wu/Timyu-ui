@@ -7,13 +7,18 @@ import {
   NORM_A_RING_OPTION,
 } from '../../design-system/fixtures/charts.fixtures.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
+import { DOC_SECTIONS } from '../docSections.js';
+
+const CHARTS_SECTION = DOC_SECTIONS.find((section) => section.id === 'charts');
 
 export default function ChartsSection() {
   const [simulateReducedMotion, setSimulateReducedMotion] = useState(false);
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">08. 图表组件</h1>
+      <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
+        {CHARTS_SECTION.index}. {CHARTS_SECTION.label}
+      </h1>
       {/* 双轨隔离：通用图表走 EChartCard + createBaseChartOption（renderer 固定 svg）；规范 B 手绘内联 SVG 只归档在 charts.fixtures.js 与 docs/cases/。 */}
 
       {/* NORM A: Reusable ECharts SVG */}

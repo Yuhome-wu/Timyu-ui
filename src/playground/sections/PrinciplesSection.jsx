@@ -21,6 +21,13 @@ import { CASE_SHOWCASE_LIST } from '../../design-system/fixtures/template.fixtur
 
 const GITHUB_URL = 'https://github.com/Yuhome-wu/Timyu-ui';
 
+// 案例首页简介以本组件为准：冻结案例的时间筛选只切换下拉自身取值，不联动 KPI 与图表数据，
+// 因此不写「用顶部筛选切换时间范围」，改用与静态基准一致的描述。
+const CASE_INTRO_BY_ID = {
+  '2026.12.7':
+    '把营收、客户和订单放在同一张工作台。上方展示关键指标，下方并排呈现趋势图、客户分布和业务明细。',
+};
+
 const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
 
@@ -32,6 +39,8 @@ export default function PrinciplesSection({ onNavigate }) {
   // 站内深链接优先走路由回调（不刷新、不丢滚动接管）；未接入时退回原生 hash 跳转。
   const jumpTo = (section, target = '') => (event) => {
     if (!onNavigate) return;
+    // Ctrl/Cmd/Shift/Alt 与中键点击交给浏览器，保留原生打开方式。
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     onNavigate(section, target);
   };
@@ -97,7 +106,7 @@ export default function PrinciplesSection({ onNavigate }) {
                 color: 'var(--ds-text-muted)',
               }}
             >
-              {item.summary}
+              {CASE_INTRO_BY_ID[item.id] ?? item.summary}
             </p>
 
             <div className="order-4 flex flex-wrap items-center gap-[var(--ds-space-3)]">
@@ -202,7 +211,7 @@ export default function PrinciplesSection({ onNavigate }) {
                   {previewCase.title}
                 </DialogTitle>
                 <DialogDescription style={{ fontSize: 'var(--ds-font-sm)' }}>
-                  {previewCase.summary}
+                  {CASE_INTRO_BY_ID[previewCase.id] ?? previewCase.summary}
                 </DialogDescription>
               </DialogHeader>
               <div

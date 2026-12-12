@@ -16,11 +16,14 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { FloatingSidebar } from '@/design-system/patterns';
+import { DESIGN_TOKENS } from '../design-system/tokens/index.js';
 import { DOC_SECTIONS } from './docSections.js';
 
 export { DOC_SECTIONS };
 
 const NAV_GROUPS = ['基础规范', '组件资产', '专项工坊'];
+
+const VERSION_BADGE = `v${DESIGN_TOKENS.version.split('.').slice(0, 2).join('.')}`;
 
 const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
@@ -98,7 +101,7 @@ export default function DocsLayout({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [brandTipOpen, setBrandTipOpen] = useState(false);
-  const selectedFromSheetRef = useRef(false);
+  const pendingSectionRef = useRef(null);
   const reducedMotion = useReducedMotion() === true;
   const canSearch = typeof onOpenSearch === 'function';
 
@@ -126,21 +129,27 @@ export default function DocsLayout({
   );
 
   const handleSelect = (id) => {
-    if (mobileOpen) selectedFromSheetRef.current = true;
+    if (!mobileOpen) {
+      onSelectSection(id);
+      return;
+    }
+    // 移动端先收起抽屉，导航延后到 onCloseAutoFocus：此时焦点陷阱已卸载，新标题才能真正拿到焦点。
+    pendingSectionRef.current = id;
     setMobileOpen(false);
-    onSelectSection(id);
   };
 
   const handleMobileOpenChange = (open) => {
-    if (open) selectedFromSheetRef.current = false;
+    if (open) pendingSectionRef.current = null;
     setMobileOpen(open);
   };
 
   // 条目跳转后焦点必须留在板块标题上，Radix 关闭时不能把焦点拉回菜单触发按钮。
   const handleSheetCloseAutoFocus = (event) => {
-    if (!selectedFromSheetRef.current) return;
-    selectedFromSheetRef.current = false;
+    const pending = pendingSectionRef.current;
+    if (!pending) return;
+    pendingSectionRef.current = null;
     event.preventDefault();
+    onSelectSection(pending);
   };
 
   const fadeStyle = (hidden) => ({
@@ -191,11 +200,6 @@ export default function DocsLayout({
                 side="left"
                 onCloseAutoFocus={handleSheetCloseAutoFocus}
                 className="w-[calc(var(--ds-layout-sidebar-width)+var(--ds-space-8))] p-[var(--ds-space-4)]"
-                style={{
-                  backgroundColor: 'var(--ds-surface-card)',
-                  backdropFilter: 'none',
-                  WebkitBackdropFilter: 'none',
-                }}
               >
                 <SheetHeader className="mb-[var(--ds-space-4)] text-left">
                   <SheetTitle style={{ fontSize: 'var(--ds-font-body)' }}>TimYu&apos;ui</SheetTitle>
@@ -344,7 +348,7 @@ export default function DocsLayout({
                           fontSize: 'var(--ds-font-ring)',
                         }}
                       >
-                        v1.2
+                        {VERSION_BADGE}
                       </span>
                     </div>
                     <p
