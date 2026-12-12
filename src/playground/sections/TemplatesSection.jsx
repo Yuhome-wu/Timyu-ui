@@ -27,7 +27,7 @@ export default function TemplatesSection() {
         </h1>
         {/* AI-NOTE: 每完成新案例在 template.fixtures.js 追加记录与截图封面即可自动上墙 */}
         <span
-          className="rounded-full px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-medium"
+          className="rounded-[var(--ds-radius-pill)] px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-medium"
           style={{
             backgroundColor: 'var(--ds-accent-teal-soft)',
             color: 'var(--ds-text-subtle)',
@@ -65,7 +65,7 @@ export default function TemplatesSection() {
                 className="aspect-[16/11] w-full object-cover object-top"
               />
               <span
-                className="absolute right-[var(--ds-space-3)] bottom-[var(--ds-space-3)] inline-flex items-center gap-[var(--ds-space-1)] rounded-full px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-medium"
+                className="absolute right-[var(--ds-space-3)] bottom-[var(--ds-space-3)] inline-flex items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-pill)] px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-medium"
                 style={{
                   backgroundColor: 'var(--ds-text-primary)',
                   color: 'var(--ds-text-inverse)',
@@ -82,7 +82,7 @@ export default function TemplatesSection() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-[var(--ds-space-2)]">
                   <span
-                    className="rounded-full px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-semibold"
+                    className="rounded-[var(--ds-radius-pill)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-semibold"
                     style={{
                       backgroundColor: 'var(--ds-accent-blue-soft)',
                       color: 'var(--ds-accent-blue)',
@@ -93,7 +93,7 @@ export default function TemplatesSection() {
                     {item.date}
                   </span>
                   <span
-                    className="rounded-full px-[var(--ds-space-2)] py-[var(--ds-space-1)]"
+                    className="rounded-[var(--ds-radius-pill)] px-[var(--ds-space-2)] py-[var(--ds-space-1)]"
                     style={{
                       backgroundColor: 'var(--ds-surface-pill)',
                       color: 'var(--ds-text-subtle)',
@@ -148,6 +148,7 @@ export default function TemplatesSection() {
                   <Button
                     size="sm"
                     asChild
+                    className="rounded-[var(--ds-radius-control)]"
                     style={{ fontSize: 'var(--ds-font-sm)' }}
                   >
                     <a
@@ -169,7 +170,7 @@ export default function TemplatesSection() {
 
       {/* Fullscreen Screenshot Lightbox Dialog */}
       <Dialog open={Boolean(previewCase)} onOpenChange={(open) => !open && setPreviewCase(null)}>
-        <DialogContent className="max-w-[var(--ds-layout-max-width)] p-[var(--ds-space-4)]">
+        <DialogContent className="sm:max-w-[var(--ds-layout-max-width)] p-[var(--ds-space-4)]">
           {previewCase ? (
             <>
               <DialogHeader>

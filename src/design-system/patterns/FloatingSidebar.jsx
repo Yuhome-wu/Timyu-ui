@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { PanelLeftClose, PanelLeftOpen } from 'lucide';
+import { PanelLeftClose } from 'lucide';
 import MorphIcon from '@/components/MorphIcon';
 import {
   Tooltip,
@@ -109,6 +109,7 @@ function SidebarNavItem({ item, isActive, collapsed, labelStyle, onSelect }) {
  * @param {(next: boolean) => void} [props.onCollapsedChange]
  * @param {boolean} [props.collapsible=true] 是否显示折叠切换按钮
  * @param {import('react').ReactNode | ((ctx: { collapsed: boolean, toggleCollapsed: () => void }) => import('react').ReactNode)} [props.header]
+ * @param {import('react').ReactNode | ((ctx: { collapsed: boolean, toggleCollapsed: () => void }) => import('react').ReactNode)} [props.toolbar] 头部下方、导航上方的固定工具槽（如搜索入口）
  * @param {import('react').ReactNode | ((ctx: { collapsed: boolean, toggleCollapsed: () => void }) => import('react').ReactNode)} [props.footer]
  * @param {'fixed' | 'embedded'} [props.mode='fixed'] fixed 用于全屏应用壳；embedded 用于卡片/分栏内嵌展示
  * @param {string} [props.layoutScope='floating-sidebar'] 同屏多实例的命名空间标记
@@ -124,6 +125,7 @@ export default function FloatingSidebar({
   onCollapsedChange,
   collapsible = true,
   header,
+  toolbar,
   footer,
   mode = 'fixed',
   layoutScope = 'floating-sidebar',
@@ -132,6 +134,8 @@ export default function FloatingSidebar({
 }) {
   const reducedMotion = useReducedMotion() === true;
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(defaultCollapsed);
+  const headerRowRef = useRef(null);
+  const focusHeaderOnCollapseRef = useRef(false);
 
   const isControlled = typeof controlledCollapsed === 'boolean';
   const collapsed = isControlled ? controlledCollapsed : uncontrolledCollapsed;
@@ -142,8 +146,25 @@ export default function FloatingSidebar({
     onCollapsedChange?.(next);
   };
 
+  const handleCollapseClick = () => {
+    focusHeaderOnCollapseRef.current = true;
+    toggleCollapsed();
+  };
+
+  // 收起后切换按钮整体卸载，焦点必须落到 header 槽里仍然可见的展开入口上。
+  useEffect(() => {
+    if (!focusHeaderOnCollapseRef.current) return;
+    focusHeaderOnCollapseRef.current = false;
+    if (!collapsed) return;
+    const nextFocus = headerRowRef.current?.querySelector(
+      'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+    );
+    nextFocus?.focus();
+  });
+
   const slotCtx = { collapsed, toggleCollapsed };
   const resolvedHeader = typeof header === 'function' ? header(slotCtx) : header;
+  const resolvedToolbar = typeof toolbar === 'function' ? toolbar(slotCtx) : toolbar;
   const resolvedFooter = typeof footer === 'function' ? footer(slotCtx) : footer;
 
   const positionClass =
@@ -181,6 +202,7 @@ export default function FloatingSidebar({
       {/* Single-Row Fixed-Height Header (0px vertical shift) */}
       {resolvedHeader || collapsible ? (
         <div
+          ref={headerRowRef}
           className="relative flex shrink-0 items-center overflow-hidden border-b"
           style={{
             height: 'var(--ds-layout-sidebar-header-height)',
@@ -194,33 +216,37 @@ export default function FloatingSidebar({
           >
             {resolvedHeader}
           </div>
-          {collapsible ? (
+          {collapsible && !collapsed ? (
             <button
               type="button"
-              onClick={toggleCollapsed}
-              aria-expanded={!collapsed}
-              aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
-              title={collapsed ? '展开侧边栏' : '收起侧边栏'}
-              tabIndex={collapsed ? -1 : 0}
-              className={`absolute top-1/2 -translate-y-1/2 inline-flex items-center justify-center rounded-[var(--ds-radius-item)] cursor-pointer hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS} ${
-                collapsed ? 'pointer-events-none' : ''
-              }`}
+              onClick={handleCollapseClick}
+              aria-label="收起侧边栏"
+              title="收起侧边栏"
+              className={`absolute top-1/2 -translate-y-1/2 inline-flex items-center justify-center rounded-[var(--ds-radius-item)] cursor-pointer hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
               style={{
                 right: 'var(--ds-space-3)',
                 width: 'var(--ds-space-7)',
                 height: 'var(--ds-space-7)',
                 color: 'var(--ds-text-muted)',
-                ...fadeStyle,
               }}
             >
               <MorphIcon
-                icon={collapsed ? PanelLeftOpen : PanelLeftClose}
+                icon={PanelLeftClose}
                 size={16}
                 strokeWidth={1.7}
                 spring="snappy"
               />
             </button>
           ) : null}
+        </div>
+      ) : null}
+
+      {resolvedToolbar ? (
+        <div
+          className="shrink-0"
+          style={{ padding: 'var(--ds-space-3) var(--ds-space-3) 0' }}
+        >
+          {resolvedToolbar}
         </div>
       ) : null}
 
