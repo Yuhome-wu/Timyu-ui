@@ -146,12 +146,13 @@ test('面板排序与 cmdk sort 一致：分值倒序、同分保持原序', () 
   assert.equal(filterDocSearchItems(ITEMS, 'Button')[0].id, 'primitives/Button');
 });
 
-test('行标签去编号，并带简短分类与渐变族', () => {
+test('行标签去编号，并带简短语义分类，不再按分类绑色板', () => {
   for (const item of ITEMS) {
     assert.ok(!/^\d{2}\s/.test(item.label), `行标签仍带编号：${item.label}`);
     assert.ok(!item.label.includes('#'));
     assert.ok(item.category && item.category.length <= 6, `分类不简短：${item.category}`);
-    assert.ok(['mint-sky', 'mist-peach', 'aqua-blush', 'apricot-ice'].includes(item.tint));
+    // 选中底统一走 --ds-gradient-mint-sky，条目不再携带任何渐变色板信息
+    assert.equal('tint' in item, false, `条目仍绑定了渐变色板：${item.id}`);
   }
   const primitivesSection = ITEMS.find((item) => item.id === 'section-primitives');
   assert.equal(primitivesSection.label, '基础组件');
@@ -166,6 +167,20 @@ test('行标签去编号，并带简短分类与渐变族', () => {
   // UI 传入真实 DOC_SECTIONS，板块行改用侧栏分组名，避免与行标签重复
   assert.equal(withGroups.find((item) => item.id === 'section-primitives').category, '组件资产');
   assert.equal(withGroups.find((item) => item.id === 'section-colors').category, '基础规范');
+});
+
+test('检索结果按分值排序，且每条都保留分类文案供行右侧提示', () => {
+  const matched = filterDocSearchItems(ITEMS, 'Button');
+  assert.ok(matched.length > 0);
+  for (const item of matched) {
+    assert.ok(typeof item.category === 'string' && item.category.length > 0);
+    assert.equal('tint' in item, false);
+  }
+  // 排序没有被分类字段影响
+  assert.deepEqual(
+    matched.map((item) => item.id),
+    search('Button').map((entry) => entry.item.id)
+  );
 });
 
 test('空输入精选 6 行：三行快速访问 + 三个工坊与案例', () => {

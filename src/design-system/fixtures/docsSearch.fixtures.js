@@ -201,23 +201,24 @@ export const DOC_SEARCH_TARGETS = [
 ];
 
 /**
- * 板块 → 行内语义分类 + 选中渐变（复用四种既有 Pastel Aurora 渐变，不新增色值）。
+ * 板块 → 行内语义分类（面板里唯一的分类文案来源）。
  * category 只在板块对象缺少 `group`（如测试的最小入参）时兜底，UI 优先用侧栏分组名。
- * @type {Record<string, { category: string, tint: 'mint-sky' | 'mist-peach' | 'aqua-blush' | 'apricot-ice' }>}
+ * 行色板不按分类绑定：选中底统一走 --ds-gradient-mint-sky，这里不存任何渐变色名。
+ * @type {Record<string, { category: string }>}
  */
 export const DOC_SEARCH_SECTION_TRAITS = {
-  principles: { category: '基础规范', tint: 'mint-sky' },
-  colors: { category: '基础规范', tint: 'mint-sky' },
-  typography: { category: '基础规范', tint: 'mint-sky' },
-  spacing: { category: '基础规范', tint: 'mint-sky' },
-  layout: { category: '基础规范', tint: 'mint-sky' },
-  primitives: { category: '基础组件', tint: 'mist-peach' },
-  patterns: { category: '组合组件', tint: 'aqua-blush' },
-  charts: { category: '工坊与案例', tint: 'apricot-ice' },
-  motion: { category: '工坊与案例', tint: 'apricot-ice' },
-  backgrounds: { category: '工坊与案例', tint: 'apricot-ice' },
-  morphicons: { category: '工坊与案例', tint: 'apricot-ice' },
-  templates: { category: '参考案例', tint: 'apricot-ice' },
+  principles: { category: '基础规范' },
+  colors: { category: '基础规范' },
+  typography: { category: '基础规范' },
+  spacing: { category: '基础规范' },
+  layout: { category: '基础规范' },
+  primitives: { category: '基础组件' },
+  patterns: { category: '组合组件' },
+  charts: { category: '工坊与案例' },
+  motion: { category: '工坊与案例' },
+  backgrounds: { category: '工坊与案例' },
+  morphicons: { category: '工坊与案例' },
+  templates: { category: '参考案例' },
 };
 
 /** 空输入展示的精选入口 id（顺序即展示顺序），其余条目只在输入后检索。 */
@@ -332,14 +333,14 @@ export function scoreDocSearchEntry(_value, search, keywords) {
 /**
  * 组装搜索分组。`sections` 只需 `{ id, index, label, group? }`，`cases` 只需
  * `{ id, title, status, tags }`；案例不索引目录路径或启动命令。
- * 每条 item 额外带 `category`（行右侧的简短语义分类）与 `tint`（选中渐变的板块族）；
+ * 每条 item 额外带 `category`（行右侧的简短语义分类，也是唯一的分类信息）；
  * 分组额外带 `title`（不含编号），供面板标题使用。
  *
  * @param {Object} [options]
  * @param {Array<{ id: string, index: string, label: string, group?: string }>} [options.sections]
  * @param {DocSearchTarget[]} [options.targets]
  * @param {Array<{ id: string, title: string, status?: string, tags?: string[] }>} [options.cases]
- * @returns {Array<{ heading: string, title: string, items: Array<{ id: string, section: string, target: string, label: string, meta: string, category: string, tint: string, keywords: string[] }> }>}
+ * @returns {Array<{ heading: string, title: string, items: Array<{ id: string, section: string, target: string, label: string, meta: string, category: string, keywords: string[] }> }>}
  */
 export function buildDocSearchGroups({
   sections = [],
@@ -347,7 +348,7 @@ export function buildDocSearchGroups({
   cases = [],
 } = {}) {
   const sectionItems = sections.map((section) => {
-    const traits = DOC_SEARCH_SECTION_TRAITS[section.id] ?? { category: '板块', tint: 'mist-peach' };
+    const traits = DOC_SEARCH_SECTION_TRAITS[section.id] ?? { category: '板块' };
     return {
       id: `section-${section.id}`,
       section: section.id,
@@ -356,7 +357,6 @@ export function buildDocSearchGroups({
       label: section.label,
       meta: section.id,
       category: section.group ?? traits.category,
-      tint: traits.tint,
       keywords: buildDocSearchKeywords({
         id: section.id,
         label: section.label,
@@ -373,7 +373,6 @@ export function buildDocSearchGroups({
     label: item.title,
     meta: [item.id, item.status, '参考案例'].filter(Boolean).join(' · '),
     category: '参考案例',
-    tint: 'apricot-ice',
     keywords: buildDocSearchKeywords({
       id: item.id,
       label: item.title,
@@ -384,7 +383,7 @@ export function buildDocSearchGroups({
 
   const demoGroups = sections
     .map((section) => {
-      const traits = DOC_SEARCH_SECTION_TRAITS[section.id] ?? { category: '板块', tint: 'mist-peach' };
+      const traits = DOC_SEARCH_SECTION_TRAITS[section.id] ?? { category: '板块' };
       const items = targets
         .filter((entry) => entry.section === section.id)
         .map((entry) => ({
@@ -394,7 +393,6 @@ export function buildDocSearchGroups({
           label: entry.label,
           meta: entry.meta,
           category: traits.category,
-          tint: traits.tint,
           keywords: buildDocSearchKeywords({
             id: entry.target,
             label: entry.label,

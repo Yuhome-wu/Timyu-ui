@@ -346,6 +346,8 @@
 
 .ds-docsearch-list [data-slot="command-group"] {
   padding: 0;
+  /* 共享胶囊跨分组滑行时不被裁切；列表本身继续滚动与裁剪。 */
+  overflow: visible;
 }
 
 .ds-docsearch-list [cmdk-group-heading] {
@@ -372,16 +374,22 @@
   transition: color var(--ds-duration-fast) ease-out;
 }
 
-/* 选中底：四种既有渐变的一整条圆角底，透明度随明暗主题衰减。 */
-.ds-docsearch-row::before {
-  content: "";
+/* 选中底：一枚共享胶囊，统一薄荷晴空渐变，行间连续滑行；不绑分类色板，不裁切阴影。
+   外层只做位移（Motion 可能写内联 opacity），渐变与透明度一律交给里层。 */
+.ds-docsearch-pill {
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background-image: var(--ds-docsearch-tint, none);
-  opacity: 0;
-  transition: opacity var(--ds-duration-fast) ease-out;
+  pointer-events: none;
+}
+
+.ds-docsearch-pill-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--ds-gradient-mint-sky);
+  opacity: var(--ds-gradient-hover-opacity);
 }
 
 .ds-docsearch-row[data-selected="true"] {
@@ -389,29 +397,8 @@
   color: var(--ds-text-primary);
 }
 
-.ds-docsearch-row[data-selected="true"]::before {
-  opacity: var(--ds-gradient-hover-opacity);
-}
-
-.ds-docsearch-row[data-tint="mint-sky"] {
-  --ds-docsearch-tint: var(--ds-gradient-mint-sky);
-}
-
-.ds-docsearch-row[data-tint="mist-peach"] {
-  --ds-docsearch-tint: var(--ds-gradient-mist-peach);
-}
-
-.ds-docsearch-row[data-tint="aqua-blush"] {
-  --ds-docsearch-tint: var(--ds-gradient-aqua-blush);
-}
-
-.ds-docsearch-row[data-tint="apricot-ice"] {
-  --ds-docsearch-tint: var(--ds-gradient-apricot-ice);
-}
-
 .ds-docsearch-icon {
   position: relative;
-  isolation: isolate;
   display: grid;
   flex: 0 0 auto;
   place-items: center;
@@ -421,16 +408,11 @@
   border-radius: var(--ds-radius-item);
   background-color: var(--ds-surface-soft);
   color: var(--ds-text-subtle);
+  transition: color var(--ds-duration-fast) ease-out;
 }
 
-.ds-docsearch-icon::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background-image: var(--ds-docsearch-tint, none);
-  opacity: var(--ds-gradient-active-opacity);
+.ds-docsearch-row[data-selected="true"] .ds-docsearch-icon {
+  color: var(--ds-text-primary);
 }
 
 .ds-docsearch-label {
@@ -558,12 +540,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ds-docsearch-row,
-  .ds-docsearch-row::before,
   .ds-docsearch-panel .ds-docsearch-row .ds-docsearch-open,
   .ds-docsearch-esc,
   .ds-docsearch-clear,
   .ds-docsearch-reset,
-  .ds-docsearch-head {
+  .ds-docsearch-head,
+  .ds-docsearch-icon {
     transition: none;
   }
 }

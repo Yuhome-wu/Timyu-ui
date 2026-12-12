@@ -141,6 +141,8 @@
   --ds-shadow-card-hover: 0 8px 22px -12px rgba(24, 24, 27, 0.12), 0 2px 6px -2px rgba(24, 24, 27, 0.05);
   --ds-shadow-popover: 0 10px 28px -8px rgba(24, 24, 27, 0.1), 0 2px 6px -2px rgba(24, 24, 27, 0.04);
   --ds-shadow-toast: 0 10px 26px -8px rgba(24, 24, 27, 0.14), 0 2px 6px -2px rgba(24, 24, 27, 0.06);
+  /* 行级悬停胶囊/选中底的独立悬浮层：比卡片更浅、更贴近对象。 */
+  --ds-shadow-float: 0 4px 14px -6px rgba(24, 24, 27, 0.16), 0 1px 3px -1px rgba(24, 24, 27, 0.07);
   --ds-shadow-focus-ring: 0 0 0 3px rgba(59, 174, 160, 0.25), 0 8px 22px -12px rgba(24, 24, 27, 0.14);
 
   /* Z-Index */
@@ -218,4 +220,5 @@
   --ds-shadow-card-hover: 0 10px 26px -10px rgba(0, 0, 0, 0.6), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
   --ds-shadow-popover: 0 14px 32px -8px rgba(0, 0, 0, 0.65), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
   --ds-shadow-toast: 0 14px 30px -8px rgba(0, 0, 0, 0.7), 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+  --ds-shadow-float: 0 6px 18px -6px rgba(0, 0, 0, 0.62), 0 1px 3px -1px rgba(0, 0, 0, 0.42);
 }

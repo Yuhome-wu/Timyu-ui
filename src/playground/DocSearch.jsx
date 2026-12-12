@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { CornerDownLeft, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/design-system/primitives';
@@ -9,10 +10,14 @@ import {
   filterDocSearchItems,
 } from '@/design-system/fixtures/docsSearch.fixtures.js';
 import { CASE_SHOWCASE_LIST } from '@/design-system/fixtures/template.fixtures.js';
+import usePrefersReducedMotion from '@/lib/usePrefersReducedMotion';
 import { DOC_SECTIONS } from './docSections.js';
 
 const SECTION_ICONS = new Map(DOC_SECTIONS.map((section) => [section.id, section.icon]));
 const ENGLISH_NAME_RE = /^[\x20-\x7e]+$/;
+
+/** 选中底跨行连续滑行：与侧栏胶囊同一套弹簧语言。 */
+const PILL_TRANSITION = { type: 'spring', stiffness: 420, damping: 34, mass: 0.45 };
 
 const normalizeText = (value) => String(value ?? '').replace(/\s+/g, '').toLowerCase();
 
@@ -57,6 +62,8 @@ function getRowHint(item, searching, query) {
  * - cmdk 在 React commit 前就定下 selectedItemId，切换可见项后会指向旧 id；
  *   这里用只作用于本弹窗的短回调，把真实 [role=option][aria-selected=true] 的 id
  *   同步到输入框 aria-activedescendant（无结果则移除，值相同不写回）。
+ *   同一份真实选中态也回填给 React，选中行才有一枚共享 layoutId 的胶囊跨行滑行；
+ *   选中态没有权威 React state（cmdk 通过 DOM 属性下达），所以不许另设一份并行状态。
  *   Radix Portal 延后挂载，因此观察器绑定在 body 的 ref 回调上，挂载即同步，
  *   关闭/卸载由 ref 回调返回的清理函数断开。
  * - 头部按钮阻止 Enter 冒泡：Tab 聚焦清除/关闭后按 Enter 只触发按钮本身。
@@ -70,9 +77,11 @@ function getRowHint(item, searching, query) {
  * @param {import('react').RefObject<HTMLElement | null>} props.openerRef 触发点，未跳转时归还焦点
  */
 export default function DocSearch({ open, onOpenChange, onSelect, openerRef }) {
+  const reducedMotion = usePrefersReducedMotion();
   const inputRef = useRef(null);
   const pendingRef = useRef(null);
   const [query, setQuery] = useState('');
+  const [selectedValue, setSelectedValue] = useState(null);
 
   const items = useMemo(
     () =>
@@ -106,9 +115,14 @@ export default function DocSearch({ open, onOpenChange, onSelect, openerRef }) {
     if (!node) return undefined;
 
     const sync = () => {
+      const selected = node.querySelector('[role="option"][aria-selected="true"]');
+      // cmdk 把条目 id 写在 data-value 上，胶囊按它定位，不复制一份并行选中逻辑。
+      const nextValue = selected?.getAttribute('data-value') ?? null;
+      setSelectedValue((prev) => (prev === nextValue ? prev : nextValue));
+
       const input = inputRef.current;
       if (!input) return;
-      const nextId = node.querySelector('[role="option"][aria-selected="true"]')?.id ?? '';
+      const nextId = selected?.id ?? '';
       if ((input.getAttribute('aria-activedescendant') ?? '') === nextId) return;
       if (nextId) input.setAttribute('aria-activedescendant', nextId);
       else input.removeAttribute('aria-activedescendant');
@@ -148,10 +162,21 @@ export default function DocSearch({ open, onOpenChange, onSelect, openerRef }) {
       <CommandItem
         key={item.id}
         value={item.id}
-        data-tint={item.tint}
         onSelect={() => handleSelect(item)}
         className="ds-docsearch-row"
       >
+        {/* 只给当前选中行一枚共享胶囊：Motion 外层只负责位移，渐变与透明度全在里层，
+            避免 Motion 的 layout 交叉淡入把内联 opacity 写到渐变元素上 */}
+        {selectedValue === item.id ? (
+          <motion.span
+            aria-hidden="true"
+            layoutId="ds-docsearch-pill"
+            transition={reducedMotion ? { duration: 0 } : PILL_TRANSITION}
+            className="ds-docsearch-pill"
+          >
+            <span className="ds-docsearch-pill-fill" />
+          </motion.span>
+        ) : null}
         <span className="ds-docsearch-icon" aria-hidden="true">
           {Icon ? <Icon className="size-[var(--ds-space-4)]" /> : null}
         </span>
