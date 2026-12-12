@@ -1,14 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Expand } from 'lucide-react';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '../../design-system/primitives/index.js';
+import { Button } from '../../design-system/primitives/index.js';
 import { CASE_SHOWCASE_LIST } from '../../design-system/fixtures/template.fixtures.js';
+import CasePreviewDialog from '../CasePreviewDialog.jsx';
 
 /*
  * AI-READABLE DESIGN PRINCIPLES (hidden from visual UI showcase):
@@ -21,13 +15,6 @@ import { CASE_SHOWCASE_LIST } from '../../design-system/fixtures/template.fixtur
 
 const GITHUB_URL = 'https://github.com/Yuhome-wu/Timyu-ui';
 
-// 案例首页简介以本组件为准：冻结案例的时间筛选只切换下拉自身取值，不联动 KPI 与图表数据，
-// 因此不写「用顶部筛选切换时间范围」，改用与静态基准一致的描述。
-const CASE_INTRO_BY_ID = {
-  '2026.12.7':
-    '把营收、客户和订单放在同一张工作台。上方展示关键指标，下方并排呈现趋势图、客户分布和业务明细。',
-};
-
 const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
 
@@ -35,6 +22,13 @@ const FOOTER_LINK_CLASS = `rounded-[var(--ds-radius-item)] px-[var(--ds-space-1)
 
 export default function PrinciplesSection({ onNavigate }) {
   const [previewCase, setPreviewCase] = useState(null);
+  // 与 TemplatesSection 一致：记录触发按钮，关闭截图查看器时归还焦点
+  const previewTriggerRef = useRef(null);
+
+  const openPreview = (event, item) => {
+    previewTriggerRef.current = event.currentTarget;
+    setPreviewCase(item);
+  };
 
   // 站内深链接优先走路由回调（不刷新、不丢滚动接管）；未接入时退回原生 hash 跳转。
   const jumpTo = (section, target = '') => (event) => {
@@ -67,7 +61,7 @@ export default function PrinciplesSection({ onNavigate }) {
           {/* 封面：保持原始比例完整呈现，点击放大 */}
           <button
             type="button"
-            onClick={() => setPreviewCase(item)}
+            onClick={(event) => openPreview(event, item)}
             aria-label={`放大查看「${item.title}」截图`}
             className={`relative order-2 block w-full overflow-hidden rounded-[var(--ds-radius-card)] border text-left cursor-pointer lg:order-none ${FOCUS_RING_CLASS}`}
             style={{
@@ -106,7 +100,7 @@ export default function PrinciplesSection({ onNavigate }) {
                 color: 'var(--ds-text-muted)',
               }}
             >
-              {CASE_INTRO_BY_ID[item.id] ?? item.summary}
+              {item.intro}
             </p>
 
             <div className="order-4 flex flex-wrap items-center gap-[var(--ds-space-3)]">
@@ -202,32 +196,11 @@ export default function PrinciplesSection({ onNavigate }) {
         </a>
       </nav>
 
-      <Dialog open={Boolean(previewCase)} onOpenChange={(open) => !open && setPreviewCase(null)}>
-        <DialogContent className="sm:max-w-[var(--ds-layout-max-width)] p-[var(--ds-space-4)]">
-          {previewCase ? (
-            <>
-              <DialogHeader>
-                <DialogTitle style={{ fontSize: 'var(--ds-font-heading)' }}>
-                  {previewCase.title}
-                </DialogTitle>
-                <DialogDescription style={{ fontSize: 'var(--ds-font-sm)' }}>
-                  {CASE_INTRO_BY_ID[previewCase.id] ?? previewCase.summary}
-                </DialogDescription>
-              </DialogHeader>
-              <div
-                className="max-h-[75vh] overflow-auto rounded-[var(--ds-radius-inner)] border"
-                style={{ borderColor: 'var(--ds-border-default)' }}
-              >
-                <img
-                  src={previewCase.cover}
-                  alt={`${previewCase.title} 高清预览`}
-                  className="block w-full"
-                />
-              </div>
-            </>
-          ) : null}
-        </DialogContent>
-      </Dialog>
+      <CasePreviewDialog
+        item={previewCase}
+        onClose={() => setPreviewCase(null)}
+        triggerRef={previewTriggerRef}
+      />
     </div>
   );
 }

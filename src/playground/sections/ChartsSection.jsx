@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Switch } from '../../design-system/primitives/index.js';
+import { Button, Switch } from '../../design-system/primitives/index.js';
 import { EChartCard } from '../../design-system/patterns/index.js';
 import {
   NORM_A_AREA_OPTION,
@@ -7,21 +7,44 @@ import {
   NORM_A_RING_OPTION,
 } from '../../design-system/fixtures/charts.fixtures.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
-import { DOC_SECTIONS } from '../docSections.js';
+import { getSectionTitle } from '../docSections.js';
 
-const CHARTS_SECTION = DOC_SECTIONS.find((section) => section.id === 'charts');
+const CHART_VARIANTS = [
+  {
+    id: 'area',
+    label: '面积图',
+    title: '趋势面积图',
+    subtitle: '虚线网格 [3, 4] · 青绿垂直渐变',
+    option: NORM_A_AREA_OPTION,
+  },
+  {
+    id: 'diverging',
+    label: '双向柱图',
+    title: '双向对比胶囊柱',
+    subtitle: '正负堆叠 · 10px 宽 · 5px 端圆角',
+    option: NORM_A_DIVERGING_BAR_OPTION,
+  },
+  {
+    id: 'ring',
+    label: '环形图',
+    title: '状态占比环形图',
+    subtitle: '6 色标准色板 · 2px 白边分隔',
+    option: NORM_A_RING_OPTION,
+  },
+];
 
 export default function ChartsSection() {
   const [simulateReducedMotion, setSimulateReducedMotion] = useState(false);
+  const [variantId, setVariantId] = useState('area');
+  const activeVariant = CHART_VARIANTS.find((item) => item.id === variantId) ?? CHART_VARIANTS[0];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-[var(--ds-space-5)]">
       <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
-        {CHARTS_SECTION.index}. {CHARTS_SECTION.label}
+        {getSectionTitle('charts')}
       </h1>
       {/* 双轨隔离：通用图表走 EChartCard + createBaseChartOption（renderer 固定 svg）；规范 B 手绘内联 SVG 只归档在 charts.fixtures.js 与 docs/cases/。 */}
 
-      {/* NORM A: Reusable ECharts SVG */}
       <ComponentPreviewBox
         docId="EChartCard"
         title="ECharts (SVG) 图表套件"
@@ -75,31 +98,30 @@ export default function EChartCardExample() {
   );
 }`}
       >
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div className="flex flex-col gap-[var(--ds-space-4)]">
+          <div
+            role="group"
+            aria-label="图表类型"
+            className="flex flex-wrap items-center gap-[var(--ds-space-2)]"
+          >
+            {CHART_VARIANTS.map((variant) => (
+              <Button
+                key={variant.id}
+                size="sm"
+                variant={variant.id === variantId ? 'secondary' : 'outline'}
+                aria-pressed={variant.id === variantId}
+                onClick={() => setVariantId(variant.id)}
+              >
+                {variant.label}
+              </Button>
+            ))}
+          </div>
           <EChartCard
-            key={`area-${simulateReducedMotion}`}
-            title="趋势面积图"
-            subtitle="虚线网格 [3, 4] · 青绿垂直渐变"
-            option={NORM_A_AREA_OPTION}
-            height={224}
-            isDemoData
-            reducedMotion={simulateReducedMotion || undefined}
-          />
-          <EChartCard
-            key={`bar-${simulateReducedMotion}`}
-            title="双向对比胶囊柱"
-            subtitle="正负堆叠 · 10px 宽 · 5px 端圆角"
-            option={NORM_A_DIVERGING_BAR_OPTION}
-            height={224}
-            isDemoData
-            reducedMotion={simulateReducedMotion || undefined}
-          />
-          <EChartCard
-            key={`ring-${simulateReducedMotion}`}
-            title="状态占比环形图"
-            subtitle="6 色标准色板 · 2px 白边分隔"
-            option={NORM_A_RING_OPTION}
-            height={224}
+            key={`${activeVariant.id}-${simulateReducedMotion}`}
+            title={activeVariant.title}
+            subtitle={activeVariant.subtitle}
+            option={activeVariant.option}
+            height={280}
             isDemoData
             reducedMotion={simulateReducedMotion || undefined}
           />

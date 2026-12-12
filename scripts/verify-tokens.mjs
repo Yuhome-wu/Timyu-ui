@@ -90,6 +90,10 @@ export const CONSUMER_STYLE_FILES = [
   'src/playground/sections/PrinciplesSection.jsx',
   'src/playground/sections/TemplatesSection.jsx',
   'src/playground/sections/TypographySection.jsx',
+  'src/playground/sections/PrimitivesSection.jsx',
+  'src/playground/sections/PatternsSection.jsx',
+  'src/playground/sections/ChartsSection.jsx',
+  'src/playground/sections/MotionSection.jsx',
 ];
 
 function stripCssComments(css) {

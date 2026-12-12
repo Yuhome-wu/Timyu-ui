@@ -23,9 +23,7 @@ import {
   SEARCHABLE_SELECT_FIXTURES,
 } from '../../design-system/fixtures/components.fixtures.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
-import { DOC_SECTIONS } from '../docSections.js';
-
-const PATTERNS_SECTION = DOC_SECTIONS.find((section) => section.id === 'patterns');
+import { getSectionTitle } from '../docSections.js';
 
 export default function PatternsSection({ onNavigate }) {
   const [useSpotlight, setUseSpotlight] = useState(false);
@@ -56,9 +54,9 @@ export default function PatternsSection({ onNavigate }) {
   ];
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-[var(--ds-space-5)]">
       <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
-        {PATTERNS_SECTION.index}. {PATTERNS_SECTION.label}
+        {getSectionTitle('patterns')}
       </h1>
 
       {/* 1. StatKpiCard */}
@@ -175,7 +173,7 @@ export default function StatKpiCardExample() {
       </ComponentPreviewBox>
 
       {/* Row 2: 2-Column Bento (MetricListRow + NotificationPopover/Toast) */}
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-[var(--ds-space-5)] xl:grid-cols-2">
         {/* 2. SectionCardHeading & MetricListRow */}
         <ComponentPreviewBox
           docId="MetricListRow"
@@ -269,7 +267,7 @@ export default function MetricListExample() {
 }`}
         >
           <div
-            className="rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
+            className="rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-4)]"
             style={{ borderColor: 'var(--ds-border-default)' }}
           >
             <SectionCardHeading
@@ -281,7 +279,7 @@ export default function MetricListExample() {
                 { id: 'export', label: '导出报表', separatorBefore: true, onSelect: () => dsFeedbackToast.info('已准备 CSV 导出') },
               ]}
             />
-            <div className="mt-3 space-y-1">
+            <div className="mt-[var(--ds-space-3)] space-y-[var(--ds-space-1)]">
               {METRIC_LIST_FIXTURES.map((row) => (
                 <MetricListRow
                   key={row.id}
@@ -344,7 +342,7 @@ export default function NotificationExample() {
         >
           <div className="flex flex-col justify-center gap-[var(--ds-space-4)]">
             <div className="flex items-center justify-between border-b pb-[var(--ds-space-4)]" style={{ borderColor: 'var(--ds-border-default)' }}>
-              <span className="text-xs font-semibold">顶部通知中心入口</span>
+              <span className="text-[length:var(--ds-font-sm)] leading-[1.33] font-semibold">顶部通知中心入口</span>
               <NotificationPopover
                 items={NOTIFICATION_FIXTURES}
                 useAnimatedList={useAnimList}
@@ -357,15 +355,15 @@ export default function NotificationExample() {
               />
             </div>
 
-            <div className="space-y-2.5">
-              <span className="block text-xs font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
+            <div className="space-y-[var(--ds-space-3)]">
+              <span className="block text-[length:var(--ds-font-sm)] leading-[1.33] font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
                 指针锚定轻提示
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-[var(--ds-space-2)]">
                 <Button
                   size="sm"
                   variant="outline"
-                  className="bg-[var(--ds-surface-soft)] text-xs"
+                  className="bg-[var(--ds-surface-soft)] text-[length:var(--ds-font-sm)] leading-[1.33]"
                   onClick={() => dsFeedbackToast.success('配置已保存', { description: '停留 1.2s 后平滑上浮淡出' })}
                 >
                   成功提示
@@ -373,7 +371,7 @@ export default function NotificationExample() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="bg-[var(--ds-surface-soft)] text-xs"
+                  className="bg-[var(--ds-surface-soft)] text-[length:var(--ds-font-sm)] leading-[1.33]"
                   onClick={() => dsFeedbackToast.info('单行轻提示（停留 1.0s）')}
                 >
                   信息提示
@@ -381,7 +379,7 @@ export default function NotificationExample() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="bg-[var(--ds-surface-soft)] text-xs"
+                  className="bg-[var(--ds-surface-soft)] text-[length:var(--ds-font-sm)] leading-[1.33]"
                   onClick={() => dsFeedbackToast.warning('检测到未保存更改')}
                 >
                   警示提示
@@ -393,7 +391,7 @@ export default function NotificationExample() {
       </div>
 
       {/* Row 3: 2-Column Bento (SearchableSelect + CommandCombobox) */}
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-[var(--ds-space-5)] xl:grid-cols-2">
         {/* 4. SearchableSelect */}
         <ComponentPreviewBox
           docId="SearchableSelect"
@@ -442,7 +440,7 @@ export default function SearchableSelectExample() {
               value={favoriteAnimal}
               onValueChange={setFavoriteAnimal}
             />
-            <p className="mt-3 px-2 text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+            <p className="mt-[var(--ds-space-3)] px-[var(--ds-space-2)] text-[length:var(--ds-font-sm)] leading-[1.33]" style={{ color: 'var(--ds-text-muted)' }}>
               当前值：{favoriteAnimal || '未选择'}
             </p>
           </div>
@@ -553,7 +551,7 @@ export default function FloatingSidebarExample() {
   );
 }`}
       >
-        <div className="flex min-h-[420px] items-stretch gap-5 p-2">
+        <div className="flex min-h-[calc(var(--ds-space-12)*9)] items-stretch gap-[var(--ds-space-5)] p-[var(--ds-space-2)]">
           <FloatingSidebar
             groups={demoSidebarGroups}
             activeId={demoNavId}
@@ -569,9 +567,9 @@ export default function FloatingSidebarExample() {
                 aria-label={isCol ? '展开演示侧边栏' : 'Workspace'}
                 className={`flex min-w-0 flex-1 items-center text-left ${isCol ? 'cursor-pointer' : 'cursor-default'}`}
               >
-                <span className="flex w-[46px] shrink-0 items-center justify-center">
+                <span className="flex w-[var(--ds-layout-sidebar-rail)] shrink-0 items-center justify-center">
                   <span
-                    className="grid size-7 shrink-0 place-items-center rounded-lg text-[11px] font-bold"
+                    className="grid size-[var(--ds-space-7)] shrink-0 place-items-center rounded-[var(--ds-radius-control)] text-[length:var(--ds-font-xs)] font-bold"
                     style={{
                       backgroundColor: 'var(--ds-text-primary)',
                       color: 'var(--ds-text-inverse)',
@@ -582,7 +580,7 @@ export default function FloatingSidebarExample() {
                 </span>
                 <span
                   aria-hidden={isCol}
-                  className="truncate whitespace-nowrap text-xs font-bold"
+                  className="truncate whitespace-nowrap text-[length:var(--ds-font-sm)] leading-[1.33] font-bold"
                   style={{
                     opacity: isCol ? 0 : 1,
                     transition: isCol ? 'opacity 90ms ease-out' : 'opacity 160ms ease-out 70ms',
@@ -594,14 +592,14 @@ export default function FloatingSidebarExample() {
             )}
           />
           <div
-            className="flex flex-1 flex-col justify-center rounded-[var(--ds-radius-card)] border border-dashed p-6 text-center"
+            className="flex flex-1 flex-col justify-center rounded-[var(--ds-radius-card)] border border-dashed p-[var(--ds-space-6)] text-center"
             style={{
               borderColor: 'var(--ds-border-default)',
               backgroundColor: 'var(--ds-surface-card)',
             }}
           >
-            <p className="text-sm font-semibold">当前激活视图：{demoNavId}</p>
-            <p className="mt-1.5 text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+            <p className="text-[length:var(--ds-font-body)] leading-[1.43] font-semibold">当前激活视图：{demoNavId}</p>
+            <p className="mt-[var(--ds-space-2)] text-[length:var(--ds-font-sm)] leading-[1.33]" style={{ color: 'var(--ds-text-muted)' }}>
               把鼠标在左侧嵌入式 FloatingSidebar 上下划动，体验高对比滑行浮标、整栏浮起追光与一键折叠效果。
             </p>
           </div>

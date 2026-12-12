@@ -131,21 +131,21 @@ export const NOTIFICATION_FIXTURES = [
     title: '构建流水线部署完成',
     description: '前端静态资源包 v1.0.0 已通过自动化校验。',
     time: '刚刚',
-    color: '#2ca59d',
+    color: 'var(--ds-accent-teal)',
   },
   {
     id: 'n-2',
     title: '设计令牌一致性检查通过',
     description: '46 项核心 Token 与样式镜像完全对齐。',
     time: '5 分钟前',
-    color: '#f26b3a',
+    color: 'var(--ds-accent-coral)',
   },
   {
     id: 'n-3',
     title: '图表渲染引擎巡检提醒',
     description: '已启用 SVG 矢量输出及减少动态兼容策略。',
     time: '18 分钟前',
-    color: '#f5a623',
+    color: 'var(--ds-accent-gold)',
   },
 ];
 
@@ -205,10 +205,22 @@ export const ICONIFY_GALLERY_FIXTURES = [
   { name: 'mdi:responsive', label: '响应式' },
 ];
 
+/**
+ * BounceCards 演示卡组：只使用语义令牌的实色表面与文字，不含自造色值或渐变。
+ * @type {Array<{ id: string, label: string, name: string, token: string, surface: string }>}
+ */
+export const BOUNCE_CARD_FIXTURES = [
+  { id: 'teal', label: '青绿', name: 'Teal', token: '--ds-accent-teal-soft', surface: 'var(--ds-accent-teal-soft)' },
+  { id: 'coral', label: '珊瑚', name: 'Coral', token: '--ds-accent-coral-soft', surface: 'var(--ds-accent-coral-soft)' },
+  { id: 'gold', label: '琥珀', name: 'Gold', token: '--ds-accent-gold-soft', surface: 'var(--ds-accent-gold-soft)' },
+  { id: 'blue', label: '青蓝', name: 'Blue', token: '--ds-accent-blue-soft', surface: 'var(--ds-accent-blue-soft)' },
+  { id: 'neutral', label: '中性', name: 'Neutral', token: '--ds-surface-pill', surface: 'var(--ds-surface-pill)' },
+];
+
 export const MOTION_FEED_FIXTURES = [
-  { id: 'e1', title: 'Token 镜像校验通过（46 项）', time: '刚刚', color: '#2ca59d' },
-  { id: 'e2', title: '生产构建完成（0 错误）', time: '2 分钟前', color: '#f26b3a' },
-  { id: 'e3', title: 'SVG 图表缩放适配完成', time: '6 分钟前', color: '#1e5f74' },
+  { id: 'e1', title: 'Token 镜像校验通过（46 项）', time: '刚刚', color: 'var(--ds-accent-teal)' },
+  { id: 'e2', title: '生产构建完成（0 错误）', time: '2 分钟前', color: 'var(--ds-accent-coral)' },
+  { id: 'e3', title: 'SVG 图表缩放适配完成', time: '6 分钟前', color: 'var(--ds-chart-ring-blue)' },
 ];
 
 export const TYPE_SPECIMEN_FIXTURES = [

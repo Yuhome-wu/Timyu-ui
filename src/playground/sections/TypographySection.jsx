@@ -1,5 +1,6 @@
 import { TYPOGRAPHY_TOKENS } from '../../design-system/tokens/index.js';
 import { TYPE_SPECIMEN_FIXTURES } from '../../design-system/fixtures/components.fixtures.js';
+import { getSectionTitle } from '../docSections.js';
 
 /*
  * AI-NOTE:
@@ -19,7 +20,7 @@ export default function TypographySection() {
         className="font-bold tracking-tight"
         style={{ fontSize: 'var(--ds-font-metric)' }}
       >
-        03. 字体排版
+        {getSectionTitle('typography')}
       </h1>
 
       {/* Row 1: 3-Column Bento Specimens (Sans / Mono / Tabular Nums) */}

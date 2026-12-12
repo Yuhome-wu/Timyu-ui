@@ -62,9 +62,7 @@ import {
 } from '../../design-system/fixtures/components.fixtures.js';
 import { MorphingDialog, MorphingPopover, SpringDrawer, dsFeedbackToast } from '../../design-system/patterns/index.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
-import { DOC_SECTIONS } from '../docSections.js';
-
-const PRIMITIVES_SECTION = DOC_SECTIONS.find((section) => section.id === 'primitives');
+import { getSectionTitle } from '../docSections.js';
 
 export default function PrimitivesSection() {
   const [disabled, setDisabled] = useState(false);
@@ -82,9 +80,9 @@ export default function PrimitivesSection() {
     : '未选择';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-[var(--ds-space-5)]">
       <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
-        {PRIMITIVES_SECTION.index}. {PRIMITIVES_SECTION.label}
+        {getSectionTitle('primitives')}
       </h1>
 
       {/* 1. Buttons & Form Controls */}
@@ -169,17 +167,17 @@ export default function ButtonFormExample() {
   );
 }`}
       >
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-[var(--ds-space-4)] lg:grid-cols-2">
           {/* Left Panel: Button Variants + Sizes */}
           <div
-            className="flex flex-col justify-between gap-5 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-5"
+            className="flex flex-col justify-between gap-[var(--ds-space-5)] rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-5)]"
             style={{ borderColor: 'var(--ds-border-default)' }}
           >
-            <div className="space-y-3">
-              <p className="text-xs font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
+            <div className="space-y-[var(--ds-space-3)]">
+              <p className="text-[length:var(--ds-font-sm)] leading-[1.33] font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
                 Button 语义变体
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-[var(--ds-space-2)]">
                 <Button size="sm" disabled={disabled}>
                   默认按钮
                 </Button>
@@ -198,11 +196,11 @@ export default function ButtonFormExample() {
               </div>
             </div>
 
-            <div className="space-y-3 border-t pt-4" style={{ borderColor: 'var(--ds-border-default)' }}>
-              <p className="text-xs font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
+            <div className="space-y-[var(--ds-space-3)] border-t pt-[var(--ds-space-4)]" style={{ borderColor: 'var(--ds-border-default)' }}>
+              <p className="text-[length:var(--ds-font-sm)] leading-[1.33] font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
                 Input &amp; Select 组合输入
               </p>
-              <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_136px]">
+              <div className="grid gap-[var(--ds-space-3)] sm:grid-cols-[minmax(0,1fr)_minmax(0,calc(var(--ds-space-12)*3))]">
                 <Input
                   disabled={disabled}
                   aria-label="筛选关键词"
@@ -225,15 +223,15 @@ export default function ButtonFormExample() {
 
           {/* Right Panel: Structured Preferences Card (Checkbox + Switch) */}
           <div
-            className="flex flex-col justify-between rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-5"
+            className="flex flex-col justify-between rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-5)]"
             style={{ borderColor: 'var(--ds-border-default)' }}
           >
-            <p className="text-xs font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
+            <p className="text-[length:var(--ds-font-sm)] leading-[1.33] font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
               Checkbox &amp; Switch 选项面板
             </p>
-            <div className="mt-3 divide-y" style={{ borderColor: 'var(--ds-border-default)' }}>
-              <label className="flex items-center justify-between gap-3 py-3 text-xs cursor-pointer">
-                <span className="flex items-center gap-2.5">
+            <div className="mt-[var(--ds-space-3)] divide-y" style={{ borderColor: 'var(--ds-border-default)' }}>
+              <label className="flex items-center justify-between gap-[var(--ds-space-3)] py-[var(--ds-space-3)] text-[length:var(--ds-font-sm)] leading-[1.33] cursor-pointer">
+                <span className="flex items-center gap-[var(--ds-space-3)]">
                   <Checkbox
                     disabled={disabled}
                     checked={checked}
@@ -246,8 +244,8 @@ export default function ButtonFormExample() {
                 </span>
               </label>
 
-              <label className="flex items-center justify-between gap-3 py-3 text-xs cursor-pointer">
-                <span className="flex items-center gap-2.5">
+              <label className="flex items-center justify-between gap-[var(--ds-space-3)] py-[var(--ds-space-3)] text-[length:var(--ds-font-sm)] leading-[1.33] cursor-pointer">
+                <span className="flex items-center gap-[var(--ds-space-3)]">
                   <Checkbox
                     disabled={disabled}
                     checked={notifyOn}
@@ -260,7 +258,7 @@ export default function ButtonFormExample() {
                 </span>
               </label>
 
-              <label className="flex items-center justify-between gap-3 pt-3 text-xs cursor-pointer">
+              <label className="flex items-center justify-between gap-[var(--ds-space-3)] pt-[var(--ds-space-3)] text-[length:var(--ds-font-sm)] leading-[1.33] cursor-pointer">
                 <span className="font-medium">定时自动刷新</span>
                 <Switch disabled={disabled} checked={switchOn} onCheckedChange={setSwitchOn} />
               </label>
@@ -439,12 +437,12 @@ export default function FeedbackExample() {
                 </TabsTrigger>
               </TabsList>
 
-              <TabsContent value="meter" className="space-y-4 pt-1">
+              <TabsContent value="meter" className="space-y-[var(--ds-space-4)] pt-[var(--ds-space-1)]">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xs font-medium" style={{ color: 'var(--ds-text-muted)' }}>
+                  <span className="text-[length:var(--ds-font-sm)] leading-[1.33] font-medium" style={{ color: 'var(--ds-text-muted)' }}>
                     实时联动进度
                   </span>
-                  <span className="text-2xl font-bold tracking-tight">{sliderVal[0]}%</span>
+                  <span className="text-[length:var(--ds-font-metric)] leading-[1.25] font-bold tracking-tight">{sliderVal[0]}%</span>
                 </div>
                 <Slider
                   value={sliderVal}
@@ -456,35 +454,35 @@ export default function FeedbackExample() {
                 <Progress value={sliderVal[0]} aria-label="实时联动进度" />
               </TabsContent>
 
-              <TabsContent value="skeleton" className="space-y-3 pt-1">
-                <div className="flex items-center gap-3">
-                  <Skeleton className="size-10 rounded-full" />
-                  <div className="flex-1 space-y-2">
-                    <Skeleton className="h-3.5 w-3/5" />
-                    <Skeleton className="h-3 w-2/5" />
+              <TabsContent value="skeleton" className="space-y-[var(--ds-space-3)] pt-[var(--ds-space-1)]">
+                <div className="flex items-center gap-[var(--ds-space-3)]">
+                  <Skeleton className="size-[var(--ds-space-10)] rounded-[var(--ds-radius-pill)]" />
+                  <div className="flex-1 space-y-[var(--ds-space-2)]">
+                    <Skeleton className="h-[var(--ds-space-4)] w-3/5" />
+                    <Skeleton className="h-[var(--ds-space-3)] w-2/5" />
                   </div>
                 </div>
-                <Skeleton className="h-14 w-full rounded-[var(--ds-radius-control)]" />
+                <Skeleton className="h-[var(--ds-space-12)] w-full rounded-[var(--ds-radius-control)]" />
               </TabsContent>
             </Tabs>
           </div>
 
           {/* Right: Card + Sonner Notifications */}
-          <Card className="justify-between border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] py-5 shadow-none">
-            <CardHeader className="px-5">
-              <div className="flex items-center gap-2">
-                <Bell className="size-4" style={{ color: 'var(--ds-accent-teal)' }} />
-                <CardTitle className="text-sm">Card &amp; Sonner 全局通知</CardTitle>
+          <Card className="justify-between border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] py-[var(--ds-space-5)] shadow-none">
+            <CardHeader className="px-[var(--ds-space-5)]">
+              <div className="flex items-center gap-[var(--ds-space-2)]">
+                <Bell className="size-[var(--ds-space-4)]" style={{ color: 'var(--ds-accent-teal)' }} />
+                <CardTitle className="text-[length:var(--ds-font-body)] leading-[1.43]">Card &amp; Sonner 全局通知</CardTitle>
               </div>
-              <CardDescription className="text-xs">
+              <CardDescription className="text-[length:var(--ds-font-sm)] leading-[1.33]">
                 点击下方按钮测试页面右上角堆叠通知
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-wrap gap-2 px-5 pt-2">
+            <CardContent className="flex flex-wrap gap-[var(--ds-space-2)] px-[var(--ds-space-5)] pt-[var(--ds-space-2)]">
               <Button
                 size="sm"
                 variant="outline"
-                className="bg-[var(--ds-surface-soft)] text-xs"
+                className="bg-[var(--ds-surface-soft)] text-[length:var(--ds-font-sm)] leading-[1.33]"
                 onClick={() => sonnerToast.success('配置已保存并生效')}
               >
                 成功通知
@@ -492,7 +490,7 @@ export default function FeedbackExample() {
               <Button
                 size="sm"
                 variant="outline"
-                className="bg-[var(--ds-surface-soft)] text-xs"
+                className="bg-[var(--ds-surface-soft)] text-[length:var(--ds-font-sm)] leading-[1.33]"
                 onClick={() => sonnerToast.info('检测到可用组件更新')}
               >
                 信息通知
@@ -500,7 +498,7 @@ export default function FeedbackExample() {
               <Button
                 size="sm"
                 variant="outline"
-                className="bg-[var(--ds-surface-soft)] text-xs"
+                className="bg-[var(--ds-surface-soft)] text-[length:var(--ds-font-sm)] leading-[1.33]"
                 onClick={() => sonnerToast.warning('请先确认变更范围')}
               >
                 警示通知
@@ -566,41 +564,41 @@ export default function TableExample() {
           className="overflow-hidden rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)]"
           style={{ borderColor: 'var(--ds-border-default)' }}
         >
-          <ScrollArea className="h-64 w-full">
+          <ScrollArea className="h-[calc(var(--ds-space-12)*5)] w-full">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-4">组件名</TableHead>
+                  <TableHead className="pl-[var(--ds-space-4)]">组件名</TableHead>
                   <TableHead>分类</TableHead>
                   <TableHead>状态</TableHead>
-                  <TableHead className="pr-4 text-right">尺寸规格</TableHead>
+                  <TableHead className="pr-[var(--ds-space-4)] text-right">尺寸规格</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {TABLE_FIXTURES.map((row) => (
                   <TableRow key={row.name}>
                     <TableCell
-                      className="pl-4 text-xs font-semibold"
+                      className="pl-[var(--ds-space-4)] text-[length:var(--ds-font-sm)] leading-[1.33] font-semibold"
                       style={{ fontFamily: 'var(--ds-font-mono)' }}
                     >
                       {row.name}
                     </TableCell>
-                    <TableCell className="text-xs" style={{ color: 'var(--ds-text-muted)' }}>
+                    <TableCell className="text-[length:var(--ds-font-sm)] leading-[1.33]" style={{ color: 'var(--ds-text-muted)' }}>
                       {row.category}
                     </TableCell>
-                    <TableCell className="text-xs">
+                    <TableCell className="text-[length:var(--ds-font-sm)] leading-[1.33]">
                       <span
-                        className="inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium"
+                        className="inline-flex rounded-[var(--ds-radius-pill)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-[length:var(--ds-font-xs)] font-medium"
                         style={{
-                          backgroundColor: 'var(--ds-accent-teal-soft)',
-                          color: 'var(--ds-accent-teal)',
+                          backgroundColor: 'var(--ds-status-success-bg)',
+                          color: 'var(--ds-status-success-text)',
                         }}
                       >
                         {row.status}
                       </span>
                     </TableCell>
                     <TableCell
-                      className="pr-4 text-right text-xs"
+                      className="pr-[var(--ds-space-4)] text-right text-[length:var(--ds-font-sm)] leading-[1.33]"
                       style={{ color: 'var(--ds-text-subtle)' }}
                     >
                       {row.density}
@@ -673,14 +671,14 @@ export default function CommandCalendarExample() {
   );
 }`}
       >
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-[var(--ds-space-4)] lg:grid-cols-2">
           {/* Left: Command */}
           <div
-            className="flex flex-col rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4"
+            className="flex flex-col rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-4)]"
             style={{ borderColor: 'var(--ds-border-default)' }}
           >
-            <div className="mb-3 flex items-center gap-2 text-xs font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
-              <Search className="size-3.5" />
+            <div className="mb-[var(--ds-space-3)] flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-sm)] leading-[1.33] font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
+              <Search className="size-[var(--ds-space-4)]" />
               <span>Command 实时过滤</span>
             </div>
             {/* defaultValue 不匹配任何条目：首帧无选中项，避免 cmdk 挂载时滚动文档 */}
@@ -691,7 +689,7 @@ export default function CommandCalendarExample() {
               style={{ borderColor: 'var(--ds-border-default)' }}
             >
               <CommandInput placeholder="输入组件名快速定位..." />
-              <CommandList label="组件检索结果" className="max-h-[248px]">
+              <CommandList label="组件检索结果" className="max-h-[calc(var(--ds-space-12)*5)]">
                 <CommandEmpty>未找到匹配组件</CommandEmpty>
                 <CommandGroup heading="组合组件">
                   {TABLE_FIXTURES.map((item) => (
@@ -700,7 +698,7 @@ export default function CommandCalendarExample() {
                       className="flex items-center justify-between"
                     >
                       <span>{item.name}</span>
-                      <span className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
+                      <span className="text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
                         {item.category}
                       </span>
                     </CommandItem>
@@ -712,16 +710,16 @@ export default function CommandCalendarExample() {
 
           {/* Right: Calendar */}
           <div
-            className="flex flex-col rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4"
+            className="flex flex-col rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-4)]"
             style={{ borderColor: 'var(--ds-border-default)' }}
           >
-            <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-2 font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
-                <CalendarIcon className="size-3.5" />
+            <div className="mb-[var(--ds-space-2)] flex items-center justify-between gap-[var(--ds-space-2)] text-[length:var(--ds-font-sm)] leading-[1.33]">
+              <span className="inline-flex items-center gap-[var(--ds-space-2)] font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
+                <CalendarIcon className="size-[var(--ds-space-4)]" />
                 <span>Calendar 日期选择</span>
               </span>
               <span
-                className="rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                className="rounded-[var(--ds-radius-pill)] px-[var(--ds-space-3)] py-[var(--ds-space-1)] text-[length:var(--ds-font-xs)] font-medium"
                 style={{
                   backgroundColor: 'var(--ds-surface-pill)',
                   color: 'var(--ds-text-primary)',
@@ -732,7 +730,7 @@ export default function CommandCalendarExample() {
               </span>
             </div>
             <div className="flex flex-1 items-center justify-center">
-              <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-md" />
+              <Calendar mode="single" selected={date} onSelect={setDate} className="rounded-[var(--ds-radius-item)]" />
             </div>
           </div>
         </div>
@@ -790,8 +788,8 @@ export default function IconGalleryExample() {
   );
 }
 
-const overlaySceneClass = 'flex min-h-36 min-w-0 flex-col justify-between gap-4 rounded-(--ds-radius-card) border border-(--ds-border-default) bg-(--ds-surface-soft) p-4';
-const overlayLabelClass = 'text-sm font-semibold text-(--ds-text-primary)';
+const overlaySceneClass = 'flex min-h-[calc(var(--ds-space-12)*3)] min-w-0 flex-col justify-between gap-[var(--ds-space-4)] rounded-(--ds-radius-card) border border-(--ds-border-default) bg-(--ds-surface-soft) p-[var(--ds-space-4)]';
+const overlayLabelClass = 'text-[length:var(--ds-font-body)] leading-[1.43] font-semibold text-(--ds-text-primary)';
 
 function OverlayScenarios() {
   const [noteOpen, setNoteOpen] = useState(false);
@@ -804,32 +802,32 @@ function OverlayScenarios() {
     drawer.entries.find(({ direction }) => direction === drawerDirection) ?? drawer.entries[0];
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-[var(--ds-space-3)] sm:grid-cols-2">
       <div className={overlaySceneClass}>
         <h4 className={overlayLabelClass}>原地变形弹窗</h4>
         <MorphingDialog
           title={dialog.title}
           description={dialog.description}
           icon={
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-(--ds-accent-teal-soft) text-(--ds-text-primary)">
+            <span className="grid size-[var(--ds-space-10)] shrink-0 place-items-center rounded-[var(--ds-radius-control)] bg-(--ds-accent-teal-soft) text-(--ds-text-primary)">
               <IconifyIcon icon="lucide:clipboard-check" width={19} height={19} />
             </span>
           }
           badge={
-            <span className="whitespace-nowrap rounded-full bg-(--ds-surface-pill) px-2 py-1 text-xs text-(--ds-text-subtle)">
+            <span className="whitespace-nowrap rounded-[var(--ds-radius-pill)] bg-(--ds-surface-pill) px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-[length:var(--ds-font-sm)] leading-[1.33] text-(--ds-text-subtle)">
               {dialog.status}
             </span>
           }
         >
-          <dl className="my-5 divide-y divide-(--ds-border-default) rounded-lg border border-(--ds-border-default) bg-(--ds-surface-soft) px-3 text-sm">
+          <dl className="my-[var(--ds-space-5)] divide-y divide-(--ds-border-default) rounded-[var(--ds-radius-control)] border border-(--ds-border-default) bg-(--ds-surface-soft) px-[var(--ds-space-3)] text-[length:var(--ds-font-body)] leading-[1.43]">
             {dialog.details.map(({ label, value }) => (
-              <div key={label} className="flex justify-between gap-3 py-2.5">
+              <div key={label} className="flex justify-between gap-[var(--ds-space-3)] py-[var(--ds-space-3)]">
                 <dt className="text-(--ds-text-muted)">{label}</dt>
                 <dd className="text-right font-medium">{value}</dd>
               </div>
             ))}
           </dl>
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-[var(--ds-space-2)]">
             <DialogClose asChild><Button variant="outline" size="sm">返回</Button></DialogClose>
             <DialogClose asChild>
               <Button size="sm" onClick={() => dsFeedbackToast.success('评审已确认')}>确认评审</Button>
@@ -840,7 +838,7 @@ function OverlayScenarios() {
 
       <div className={overlaySceneClass}>
         <h4 className={overlayLabelClass}>快捷备注</h4>
-        <div className="space-y-2">
+        <div className="space-y-[var(--ds-space-2)]">
           <MorphingPopover
             label={note.label}
             open={noteOpen}
@@ -854,16 +852,16 @@ function OverlayScenarios() {
               setSavedNote(value);
               setNoteOpen(false);
             }}>
-              <label className="block space-y-2 text-sm font-medium">
+              <label className="block space-y-[var(--ds-space-2)] text-[length:var(--ds-font-body)] leading-[1.43] font-medium">
                 <span>备注</span>
                 <Input name="note" required pattern={'.*\\S.*'} maxLength={80} placeholder={note.placeholder} defaultValue={savedNote} />
               </label>
-              <div className="mt-3 flex justify-end">
+              <div className="mt-[var(--ds-space-3)] flex justify-end">
                 <Button type="submit" size="sm">保存</Button>
               </div>
             </form>
           </MorphingPopover>
-          <div role="status" className="wrap-anywhere text-xs text-(--ds-text-muted)">
+          <div role="status" className="wrap-anywhere text-[length:var(--ds-font-sm)] leading-[1.33] text-(--ds-text-muted)">
             {savedNote && <><span className="sr-only">{note.saved} </span>{savedNote}</>}
           </div>
         </div>
@@ -871,9 +869,9 @@ function OverlayScenarios() {
 
       <div className={overlaySceneClass}>
         <h4 className={overlayLabelClass}>手势抽屉</h4>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
           <div
-            className="inline-flex rounded-lg border border-(--ds-border-default) bg-(--ds-surface-card) p-1"
+            className="inline-flex rounded-[var(--ds-radius-control)] border border-(--ds-border-default) bg-(--ds-surface-card) p-[var(--ds-space-1)]"
             role="group"
             aria-label="抽屉方向"
           >
@@ -883,7 +881,7 @@ function OverlayScenarios() {
                 type="button"
                 aria-pressed={drawerDirection === direction}
                 onClick={() => setDrawerDirection(direction)}
-                className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ds-border-focus) ${
+                className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-[length:var(--ds-font-sm)] leading-[1.33] font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ds-border-focus) ${
                   drawerDirection === direction
                     ? 'bg-(--ds-surface-pill) text-(--ds-text-primary)'
                     : 'text-(--ds-text-muted)'
@@ -905,10 +903,10 @@ function OverlayScenarios() {
               </Button>
             }
           >
-            <fieldset className="my-5 space-y-2">
-              <legend className="mb-2 text-sm font-medium">筛选条件</legend>
+            <fieldset className="my-[var(--ds-space-5)] space-y-[var(--ds-space-2)]">
+              <legend className="mb-[var(--ds-space-2)] text-[length:var(--ds-font-body)] leading-[1.43] font-medium">筛选条件</legend>
               {drawer.filters.map((filter) => (
-                <label key={filter} className="flex cursor-pointer items-center gap-2 rounded-lg border border-(--ds-border-default) px-3 py-2.5 text-sm">
+                <label key={filter} className="flex cursor-pointer items-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-control)] border border-(--ds-border-default) px-[var(--ds-space-3)] py-[var(--ds-space-3)] text-[length:var(--ds-font-body)] leading-[1.43]">
                   <Checkbox />{filter}
                 </label>
               ))}
@@ -920,7 +918,7 @@ function OverlayScenarios() {
 
       <div className={overlaySceneClass}>
         <h4 className={overlayLabelClass}>操作菜单与工具提示</h4>
-        <div className="inline-flex w-fit items-center gap-1 rounded-lg border border-(--ds-border-default) bg-(--ds-surface-card) p-1" role="group" aria-label="快捷工具">
+        <div className="inline-flex w-fit items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] border border-(--ds-border-default) bg-(--ds-surface-card) p-[var(--ds-space-1)]" role="group" aria-label="快捷工具">
           {toolbar.map(({ label, icon }) => {
             const selected = selectedTools.includes(label);
             return (
@@ -940,14 +938,14 @@ function OverlayScenarios() {
               </Tooltip>
             );
           })}
-          <div className="mx-0.5 h-5 border-l border-(--ds-border-default)" aria-hidden="true" />
+          <div className="mx-[var(--ds-space-1)] h-[var(--ds-space-5)] border-l border-(--ds-border-default)" aria-hidden="true" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm">
-                <MoreHorizontal aria-hidden="true" className="size-4" />更多
+                <MoreHorizontal aria-hidden="true" className="size-[var(--ds-space-4)]" />更多
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" sideOffset={8} className="w-44">
+            <DropdownMenuContent align="end" sideOffset={8} className="w-[calc(var(--ds-space-12)*4)]">
               <DropdownMenuLabel>文档操作</DropdownMenuLabel>
               {menu.map(({ label, icon, hint, variant }) => (
                 <Fragment key={icon}>

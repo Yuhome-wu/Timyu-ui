@@ -2,10 +2,8 @@ import { useRef, useState } from 'react';
 import { ArrowUpRight, Expand } from 'lucide-react';
 import { Button } from '../../design-system/primitives/index.js';
 import { CASE_SHOWCASE_LIST } from '../../design-system/fixtures/template.fixtures.js';
-import { DOC_SECTIONS } from '../docSections.js';
+import { getSectionTitle } from '../docSections.js';
 import CasePreviewDialog from '../CasePreviewDialog.jsx';
-
-const TEMPLATES_SECTION = DOC_SECTIONS.find((section) => section.id === 'templates');
 
 export default function TemplatesSection() {
   const [previewCase, setPreviewCase] = useState(null);
@@ -24,7 +22,7 @@ export default function TemplatesSection() {
           className="font-bold tracking-tight"
           style={{ fontSize: 'var(--ds-font-metric)' }}
         >
-          {TEMPLATES_SECTION.index}. {TEMPLATES_SECTION.label}
+          {getSectionTitle('templates')}
         </h1>
         {/* AI-NOTE: 每完成新案例在 template.fixtures.js 追加记录与截图封面即可自动上墙 */}
         <span
