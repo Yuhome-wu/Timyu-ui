@@ -103,7 +103,7 @@ export default function StatKpiCardExample() {
       <div
         role="group"
         aria-label="KPI 变体"
-        className="flex w-full flex-col gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)]"
+        className="flex w-full min-w-0 flex-col gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)]"
         style={{ backgroundColor: 'var(--ds-surface-pill)' }}
       >
         {KPI_FIXTURES.map((item, itemIndex) => (
@@ -112,7 +112,7 @@ export default function StatKpiCardExample() {
             type="button"
             aria-pressed={itemIndex === index}
             onClick={() => setIndex(itemIndex)}
-            className="flex w-full items-center justify-between gap-[var(--ds-space-3)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-left text-[length:var(--ds-font-sm)] transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+            className="flex w-full min-w-0 items-center justify-between gap-[var(--ds-space-3)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-left text-[length:var(--ds-font-sm)] leading-[1.33] transition-colors hover:bg-[var(--ds-surface-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer"
             style={{
               color: itemIndex === index ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
               fontWeight: itemIndex === index ? 600 : 500,
@@ -123,7 +123,12 @@ export default function StatKpiCardExample() {
               <IconifyIcon icon={item.iconName} width={16} height={16} aria-hidden="true" />
               <span className="truncate">{item.label}</span>
             </span>
-            <span className="shrink-0 text-[length:var(--ds-font-xs)]">{item.period}</span>
+            <span
+              className="shrink-0 text-[length:var(--ds-font-xs)]"
+              style={{ color: 'var(--ds-text-muted)' }}
+            >
+              {item.period}
+            </span>
           </button>
         ))}
       </div>
@@ -168,7 +173,7 @@ export default function StatKpiCardExample() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setKpiIndex(index)}
-                  className="flex w-full min-w-0 items-center justify-between gap-[var(--ds-space-3)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-left text-[length:var(--ds-font-sm)] leading-[1.33] transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer"
+                  className="flex w-full min-w-0 items-center justify-between gap-[var(--ds-space-3)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-left text-[length:var(--ds-font-sm)] leading-[1.33] transition-colors hover:bg-[var(--ds-surface-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer"
                   style={{
                     color: selected ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
                     fontWeight: selected ? 600 : 500,

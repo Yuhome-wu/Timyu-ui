@@ -184,7 +184,7 @@ export default function MotionSection({ onNavigate }) {
         }
         usage={[
           '套件包含 NumberTicker、BlurFade、MagicCard、BorderBeam、AnimatedCircularProgressBar、RippleButton、AnimatedList、AnimatedThemeToggler。',
-          'MagicCard 内部聚光与 BorderBeam 流光属于可选强调，数据可读性优先，默认关闭。',
+          'MagicCard 的聚光只画在卡片内部、外框恒为中性色；BorderBeam 流光默认关闭，仅在演示强调时开启。',
           'NumberTicker 只在数值首次进入视口时滚动；减少动态时直接呈现终值。',
           'AnimatedThemeToggler 通过 View Transition 扩散切换主题，并记忆用户偏好。',
         ]}

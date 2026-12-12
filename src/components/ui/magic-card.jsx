@@ -4,18 +4,14 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useSpring,
 } from "motion/react"
 
 import { cn } from "@/lib/utils"
+import usePrefersReducedMotion from "@/lib/usePrefersReducedMotion"
 
-function isOrbMode(props) {
-  return props.mode === "orb"
-}
-
-// 内部染色层固定低透明度：只在卡片内部做柔光提示，不参与边框
-const INNER_TINT_OPACITY = 0.18
+// 内圈染色层：只做极淡柔光提示，不参与边框；gradientOpacity=0 时整层不出现
+const INNER_TINT_OPACITY = 0.06
 
 /**
  * 指针聚光卡片：外层边框恒为中性色，聚光与染色只画在边线以内并裁剪到圆角。
@@ -25,9 +21,9 @@ const INNER_TINT_OPACITY = 0.18
  * @param {string} [props.className]
  * @param {number} [props.gradientSize=200] 内部聚光半径（px）
  * @param {string} [props.gradientColor] 内部聚光主色
- * @param {number} [props.gradientOpacity=0.8] 内部聚光不透明度
- * @param {string} [props.gradientFrom] 内部染色起始色
- * @param {string} [props.gradientTo] 内部染色结束色
+ * @param {number} [props.gradientOpacity=0.8] 内部聚光不透明度；为 0 时聚光与内圈柔光都不出现
+ * @param {string} [props.gradientFrom] 内部柔光起始色
+ * @param {string} [props.gradientTo] 内部柔光结束色
  * @param {'gradient' | 'orb'} [props.mode='gradient'] 聚光形态
  * @returns {import('react').JSX.Element}
  */
@@ -36,24 +32,23 @@ export function MagicCard(props) {
     children,
     className,
     gradientSize = 200,
-    gradientColor = "#262626",
+    gradientColor = "var(--ds-surface-hover)",
     gradientOpacity = 0.8,
-    gradientFrom = "#9E7AFF",
-    gradientTo = "#FE8BBB",
+    gradientFrom = "var(--ds-accent-teal)",
+    gradientTo = "var(--ds-accent-gold)",
     mode = "gradient",
+    glowFrom = "var(--ds-accent-coral)",
+    glowTo = "var(--ds-accent-teal)",
+    glowAngle = 90,
+    glowSize = 420,
+    glowBlur = 60,
+    glowOpacity = 0.9,
   } = props
-
-  const glowFrom = isOrbMode(props) ? (props.glowFrom ?? "#ee4f27") : "#ee4f27"
-  const glowTo = isOrbMode(props) ? (props.glowTo ?? "#6b21ef") : "#6b21ef"
-  const glowAngle = isOrbMode(props) ? (props.glowAngle ?? 90) : 90
-  const glowSize = isOrbMode(props) ? (props.glowSize ?? 420) : 420
-  const glowBlur = isOrbMode(props) ? (props.glowBlur ?? 60) : 60
-  const glowOpacity = isOrbMode(props) ? (props.glowOpacity ?? 0.9) : 0.9
 
   const mouseX = useMotionValue(-gradientSize)
   const mouseY = useMotionValue(-gradientSize)
 
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = usePrefersReducedMotion()
   const orbXSpring = useSpring(mouseX, { stiffness: 250, damping: 30, mass: 0.6 })
   const orbYSpring = useSpring(mouseY, { stiffness: 250, damping: 30, mass: 0.6 })
   const orbVisibleSpring = useSpring(0, { stiffness: 300, damping: 35 })
@@ -77,9 +72,12 @@ export function MagicCard(props) {
   const reset = useCallback(
     (reason = "leave") => {
       if (modeRef.current !== "orb") return
-      orbVisible.set(reason === "enter" ? glowOpacityRef.current : 0)
+      const next = reason === "enter" ? glowOpacityRef.current : 0
+      // 两个可见度值同时同步：运行中切换减少动态不会把光晕扔回 0
+      orbVisibleSpring.set(next)
+      orbVisibleInstant.set(next)
     },
-    [orbVisible]
+    [orbVisibleInstant, orbVisibleSpring]
   )
 
   const handlePointerMove = useCallback(
@@ -137,7 +135,7 @@ export function MagicCard(props) {
   return (
     <motion.div
       className={cn(
-        "group relative isolate overflow-hidden rounded-[inherit] border",
+        "group/magic-card relative isolate overflow-hidden rounded-[inherit] border",
         className
       )}
       onPointerMove={handlePointerMove}
@@ -153,7 +151,8 @@ export function MagicCard(props) {
         className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[inherit]"
       >
         {mode === "gradient" && (
-          <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none">
+          // 悬停只认当前卡片自身的 group，外层 group 悬停不误触
+          <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/magic-card:opacity-100 motion-reduce:transition-none">
             <motion.div
               suppressHydrationWarning
               className="absolute inset-0"
@@ -162,7 +161,11 @@ export function MagicCard(props) {
             <motion.div
               suppressHydrationWarning
               className="absolute inset-0"
-              style={{ background: tintBackground, opacity: INNER_TINT_OPACITY }}
+              style={{
+                background: tintBackground,
+                // 聚光关闭时内圈柔光不留任何残留
+                opacity: gradientOpacity > 0 ? INNER_TINT_OPACITY : 0,
+              }}
             />
           </div>
         )}
@@ -178,7 +181,7 @@ export function MagicCard(props) {
               y: orbY,
               translateX: "-50%",
               translateY: "-50%",
-              borderRadius: 9999,
+              borderRadius: "var(--ds-radius-pill)",
               filter: `blur(${glowBlur}px)`,
               opacity: orbVisible,
               background: `linear-gradient(${glowAngle}deg, ${glowFrom}, ${glowTo})`,

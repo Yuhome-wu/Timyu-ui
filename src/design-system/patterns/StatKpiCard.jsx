@@ -149,7 +149,7 @@ export default function StatKpiCard({
 
   return (
     <article
-      className={`rounded-[var(--ds-radius-card)] border transition-[border-color,box-shadow] duration-150 hover:border-[var(--ds-border-hover)] hover:shadow-[var(--ds-shadow-card-hover)] ${className}`}
+      className={`rounded-[var(--ds-radius-card)] border transition-shadow duration-150 hover:shadow-[var(--ds-shadow-card-hover)] ${className}`}
       style={{
         backgroundColor: 'var(--ds-surface-card)',
         borderColor: 'var(--ds-border-default)',
