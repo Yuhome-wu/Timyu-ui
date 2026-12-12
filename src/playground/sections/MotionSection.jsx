@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, Compass, Layers, Palette, RotateCcw, Settings, Sparkles, Wand2 } from 'lucide-react';
 import {
@@ -42,6 +42,24 @@ export default function MotionSection({ onNavigate }) {
   const [bounceSeed, setBounceSeed] = useState(0);
   // 卡组首次扇形入场不自动播放，由用户点击「开始演示」触发
   const [deckStarted, setDeckStarted] = useState(false);
+  const [isDarkTheme, setIsDarkTheme] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
+    const syncTheme = () => setIsDarkTheme(document.documentElement.classList.contains('dark'));
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  // 浅色渐变卡在两种主题下都要深色文字：浅色主题取主文字色，深色主题取反色文字（深色下为近黑）。
+  const pastelInk = isDarkTheme ? 'var(--ds-text-inverse)' : 'var(--ds-text-primary)';
+  const cardSurfaceStyle = (card) =>
+    card.pastel ? { backgroundImage: card.surface } : { backgroundColor: card.surface };
+  const cardInk = (card) => (card.pastel ? pastelInk : 'var(--ds-text-primary)');
 
   // 入场与循环动效默认静止：只有用户点「重播入场」或打开「流光边框」后才播放。
   const entranceOn = replaySeed > 0 && !reducedPreview;
@@ -50,13 +68,13 @@ export default function MotionSection({ onNavigate }) {
       ? { delay, duration: 0.32, offset: 4, blur: '4px' }
       : { duration: 0.01, offset: 0, blur: '0px' };
 
-  // 卡组颜色全部来自 fixtures 中的语义令牌，避免自造色值与渐变
+  // 卡组颜色全部来自 fixtures 中的既有令牌，避免自造色值
   const bounceCardDeck = BOUNCE_CARD_FIXTURES.map((card, index) => ({
     alt: `${card.label} ${card.name}`,
     content: (
       <div
         className="flex h-full w-full flex-col justify-between p-[var(--ds-space-4)]"
-        style={{ backgroundColor: card.surface, color: 'var(--ds-text-primary)' }}
+        style={{ ...cardSurfaceStyle(card), color: cardInk(card) }}
       >
         <div className="flex items-center justify-between">
           <span
@@ -72,14 +90,14 @@ export default function MotionSection({ onNavigate }) {
           <Sparkles
             className="size-[var(--ds-space-4)]"
             aria-hidden="true"
-            style={{ color: 'var(--ds-text-subtle)' }}
+            style={{ color: cardInk(card) }}
           />
         </div>
         <div>
           <p className="text-[length:var(--ds-font-sm)] font-bold tracking-tight">{card.label}</p>
           <p
             className="mt-[var(--ds-space-1)] text-[length:var(--ds-font-xs)]"
-            style={{ color: 'var(--ds-text-muted)' }}
+            style={{ color: cardInk(card), opacity: card.pastel ? 0.72 : 1 }}
           >
             点击翻转
           </p>
@@ -99,13 +117,13 @@ export default function MotionSection({ onNavigate }) {
           <span className="text-[length:var(--ds-font-xs)] font-semibold">{card.label}</span>
           <span
             className="size-[var(--ds-space-4)] shrink-0 rounded-[var(--ds-radius-item)] border"
-            style={{ backgroundColor: card.surface, borderColor: 'var(--ds-border-default)' }}
+            style={{ ...cardSurfaceStyle(card), borderColor: 'var(--ds-border-default)' }}
           />
         </div>
         <div className="space-y-[var(--ds-space-1)]">
           <div
             className="h-[var(--ds-space-2)] w-full rounded-[var(--ds-radius-pill)]"
-            style={{ backgroundColor: card.surface }}
+            style={cardSurfaceStyle(card)}
           />
           <p
             className="break-all text-[length:var(--ds-font-xs)] leading-snug"
@@ -832,7 +850,7 @@ const CARDS = [
     backContent: <div className="flex h-full items-center justify-center">背面二</div>,
   },
   {
-    alt: '暖杏冰蓝',
+    alt: '杏桃冰蓝',
     content: <div className="flex h-full items-center justify-center">正面三</div>,
     backContent: <div className="flex h-full items-center justify-center">背面三</div>,
   },

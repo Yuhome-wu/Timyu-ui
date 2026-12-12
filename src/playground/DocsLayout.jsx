@@ -29,57 +29,36 @@ const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
 
 /**
- * 侧边栏搜索入口：展开态显示「搜索 + Ctrl K」，折叠态退化为带可访问名称的图标按钮。
+ * 侧栏搜索入口：紧凑图标按钮，Tooltip 提示「搜索 Ctrl K」，可访问名称始终明确。
  */
-function SidebarSearchButton({ collapsed, onOpen }) {
+function SidebarSearchIconButton({ onOpen }) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-label={collapsed ? '打开搜索（Ctrl K）' : undefined}
-      title={collapsed ? '搜索（Ctrl K）' : undefined}
-      className={`flex w-full items-center rounded-[var(--ds-radius-inner)] border text-left cursor-pointer transition-colors hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
-      style={{
-        height: 'var(--ds-layout-sidebar-item-height)',
-        borderColor: 'var(--ds-border-default)',
-        backgroundColor: 'var(--ds-surface-soft)',
-        color: 'var(--ds-text-subtle)',
-        fontSize: 'var(--ds-font-sm)',
-        fontWeight: 500,
-      }}
-    >
-      <span
-        className="flex shrink-0 items-center justify-center"
-        style={{ width: 'var(--ds-layout-sidebar-rail)' }}
-      >
-        <Search
-          aria-hidden="true"
-          className="size-[var(--ds-space-4)] shrink-0"
-          strokeWidth={1.7}
-          style={{ color: 'var(--ds-text-muted)' }}
-        />
-      </span>
-      {collapsed ? null : (
-        <>
-          <span className="min-w-0 flex-1 truncate">搜索</span>
-          <kbd
-            className="shrink-0 rounded-[var(--ds-radius-item)] border"
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex shrink-0">
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-label="打开搜索（Ctrl K）"
+            className={`inline-flex shrink-0 items-center justify-center rounded-[var(--ds-radius-item)] cursor-pointer transition-colors hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
             style={{
-              marginRight: 'var(--ds-space-2)',
-              padding: 'var(--ds-space-1)',
-              borderColor: 'var(--ds-border-default)',
-              backgroundColor: 'var(--ds-surface-card)',
+              width: 'var(--ds-space-7)',
+              height: 'var(--ds-space-7)',
               color: 'var(--ds-text-muted)',
-              fontFamily: 'var(--ds-font-mono)',
-              fontSize: 'var(--ds-font-ring)',
-              lineHeight: 1,
             }}
           >
-            Ctrl K
-          </kbd>
-        </>
-      )}
-    </button>
+            <Search
+              aria-hidden="true"
+              className="size-[var(--ds-space-4)] shrink-0"
+              strokeWidth={1.7}
+            />
+          </button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" sideOffset={8} className="pointer-events-none">
+        搜索 Ctrl K
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -285,15 +264,24 @@ export default function DocsLayout({
         className="hidden lg:flex"
         toolbar={
           canSearch
-            ? ({ collapsed: isCollapsed }) => (
-                <SidebarSearchButton collapsed={isCollapsed} onOpen={onOpenSearch} />
-              )
+            ? ({ collapsed: isCollapsed }) =>
+                isCollapsed ? (
+                  <div className="flex w-full items-center">
+                    <span
+                      className="flex shrink-0 items-center justify-center"
+                      style={{ width: 'var(--ds-layout-sidebar-rail)' }}
+                    >
+                      <SidebarSearchIconButton onOpen={onOpenSearch} />
+                    </span>
+                  </div>
+                ) : null
             : undefined
         }
         header={({ collapsed: isCollapsed, toggleCollapsed }) => (
-          <Tooltip open={isCollapsed && brandTipOpen}>
-            <TooltipTrigger asChild>
-              <span className="flex min-w-0 flex-1 items-center">
+          <>
+            <Tooltip open={isCollapsed && brandTipOpen}>
+              <TooltipTrigger asChild>
+                <span className="flex min-w-0 flex-1 items-center pr-[var(--ds-space-1)]">
                 <button
                   type="button"
                   onPointerEnter={() => setBrandTipOpen(true)}
@@ -351,16 +339,6 @@ export default function DocsLayout({
                         {VERSION_BADGE}
                       </span>
                     </div>
-                    <p
-                      className="truncate"
-                      style={{
-                        marginTop: 'var(--ds-space-1)',
-                        fontSize: 'var(--ds-font-xs)',
-                        color: 'var(--ds-text-muted)',
-                      }}
-                    >
-                      Personal UI Library
-                    </p>
                   </div>
                 </button>
               </span>
@@ -368,7 +346,11 @@ export default function DocsLayout({
             <TooltipContent side="right" sideOffset={14} className="pointer-events-none">
               展开侧边栏
             </TooltipContent>
-          </Tooltip>
+            </Tooltip>
+            {canSearch && !isCollapsed ? (
+              <SidebarSearchIconButton onOpen={onOpenSearch} />
+            ) : null}
+          </>
         )}
         footer={({ collapsed: isCollapsed }) => (
           <div className="flex w-full items-center">

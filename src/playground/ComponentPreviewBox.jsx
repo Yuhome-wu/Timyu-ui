@@ -5,7 +5,28 @@ import MorphIcon from '@/components/MorphIcon';
 import { dsFeedbackToast } from '../design-system/patterns/CursorFeedbackToast.jsx';
 
 const TOGGLE_CLASS =
-  'inline-flex h-[var(--ds-space-7)] items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border px-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer';
+  'relative inline-flex h-[var(--ds-space-7)] items-center gap-[var(--ds-space-1)] overflow-hidden rounded-[var(--ds-radius-item)] border px-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer';
+
+/** 两个开关共用的选中态：低对比描边 + 主文字色。 */
+const toggleStyle = (active) => ({
+  borderColor: active ? 'var(--ds-border-hover)' : 'var(--ds-border-default)',
+  backgroundColor: 'var(--ds-surface-card)',
+  color: active ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
+});
+
+/** 选中态薄层：冰青樱粉渐变按令牌透明度叠加，深浅主题都保持文字对比度。 */
+function ToggleSheen({ active }) {
+  return active ? (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0"
+      style={{
+        backgroundImage: 'var(--ds-gradient-aqua-blush)',
+        opacity: 'var(--ds-gradient-active-opacity)',
+      }}
+    />
+  ) : null;
+}
 
 /**
  * 文档示例卡：默认只展示可交互的真实示例，代码与说明按需展开。
@@ -72,10 +93,7 @@ export default function ComponentPreviewBox({
       }}
     >
       {/* Header */}
-      <div
-        className="flex flex-wrap items-center justify-between gap-[var(--ds-space-3)] border-b px-[var(--ds-space-3)] py-[var(--ds-space-3)] sm:px-[var(--ds-space-5)]"
-        style={{ borderColor: 'var(--ds-border-default)' }}
-      >
+      <div className="flex flex-wrap items-center justify-between gap-[var(--ds-space-3)] px-[var(--ds-space-3)] py-[var(--ds-space-3)] sm:px-[var(--ds-space-5)]">
         <h2
           data-doc-heading={docId ? '' : undefined}
           tabIndex={docId ? -1 : undefined}
@@ -95,20 +113,11 @@ export default function ComponentPreviewBox({
               aria-controls={infoId}
               aria-label={`${title}：说明`}
               className={TOGGLE_CLASS}
-              style={{
-                borderColor: showInfo
-                  ? 'var(--ds-border-hover)'
-                  : 'var(--ds-border-default)',
-                backgroundColor: showInfo
-                  ? 'var(--ds-surface-pill)'
-                  : 'var(--ds-surface-card)',
-                color: showInfo
-                  ? 'var(--ds-text-primary)'
-                  : 'var(--ds-text-subtle)',
-              }}
+              style={toggleStyle(showInfo)}
             >
-              <Info className="size-[var(--ds-space-3)]" aria-hidden="true" />
-              <span>说明</span>
+              <ToggleSheen active={showInfo} />
+              <Info className="relative size-[var(--ds-space-3)]" aria-hidden="true" />
+              <span className="relative">说明</span>
             </button>
           ) : null}
           {code ? (
@@ -119,20 +128,11 @@ export default function ComponentPreviewBox({
               aria-controls={codeId}
               aria-label={`${title}：代码`}
               className={TOGGLE_CLASS}
-              style={{
-                borderColor: showCode
-                  ? 'var(--ds-border-hover)'
-                  : 'var(--ds-border-default)',
-                backgroundColor: showCode
-                  ? 'var(--ds-surface-pill)'
-                  : 'var(--ds-surface-card)',
-                color: showCode
-                  ? 'var(--ds-text-primary)'
-                  : 'var(--ds-text-subtle)',
-              }}
+              style={toggleStyle(showCode)}
             >
-              <Code2 className="size-[var(--ds-space-3)]" aria-hidden="true" />
-              <span>代码</span>
+              <ToggleSheen active={showCode} />
+              <Code2 className="relative size-[var(--ds-space-3)]" aria-hidden="true" />
+              <span className="relative">代码</span>
             </button>
           ) : null}
         </div>
@@ -140,7 +140,7 @@ export default function ComponentPreviewBox({
 
       {/* Live Preview Stage */}
       <div
-        className="px-[var(--ds-space-3)] py-[var(--ds-space-4)] sm:px-[var(--ds-space-5)] sm:py-[var(--ds-space-6)]"
+        className="px-[var(--ds-space-3)] py-[var(--ds-space-4)] sm:px-[var(--ds-space-5)] sm:py-[var(--ds-space-5)]"
         style={{ backgroundColor: 'var(--ds-surface-soft)' }}
       >
         {children}
@@ -249,11 +249,8 @@ export default function ComponentPreviewBox({
               type="button"
               onClick={handleCopy}
               aria-label={`${copied ? '已复制' : '复制代码'}：${title}`}
-              className={`${TOGGLE_CLASS} px-[var(--ds-space-2)] py-[var(--ds-space-1)]`}
-              style={{
-                borderColor: 'var(--ds-border-default)',
-                color: 'var(--ds-text-subtle)',
-              }}
+              className={TOGGLE_CLASS}
+              style={toggleStyle(false)}
             >
               <MorphIcon icon={copied ? CheckData : CopyData} size={12} strokeWidth={1.9} />
               <span>{copied ? '已复制' : '复制代码'}</span>
@@ -264,10 +261,9 @@ export default function ComponentPreviewBox({
             tabIndex={0}
             role="region"
             aria-label={`${title} 示例代码`}
-            className="overflow-x-auto rounded-[var(--ds-radius-control)] border p-[var(--ds-space-4)] text-[length:var(--ds-font-sm)] leading-[1.6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]"
+            className="overflow-x-auto rounded-[var(--ds-radius-control)] p-[var(--ds-space-4)] text-[length:var(--ds-font-sm)] leading-[1.6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]"
             style={{
               backgroundColor: 'var(--ds-surface-soft)',
-              borderColor: 'var(--ds-border-default)',
               color: 'var(--ds-text-primary)',
               fontFamily: 'var(--ds-font-mono)',
             }}

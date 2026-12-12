@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { PanelLeftClose } from 'lucide';
 import MorphIcon from '@/components/MorphIcon';
 import {
@@ -11,7 +11,18 @@ import {
 const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
 
-function SidebarNavItem({ item, isActive, collapsed, labelStyle, onSelect }) {
+/** 选中底短促滑行：只表达「当前位置变了」，不做持续循环。 */
+const ACTIVE_PILL_TRANSITION = { type: 'spring', stiffness: 420, damping: 34, mass: 0.4 };
+
+function SidebarNavItem({
+  item,
+  isActive,
+  collapsed,
+  labelStyle,
+  layoutScope,
+  reducedMotion,
+  onSelect,
+}) {
   const Icon = item.icon;
 
   const itemNode = (
@@ -20,26 +31,49 @@ function SidebarNavItem({ item, isActive, collapsed, labelStyle, onSelect }) {
       onClick={() => onSelect?.(item.id)}
       aria-current={isActive ? 'page' : undefined}
       aria-label={collapsed ? item.label : undefined}
-      className={`relative flex w-full items-center overflow-hidden rounded-[var(--ds-radius-inner)] text-left cursor-pointer transition-colors hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
+      className={`group relative flex w-full items-center overflow-hidden rounded-[var(--ds-radius-inner)] text-left cursor-pointer ${FOCUS_RING_CLASS}`}
       style={{
         height: 'var(--ds-layout-sidebar-item-height)',
-        backgroundColor: isActive ? 'var(--ds-surface-option-active)' : undefined,
         color: isActive ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
         fontSize: 'var(--ds-font-sm)',
         fontWeight: isActive ? 600 : 500,
       }}
     >
-      {isActive ? (
+      {/* 悬停：薄荷晴空渐变淡入，图标与文字都不位移 */}
+      {isActive ? null : (
         <span
           aria-hidden="true"
-          className="absolute top-1/2 -translate-y-1/2 rounded-[var(--ds-radius-pill)]"
-          style={{
-            left: 'var(--ds-space-1)',
-            width: 'var(--ds-space-1)',
-            height: 'var(--ds-space-4)',
-            backgroundColor: 'var(--ds-text-primary)',
-          }}
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-[var(--ds-duration-fast)] ease-out group-hover:opacity-[var(--ds-gradient-hover-opacity)]"
+          style={{ backgroundImage: 'var(--ds-gradient-mint-sky)' }}
         />
+      )}
+
+      {/* 选中：共享布局渐变底 + 低对比描边 + 清晰选中标记 */}
+      {isActive ? (
+        <motion.span
+          aria-hidden="true"
+          layoutId={`${layoutScope}-active-pill`}
+          transition={reducedMotion ? { duration: 0 } : ACTIVE_PILL_TRANSITION}
+          className="pointer-events-none absolute inset-0 overflow-hidden rounded-[var(--ds-radius-inner)] border"
+          style={{ borderColor: 'var(--ds-border-default)' }}
+        >
+          <span
+            className="absolute inset-0"
+            style={{
+              backgroundImage: 'var(--ds-gradient-mint-sky)',
+              opacity: 'var(--ds-gradient-active-opacity)',
+            }}
+          />
+          <span
+            className="absolute top-1/2 -translate-y-1/2 rounded-[var(--ds-radius-pill)]"
+            style={{
+              left: 'var(--ds-space-1)',
+              width: 'var(--ds-space-1)',
+              height: 'var(--ds-space-4)',
+              backgroundImage: 'var(--ds-gradient-mint-sky)',
+            }}
+          />
+        </motion.span>
       ) : null}
 
       {/* Fixed 46px left rail keeps icons at the same x in expanded and collapsed states */}
@@ -96,9 +130,10 @@ function SidebarNavItem({ item, isActive, collapsed, labelStyle, onSelect }) {
 }
 
 /**
- * Reusable sidebar shell: solid card surface, anchored 46px icon rail (0px X/Y icon shift between
- * expanded and collapsed), solid active marker, visible keyboard focus ring, and a single-row
- * fixed-height header/footer. Width glides on collapse; collapsed labels fall back to tooltips.
+ * Reusable sidebar shell: lightly frosted surface, anchored 46px icon rail (0px X/Y icon shift between
+ * expanded and collapsed), soft gradient hover sheen with a shared-layout active pill, visible keyboard
+ * focus ring, and a single-row fixed-height header/footer. Width glides on collapse; collapsed labels
+ * fall back to tooltips.
  *
  * @param {Object} props
  * @param {Array<{ label: string, items: Array<{ id: string, label: string, badge?: string, icon?: import('react').ComponentType<any> }> }>} props.groups
@@ -185,7 +220,7 @@ export default function FloatingSidebar({
   return (
     <aside
       data-layout-scope={layoutScope}
-      className={`flex flex-col overflow-hidden rounded-[var(--ds-radius-shell)] border ${positionClass} ${
+      className={`flex flex-col overflow-hidden rounded-[var(--ds-radius-shell)] border backdrop-blur-md ${positionClass} ${
         collapsed
           ? 'w-[var(--ds-layout-sidebar-collapsed-width)]'
           : 'w-[var(--ds-layout-sidebar-width)]'
@@ -193,7 +228,7 @@ export default function FloatingSidebar({
       style={{
         zIndex: mode === 'fixed' ? 'var(--ds-z-sticky)' : undefined,
         borderColor: 'var(--ds-border-default)',
-        backgroundColor: 'var(--ds-surface-card)',
+        backgroundColor: 'var(--ds-surface-glass)',
         color: 'var(--ds-text-primary)',
         fontFamily: 'var(--ds-font-sans)',
         transition: reducedMotion ? 'none' : 'width var(--ds-duration-normal) ease-out',
@@ -297,6 +332,8 @@ export default function FloatingSidebar({
                     isActive={item.id === activeId}
                     collapsed={collapsed}
                     labelStyle={fadeStyle}
+                    layoutScope={layoutScope}
+                    reducedMotion={reducedMotion}
                     onSelect={onSelect}
                   />
                 ))}

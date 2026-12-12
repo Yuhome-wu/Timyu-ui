@@ -206,15 +206,16 @@ export const ICONIFY_GALLERY_FIXTURES = [
 ];
 
 /**
- * BounceCards 演示卡组：只使用语义令牌的实色表面与文字，不含自造色值或渐变。
- * @type {Array<{ id: string, label: string, name: string, token: string, surface: string }>}
+ * BounceCards 演示卡组：四组 Pastel Aurora 渐变 + 一张中性卡，全部引用既有令牌，不含自造色值。
+ * `pastel` 标记浅色渐变卡：深浅主题下都必须在浅底上使用深色文字。
+ * @type {Array<{ id: string, label: string, name: string, token: string, surface: string, pastel: boolean }>}
  */
 export const BOUNCE_CARD_FIXTURES = [
-  { id: 'teal', label: '青绿', name: 'Teal', token: '--ds-accent-teal-soft', surface: 'var(--ds-accent-teal-soft)' },
-  { id: 'coral', label: '珊瑚', name: 'Coral', token: '--ds-accent-coral-soft', surface: 'var(--ds-accent-coral-soft)' },
-  { id: 'gold', label: '琥珀', name: 'Gold', token: '--ds-accent-gold-soft', surface: 'var(--ds-accent-gold-soft)' },
-  { id: 'blue', label: '青蓝', name: 'Blue', token: '--ds-accent-blue-soft', surface: 'var(--ds-accent-blue-soft)' },
-  { id: 'neutral', label: '中性', name: 'Neutral', token: '--ds-surface-pill', surface: 'var(--ds-surface-pill)' },
+  { id: 'mist-peach', label: '雾紫蜜桃', name: 'Mist Peach', token: '--ds-gradient-mist-peach', surface: 'var(--ds-gradient-mist-peach)', pastel: true },
+  { id: 'mint-sky', label: '薄荷晴空', name: 'Mint Sky', token: '--ds-gradient-mint-sky', surface: 'var(--ds-gradient-mint-sky)', pastel: true },
+  { id: 'aqua-blush', label: '冰青樱粉', name: 'Aqua Blush', token: '--ds-gradient-aqua-blush', surface: 'var(--ds-gradient-aqua-blush)', pastel: true },
+  { id: 'apricot-ice', label: '杏桃冰蓝', name: 'Apricot Ice', token: '--ds-gradient-apricot-ice', surface: 'var(--ds-gradient-apricot-ice)', pastel: true },
+  { id: 'neutral', label: '中性', name: 'Neutral', token: '--ds-surface-pill', surface: 'var(--ds-surface-pill)', pastel: false },
 ];
 
 export const MOTION_FEED_FIXTURES = [
