@@ -30,6 +30,9 @@
   --ds-surface-glass: rgba(248, 249, 250, 0.88);
   --ds-surface-glass-card: rgba(255, 255, 255, 0.82);
 
+  /* Overlay */
+  --ds-overlay-scrim: rgba(24, 24, 27, 0.45);
+
   /* Text */
   --ds-text-primary: #18181b;
   --ds-text-muted: #68686f;
@@ -168,6 +171,9 @@
   --ds-surface-option-active: #2e2e33;
   --ds-surface-glass: rgba(24, 24, 27, 0.86);
   --ds-surface-glass-card: rgba(18, 18, 21, 0.82);
+
+  /* Overlay */
+  --ds-overlay-scrim: rgba(9, 9, 11, 0.7);
 
   /* Text */
   --ds-text-primary: #fafafa;

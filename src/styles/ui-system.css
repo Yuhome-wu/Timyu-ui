@@ -107,14 +107,13 @@
 @layer components {
   .ds-overlay-surface {
     border-color: var(--ds-border-default);
-    background-color: color-mix(in srgb, var(--ds-surface-card) 92%, transparent);
+    background-color: var(--ds-surface-card);
     color: var(--ds-text-primary);
     box-shadow: var(--ds-shadow-popover);
-    @apply backdrop-blur-md;
   }
 
   .ds-overlay-scrim {
-    @apply bg-white/75 backdrop-blur-xs dark:bg-black/55;
+    background-color: var(--ds-overlay-scrim);
   }
 
   .ds-overlay-close {
@@ -198,7 +197,7 @@
   }
 
   .ds-tooltip-arrow {
-    fill: color-mix(in srgb, var(--ds-surface-card) 92%, transparent);
+    fill: var(--ds-surface-card);
   }
 }
 

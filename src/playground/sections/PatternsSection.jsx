@@ -23,13 +23,16 @@ import {
   SEARCHABLE_SELECT_FIXTURES,
 } from '../../design-system/fixtures/components.fixtures.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
+import { DOC_SECTIONS } from '../docSections.js';
+
+const PATTERNS_SECTION = DOC_SECTIONS.find((section) => section.id === 'patterns');
 
 export default function PatternsSection({ onNavigate }) {
   const [useSpotlight, setUseSpotlight] = useState(false);
   const [useTicker, setUseTicker] = useState(false);
   const [kpiIndex, setKpiIndex] = useState(0);
   const [rowDensity, setRowDensity] = useState('compact');
-  const [useAnimList, setUseAnimList] = useState(true);
+  const [useAnimList, setUseAnimList] = useState(false);
   const [favoriteAnimal, setFavoriteAnimal] = useState('');
   const [demoNavId, setDemoNavId] = useState('overview');
   const [demoCollapsed, setDemoCollapsed] = useState(false);
@@ -54,7 +57,9 @@ export default function PatternsSection({ onNavigate }) {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">07. 组合组件</h1>
+      <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
+        {PATTERNS_SECTION.index}. {PATTERNS_SECTION.label}
+      </h1>
 
       {/* 1. StatKpiCard */}
       <ComponentPreviewBox
@@ -337,8 +342,8 @@ export default function NotificationExample() {
   );
 }`}
         >
-          <div className="flex h-full min-h-[250px] flex-col justify-center gap-4 rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-5" style={{ borderColor: 'var(--ds-border-default)' }}>
-            <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--ds-border-default)' }}>
+          <div className="flex flex-col justify-center gap-[var(--ds-space-4)]">
+            <div className="flex items-center justify-between border-b pb-[var(--ds-space-4)]" style={{ borderColor: 'var(--ds-border-default)' }}>
               <span className="text-xs font-semibold">顶部通知中心入口</span>
               <NotificationPopover
                 items={NOTIFICATION_FIXTURES}
@@ -429,7 +434,7 @@ export default function SearchableSelectExample() {
   );
 }`}
         >
-          <div className="mx-auto min-h-[340px] w-full max-w-[340px]">
+          <div className="w-full max-w-[var(--ds-layout-sidebar-width)]">
             <SearchableSelect
               label={SEARCHABLE_SELECT_FIXTURES.label}
               placeholder={SEARCHABLE_SELECT_FIXTURES.placeholder}
@@ -477,7 +482,7 @@ export default function CommandComboboxExample() {
   );
 }`}
         >
-          <div className="mx-auto min-h-[340px] w-full max-w-[340px] pt-7">
+          <div className="w-full max-w-[var(--ds-layout-sidebar-width)]">
             {/* 本页演示不再自行绑定全局快捷键，统一搜索由后续阶段接入 */}
             <CommandCombobox
               groups={COMMAND_SEARCH_FIXTURES}

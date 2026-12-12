@@ -62,6 +62,9 @@ import {
 } from '../../design-system/fixtures/components.fixtures.js';
 import { MorphingDialog, MorphingPopover, SpringDrawer, dsFeedbackToast } from '../../design-system/patterns/index.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
+import { DOC_SECTIONS } from '../docSections.js';
+
+const PRIMITIVES_SECTION = DOC_SECTIONS.find((section) => section.id === 'primitives');
 
 export default function PrimitivesSection() {
   const [disabled, setDisabled] = useState(false);
@@ -80,7 +83,9 @@ export default function PrimitivesSection() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-bold tracking-tight">06. 基础组件</h1>
+      <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
+        {PRIMITIVES_SECTION.index}. {PRIMITIVES_SECTION.label}
+      </h1>
 
       {/* 1. Buttons & Form Controls */}
       <ComponentPreviewBox
@@ -412,18 +417,24 @@ export default function FeedbackExample() {
   );
 }`}
       >
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-[var(--ds-space-4)] lg:grid-cols-2">
           {/* Left: Tabs + Slider + Progress */}
           <div
-            className="rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-5"
+            className="rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-3)] sm:p-[var(--ds-space-5)]"
             style={{ borderColor: 'var(--ds-border-default)' }}
           >
-            <Tabs defaultValue="meter" className="space-y-4">
+            <Tabs defaultValue="meter" className="space-y-[var(--ds-space-4)]">
               <TabsList className="w-full">
-                <TabsTrigger value="meter" className="flex-1 text-xs">
+                <TabsTrigger
+                  value="meter"
+                  className="flex-1 px-[var(--ds-space-1)] text-[length:var(--ds-font-sm)] sm:px-[var(--ds-space-2)]"
+                >
                   Slider &amp; Progress
                 </TabsTrigger>
-                <TabsTrigger value="skeleton" className="flex-1 text-xs">
+                <TabsTrigger
+                  value="skeleton"
+                  className="flex-1 px-[var(--ds-space-1)] text-[length:var(--ds-font-sm)] sm:px-[var(--ds-space-2)]"
+                >
                   Skeleton 骨架屏
                 </TabsTrigger>
               </TabsList>
@@ -759,16 +770,16 @@ export default function IconGalleryExample() {
   );
 }`}
       >
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-[var(--ds-space-3)] sm:grid-cols-5">
           {ICONIFY_GALLERY_FIXTURES.map((item) => (
             <button
               key={item.name}
               type="button"
-              className="flex flex-col items-center justify-center gap-1.5 rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-card)] p-3.5 text-center transition-[transform,background-color,border-color] duration-150 hover:-translate-y-0.5 hover:border-[var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+              className="flex flex-col items-center justify-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-3)] text-center transition-colors duration-150 hover:border-[var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] cursor-pointer"
               style={{ borderColor: 'var(--ds-border-default)' }}
             >
               <IconifyIcon icon={item.name} width={20} height={20} />
-              <span className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
+              <span className="text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
                 {item.label}
               </span>
             </button>
@@ -787,6 +798,10 @@ function OverlayScenarios() {
   const [savedNote, setSavedNote] = useState('');
   const [selectedTools, setSelectedTools] = useState([]);
   const { dialog, note, drawer, menu, toolbar } = OVERLAY_FIXTURES;
+  // 两个方向共用一个抽屉实例：切换方向时重挂载，避免同屏重复挂载浮层。
+  const [drawerDirection, setDrawerDirection] = useState(drawer.entries[0].direction);
+  const activeDrawer =
+    drawer.entries.find(({ direction }) => direction === drawerDirection) ?? drawer.entries[0];
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
@@ -856,31 +871,50 @@ function OverlayScenarios() {
 
       <div className={overlaySceneClass}>
         <h4 className={overlayLabelClass}>手势抽屉</h4>
-        <div className="flex flex-wrap gap-2">
-          {drawer.entries.map(({ direction, label, icon, gesture }) => (
-            <SpringDrawer
-              key={direction}
-              direction={direction}
-              title={label}
-              description={gesture}
-              trigger={
-                <Button variant="outline" size="sm">
-                  <IconifyIcon icon={icon} width={16} height={16} />
-                  {label}
-                </Button>
-              }
-            >
-              <fieldset className="my-5 space-y-2">
-                <legend className="mb-2 text-sm font-medium">筛选条件</legend>
-                {drawer.filters.map((filter) => (
-                  <label key={filter} className="flex cursor-pointer items-center gap-2 rounded-lg border border-(--ds-border-default) px-3 py-2.5 text-sm">
-                    <Checkbox />{filter}
-                  </label>
-                ))}
-              </fieldset>
-              <DialogClose asChild><Button size="sm">完成</Button></DialogClose>
-            </SpringDrawer>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="inline-flex rounded-lg border border-(--ds-border-default) bg-(--ds-surface-card) p-1"
+            role="group"
+            aria-label="抽屉方向"
+          >
+            {drawer.entries.map(({ direction, label }) => (
+              <button
+                key={direction}
+                type="button"
+                aria-pressed={drawerDirection === direction}
+                onClick={() => setDrawerDirection(direction)}
+                className={`rounded-md px-2 py-1 text-xs font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ds-border-focus) ${
+                  drawerDirection === direction
+                    ? 'bg-(--ds-surface-pill) text-(--ds-text-primary)'
+                    : 'text-(--ds-text-muted)'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <SpringDrawer
+            key={drawerDirection}
+            direction={drawerDirection}
+            title={activeDrawer.label}
+            description={activeDrawer.gesture}
+            trigger={
+              <Button variant="outline" size="sm">
+                <IconifyIcon icon={activeDrawer.icon} width={16} height={16} />
+                打开{activeDrawer.label}
+              </Button>
+            }
+          >
+            <fieldset className="my-5 space-y-2">
+              <legend className="mb-2 text-sm font-medium">筛选条件</legend>
+              {drawer.filters.map((filter) => (
+                <label key={filter} className="flex cursor-pointer items-center gap-2 rounded-lg border border-(--ds-border-default) px-3 py-2.5 text-sm">
+                  <Checkbox />{filter}
+                </label>
+              ))}
+            </fieldset>
+            <DialogClose asChild><Button size="sm">完成</Button></DialogClose>
+          </SpringDrawer>
         </div>
       </div>
 
