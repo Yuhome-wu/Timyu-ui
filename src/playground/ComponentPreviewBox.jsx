@@ -5,28 +5,14 @@ import MorphIcon from '@/components/MorphIcon';
 import { dsFeedbackToast } from '../design-system/patterns/CursorFeedbackToast.jsx';
 
 const TOGGLE_CLASS =
-  'relative inline-flex h-[var(--ds-space-7)] items-center gap-[var(--ds-space-1)] overflow-hidden rounded-[var(--ds-radius-item)] border px-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer';
+  'inline-flex h-[var(--ds-space-7)] items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border border-[color:var(--ds-border-default)] bg-[var(--ds-surface-card)] px-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] font-medium text-[color:var(--ds-text-subtle)] transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer';
 
-/** 两个开关共用的选中态：低对比描边 + 主文字色。 */
+/** 两个开关共用的选中态：中性实色填充 + 主文字色 + 加粗，不叠加任何渐变。 */
 const toggleStyle = (active) => ({
-  borderColor: active ? 'var(--ds-border-hover)' : 'var(--ds-border-default)',
-  backgroundColor: 'var(--ds-surface-card)',
-  color: active ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
+  color: active ? 'var(--ds-text-primary)' : undefined,
+  fontWeight: active ? 600 : undefined,
+  ...(active ? { backgroundColor: 'var(--ds-surface-option-active)' } : null),
 });
-
-/** 选中态薄层：冰青樱粉渐变按令牌透明度叠加，深浅主题都保持文字对比度。 */
-function ToggleSheen({ active }) {
-  return active ? (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0"
-      style={{
-        backgroundImage: 'var(--ds-gradient-aqua-blush)',
-        opacity: 'var(--ds-gradient-active-opacity)',
-      }}
-    />
-  ) : null;
-}
 
 /**
  * 文档示例卡：默认只展示可交互的真实示例，代码与说明按需展开。
@@ -115,9 +101,8 @@ export default function ComponentPreviewBox({
               className={TOGGLE_CLASS}
               style={toggleStyle(showInfo)}
             >
-              <ToggleSheen active={showInfo} />
-              <Info className="relative size-[var(--ds-space-3)]" aria-hidden="true" />
-              <span className="relative">说明</span>
+              <Info className="size-[var(--ds-space-3)]" aria-hidden="true" />
+              <span>说明</span>
             </button>
           ) : null}
           {code ? (
@@ -130,9 +115,8 @@ export default function ComponentPreviewBox({
               className={TOGGLE_CLASS}
               style={toggleStyle(showCode)}
             >
-              <ToggleSheen active={showCode} />
-              <Code2 className="relative size-[var(--ds-space-3)]" aria-hidden="true" />
-              <span className="relative">代码</span>
+              <Code2 className="size-[var(--ds-space-3)]" aria-hidden="true" />
+              <span>代码</span>
             </button>
           ) : null}
         </div>
@@ -146,13 +130,12 @@ export default function ComponentPreviewBox({
         {children}
       </div>
 
-      {/* 说明抽屉：常驻以保持 aria-controls 目标存在，折叠时 hidden */}
+      {/* 说明抽屉：常驻以保持 aria-controls 目标存在，折叠时 hidden；与舞台靠底色区分，不重复描边 */}
       {hasInfo ? (
         <div
           id={infoId}
           hidden={!showInfo}
-          className="border-t px-[var(--ds-space-3)] py-[var(--ds-space-4)] sm:px-[var(--ds-space-5)]"
-          style={{ borderColor: 'var(--ds-border-default)' }}
+          className="px-[var(--ds-space-3)] py-[var(--ds-space-4)] sm:px-[var(--ds-space-5)]"
         >
           <div className="grid gap-[var(--ds-space-4)] md:grid-cols-2">
             {usage.length > 0 ? (

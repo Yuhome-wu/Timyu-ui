@@ -67,7 +67,7 @@ export default function PatternsSection({ onNavigate }) {
           <div className="flex flex-wrap items-center gap-[var(--ds-space-3)] text-[length:var(--ds-font-xs)]">
             <label className="inline-flex items-center gap-[var(--ds-space-2)] cursor-pointer">
               <Switch checked={useSpotlight} onCheckedChange={setUseSpotlight} />
-              <span style={{ color: 'var(--ds-text-muted)' }}>聚光边框</span>
+              <span style={{ color: 'var(--ds-text-muted)' }}>内部聚光</span>
             </label>
             <label className="inline-flex items-center gap-[var(--ds-space-2)] cursor-pointer">
               <Switch checked={useTicker} onCheckedChange={setUseTicker} />
@@ -77,7 +77,7 @@ export default function PatternsSection({ onNavigate }) {
         }
         usage={[
           '一屏只渲染一个 KPI 摘要实例，其余数值交给 MetricListRow，避免重复卡片堆叠。',
-          '聚光边框与滚动数字是可选变体，数据类页面默认关闭，仅在演示或强调单指标时开启。',
+          '内部聚光与滚动数字是可选变体，数据类页面默认关闭，仅在演示或强调单指标时开启。',
         ]}
         a11y={[
           '变体切换按钮用 aria-pressed 暴露当前选择，切换后焦点留在按钮上。',
@@ -86,10 +86,10 @@ export default function PatternsSection({ onNavigate }) {
         params={[
           { param: 'tone', value: 'coral | teal | blue | gold | neutral', note: '语义色调' },
           { param: 'animated', value: 'boolean', note: '数字滚动，减少动态时直接呈现终值' },
-          { param: 'spotlight', value: 'boolean', note: '可选聚光强调，默认关闭' },
+          { param: 'spotlight', value: 'boolean', note: '可选卡片内部聚光，默认关闭；边框保持中性' },
         ]}
         code={`import { useState } from 'react';
-import { Button, IconifyIcon, Switch } from '@/design-system/primitives';
+import { IconifyIcon, Switch } from '@/design-system/primitives';
 import { StatKpiCard } from '@/design-system/patterns';
 import { KPI_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
 
@@ -99,26 +99,36 @@ export default function StatKpiCardExample() {
   const kpi = KPI_FIXTURES[index];
 
   return (
-    <div className="flex flex-col gap-[var(--ds-space-3)]">
-      <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
+    <div className="grid w-full gap-[var(--ds-space-5)] lg:grid-cols-2 lg:items-center">
+      <div
+        role="group"
+        aria-label="KPI 变体"
+        className="flex w-full flex-col gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)]"
+        style={{ backgroundColor: 'var(--ds-surface-pill)' }}
+      >
         {KPI_FIXTURES.map((item, itemIndex) => (
-          <Button
+          <button
             key={item.id}
-            size="sm"
-            variant={itemIndex === index ? 'secondary' : 'outline'}
+            type="button"
             aria-pressed={itemIndex === index}
             onClick={() => setIndex(itemIndex)}
+            className="flex w-full items-center justify-between gap-[var(--ds-space-3)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-left text-[length:var(--ds-font-sm)] transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+            style={{
+              color: itemIndex === index ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
+              fontWeight: itemIndex === index ? 600 : 500,
+              ...(itemIndex === index ? { backgroundColor: 'var(--ds-surface-card)' } : null),
+            }}
           >
-            {item.label}
-          </Button>
+            <span className="flex min-w-0 items-center gap-[var(--ds-space-2)]">
+              <IconifyIcon icon={item.iconName} width={16} height={16} aria-hidden="true" />
+              <span className="truncate">{item.label}</span>
+            </span>
+            <span className="shrink-0 text-[length:var(--ds-font-xs)]">{item.period}</span>
+          </button>
         ))}
-        <label className="flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-xs)]">
-          <Switch checked={spotlight} onCheckedChange={setSpotlight} />
-          <span>聚光边框</span>
-        </label>
       </div>
 
-      <div className="max-w-[var(--ds-layout-sidebar-width)]">
+      <div className="w-full min-w-0">
         <StatKpiCard
           key={kpi.id}
           tone={kpi.tone}
@@ -133,26 +143,54 @@ export default function StatKpiCardExample() {
           trend={kpi.trend}
         />
       </div>
+
+      <label className="flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] lg:col-span-2 cursor-pointer">
+        <Switch checked={spotlight} onCheckedChange={setSpotlight} />
+        <span>内部聚光</span>
+      </label>
     </div>
   );
 }`}
       >
-        <div className="flex flex-col gap-[var(--ds-space-4)]">
-          {/* 首屏只保留单实例，其余 KPI 用按钮切换预览（真实名称，中文文案） */}
-          <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
-            {KPI_FIXTURES.map((kpi, index) => (
-              <Button
-                key={kpi.id}
-                size="sm"
-                variant={index === kpiIndex ? 'secondary' : 'outline'}
-                aria-pressed={index === kpiIndex}
-                onClick={() => setKpiIndex(index)}
-              >
-                {kpi.label}
-              </Button>
-            ))}
+        <div className="grid w-full gap-[var(--ds-space-5)] lg:grid-cols-2 lg:items-center">
+          {/* 轻量纵向选择区：四个变体各占一行，与唯一 KPI 实例左右并排 */}
+          <div
+            role="group"
+            aria-label="KPI 变体"
+            className="flex w-full min-w-0 flex-col gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)]"
+            style={{ backgroundColor: 'var(--ds-surface-pill)' }}
+          >
+            {KPI_FIXTURES.map((kpi, index) => {
+              const selected = index === kpiIndex;
+              return (
+                <button
+                  key={kpi.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setKpiIndex(index)}
+                  className="flex w-full min-w-0 items-center justify-between gap-[var(--ds-space-3)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-left text-[length:var(--ds-font-sm)] leading-[1.33] transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer"
+                  style={{
+                    color: selected ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
+                    fontWeight: selected ? 600 : 500,
+                    ...(selected ? { backgroundColor: 'var(--ds-surface-card)' } : null),
+                  }}
+                >
+                  <span className="flex min-w-0 items-center gap-[var(--ds-space-2)]">
+                    <IconifyIcon icon={kpi.iconName} width={16} height={16} aria-hidden="true" />
+                    <span className="truncate">{kpi.label}</span>
+                  </span>
+                  <span
+                    className="shrink-0 text-[length:var(--ds-font-xs)]"
+                    style={{ color: 'var(--ds-text-muted)' }}
+                  >
+                    {kpi.period}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <div className="max-w-[var(--ds-layout-sidebar-width)]">
+
+          <div className="w-full min-w-0">
             <StatKpiCard
               key={`${KPI_FIXTURES[kpiIndex].id}-${useTicker}`}
               tone={KPI_FIXTURES[kpiIndex].tone}
@@ -432,7 +470,7 @@ export default function SearchableSelectExample() {
   );
 }`}
         >
-          <div className="w-full max-w-[var(--ds-layout-sidebar-width)]">
+          <div className="w-full min-w-0">
             <SearchableSelect
               label={SEARCHABLE_SELECT_FIXTURES.label}
               placeholder={SEARCHABLE_SELECT_FIXTURES.placeholder}
@@ -480,7 +518,7 @@ export default function CommandComboboxExample() {
   );
 }`}
         >
-          <div className="w-full max-w-[var(--ds-layout-sidebar-width)]">
+          <div className="w-full min-w-0">
             {/* 本页演示不再自行绑定全局快捷键，统一搜索由后续阶段接入 */}
             <CommandCombobox
               groups={COMMAND_SEARCH_FIXTURES}

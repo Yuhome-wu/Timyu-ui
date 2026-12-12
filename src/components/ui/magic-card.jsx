@@ -4,6 +4,7 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
+  useReducedMotion,
   useSpring,
 } from "motion/react"
 
@@ -13,6 +14,23 @@ function isOrbMode(props) {
   return props.mode === "orb"
 }
 
+// 内部染色层固定低透明度：只在卡片内部做柔光提示，不参与边框
+const INNER_TINT_OPACITY = 0.18
+
+/**
+ * 指针聚光卡片：外层边框恒为中性色，聚光与染色只画在边线以内并裁剪到圆角。
+ *
+ * @param {Object} props
+ * @param {import('react').ReactNode} props.children
+ * @param {string} [props.className]
+ * @param {number} [props.gradientSize=200] 内部聚光半径（px）
+ * @param {string} [props.gradientColor] 内部聚光主色
+ * @param {number} [props.gradientOpacity=0.8] 内部聚光不透明度
+ * @param {string} [props.gradientFrom] 内部染色起始色
+ * @param {string} [props.gradientTo] 内部染色结束色
+ * @param {'gradient' | 'orb'} [props.mode='gradient'] 聚光形态
+ * @returns {import('react').JSX.Element}
+ */
 export function MagicCard(props) {
   const {
     children,
@@ -35,13 +53,18 @@ export function MagicCard(props) {
   const mouseX = useMotionValue(-gradientSize)
   const mouseY = useMotionValue(-gradientSize)
 
-  const orbX = useSpring(mouseX, { stiffness: 250, damping: 30, mass: 0.6 })
-  const orbY = useSpring(mouseY, { stiffness: 250, damping: 30, mass: 0.6 })
-  const orbVisible = useSpring(0, { stiffness: 300, damping: 35 })
+  const reduceMotion = useReducedMotion()
+  const orbXSpring = useSpring(mouseX, { stiffness: 250, damping: 30, mass: 0.6 })
+  const orbYSpring = useSpring(mouseY, { stiffness: 250, damping: 30, mass: 0.6 })
+  const orbVisibleSpring = useSpring(0, { stiffness: 300, damping: 35 })
+  const orbVisibleInstant = useMotionValue(0)
+
+  const orbX = reduceMotion ? mouseX : orbXSpring
+  const orbY = reduceMotion ? mouseY : orbYSpring
+  const orbVisible = reduceMotion ? orbVisibleInstant : orbVisibleSpring
 
   const modeRef = useRef(mode)
   const glowOpacityRef = useRef(glowOpacity)
-  const gradientSizeRef = useRef(gradientSize)
 
   useEffect(() => {
     modeRef.current = mode
@@ -51,25 +74,12 @@ export function MagicCard(props) {
     glowOpacityRef.current = glowOpacity
   }, [glowOpacity])
 
-  useEffect(() => {
-    gradientSizeRef.current = gradientSize
-  }, [gradientSize])
-
   const reset = useCallback(
     (reason = "leave") => {
-      const currentMode = modeRef.current
-
-      if (currentMode === "orb") {
-        if (reason === "enter") orbVisible.set(glowOpacityRef.current)
-        else orbVisible.set(0)
-        return
-      }
-
-      const off = -gradientSizeRef.current
-      mouseX.set(off)
-      mouseY.set(off)
+      if (modeRef.current !== "orb") return
+      orbVisible.set(reason === "enter" ? glowOpacityRef.current : 0)
     },
-    [mouseX, mouseY, orbVisible]
+    [orbVisible]
   )
 
   const handlePointerMove = useCallback(
@@ -81,9 +91,13 @@ export function MagicCard(props) {
     [mouseX, mouseY]
   )
 
-  useEffect(() => {
-    reset("init")
-  }, [reset])
+  const handlePointerEnter = useCallback(
+    (e) => {
+      reset("enter")
+      handlePointerMove(e)
+    },
+    [reset, handlePointerMove]
+  )
 
   useEffect(() => {
     const handleGlobalPointerOut = (e) => {
@@ -105,64 +119,74 @@ export function MagicCard(props) {
     }
   }, [reset])
 
+  const spotlightBackground = useMotionTemplate`
+    radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
+      ${gradientColor},
+      transparent 100%
+    )
+  `
+
+  const tintBackground = useMotionTemplate`
+    radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
+      ${gradientFrom},
+      ${gradientTo},
+      transparent 100%
+    )
+  `
+
   return (
     <motion.div
       className={cn(
-        "group relative isolate overflow-hidden rounded-[inherit] border border-transparent",
+        "group relative isolate overflow-hidden rounded-[inherit] border",
         className
       )}
       onPointerMove={handlePointerMove}
+      onPointerEnter={handlePointerEnter}
       onPointerLeave={() => reset("leave")}
-      onPointerEnter={() => reset("enter")}
       style={{
-        background: useMotionTemplate`
-          linear-gradient(var(--color-background) 0 0) padding-box,
-          radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
-            ${gradientFrom},
-            ${gradientTo},
-            var(--color-border) 100%
-          ) border-box
-        `,
+        borderColor: "var(--ds-border-default)",
+        backgroundColor: "var(--ds-surface-card)",
       }}
     >
-      <div className="bg-background absolute inset-px z-20 rounded-[inherit]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-30 overflow-hidden rounded-[inherit]"
+      >
+        {mode === "gradient" && (
+          <div className="absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:transition-none">
+            <motion.div
+              suppressHydrationWarning
+              className="absolute inset-0"
+              style={{ background: spotlightBackground, opacity: gradientOpacity }}
+            />
+            <motion.div
+              suppressHydrationWarning
+              className="absolute inset-0"
+              style={{ background: tintBackground, opacity: INNER_TINT_OPACITY }}
+            />
+          </div>
+        )}
 
-      {mode === "gradient" && (
-        <motion.div
-          suppressHydrationWarning
-          className="pointer-events-none absolute inset-px z-30 rounded-[inherit] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{
-            background: useMotionTemplate`
-              radial-gradient(${gradientSize}px circle at ${mouseX}px ${mouseY}px,
-                ${gradientColor},
-                transparent 100%
-              )
-            `,
-            opacity: gradientOpacity,
-          }}
-        />
-      )}
-
-      {mode === "orb" && (
-        <motion.div
-          suppressHydrationWarning
-          aria-hidden="true"
-          className="pointer-events-none absolute z-30 mix-blend-multiply dark:mix-blend-screen"
-          style={{
-            width: glowSize,
-            height: glowSize,
-            x: orbX,
-            y: orbY,
-            translateX: "-50%",
-            translateY: "-50%",
-            borderRadius: 9999,
-            filter: `blur(${glowBlur}px)`,
-            opacity: orbVisible,
-            background: `linear-gradient(${glowAngle}deg, ${glowFrom}, ${glowTo})`,
-            willChange: "transform, opacity",
-          }}
-        />
-      )}
+        {mode === "orb" && (
+          <motion.div
+            suppressHydrationWarning
+            className="absolute mix-blend-multiply dark:mix-blend-screen"
+            style={{
+              width: glowSize,
+              height: glowSize,
+              x: orbX,
+              y: orbY,
+              translateX: "-50%",
+              translateY: "-50%",
+              borderRadius: 9999,
+              filter: `blur(${glowBlur}px)`,
+              opacity: orbVisible,
+              background: `linear-gradient(${glowAngle}deg, ${glowFrom}, ${glowTo})`,
+              willChange: "transform, opacity",
+            }}
+          />
+        )}
+      </div>
       <div className="relative z-40">{children}</div>
     </motion.div>
   )
