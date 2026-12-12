@@ -2,17 +2,30 @@
 /**
  * My Design System V1.0 - Standalone Template Token & Guardrail Verifier
  *
- * Checks:
- * 1. JS single-source-of-truth tokens (`src/design-system/tokens/index.js`)
- *    vs ALL custom property declarations across `src/design-system/tokens/tokens.css`.
- * 2. Strict `--ds-*` prefix isolation, `:root`-only scope, and duplicate rejection.
- * 3. Component decoupling guardrail: reusable patterns under `src/design-system/patterns/`
- *    must NOT contain reference-case business copy or hardcoded demo metrics.
+ * 用法：
+ *   node scripts/verify-tokens.mjs                 # 源码级校验（默认，npm run verify:tokens）
+ *   node scripts/verify-tokens.mjs --runtime <json> # 浏览器运行时采样复核
+ *
+ * 默认校验：
+ * 1. JS 单一数据源 Token 与 tokens.css 全量声明的一致性（46 项镜像 Token）。
+ * 2. `--ds-*` 前缀隔离、`:root` / `.dark` 作用域与重复声明。
+ * 3. `src/design-system/patterns/` 业务文案隔离。
+ * 4. 文档核心消费端样式校验：颜色、圆角、字号、间距不得写死，不得使用默认 Tailwind 尺度。
+ *
+ * 运行时 JSON 结构（--runtime）：
+ * {
+ *   "dashboardRootVars": { "--background": "#ffffff", ... }, // 必填，需覆盖 46 项镜像 Token
+ *   "computedChecks": [
+ *     { "selector": ".dashboard-root", "property": "color", "actual": "#18181b", "tokenPath": "colors.text.primary" }
+ *   ]
+ * }
+ * `actual` 与 `tokenPath` 解析值按统一规则比较（#fff 等价 #ffffff，rgb() 等价十六进制），
+ * 缺项、漂移、结构错误一律以非零退出码结束。
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   ALL_DASHBOARD_MIRROR_MAPS,
   getTokenByPath,
@@ -61,21 +74,62 @@ const FORBIDDEN_PATTERN_COPY = [
   'shadcn/studio',
 ];
 
+/**
+ * 本轮纳入样式写死校验的文档核心消费端文件。
+ * 冻结目录（backup/、public/、docs/cases/）与 src/styles/dashboard.css 一律不扫描。
+ * PrinciplesSection 在本工作树仍是旧版，等集成后再纳入；各 Section 示例页留待后续轮次逐步收紧。
+ * @type {string[]}
+ */
+export const CONSUMER_STYLE_FILES = [
+  'src/playground/DocsLayout.jsx',
+  'src/design-system/patterns/FloatingSidebar.jsx',
+  'src/playground/ComponentPreviewBox.jsx',
+  'src/playground/DocSearch.jsx',
+];
+
 function stripCssComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
-function normalizeValue(raw) {
-  if (raw == null) return '';
-  let val = String(raw).trim().replace(/;$/, '').trim();
+/**
+ * 去掉 JS/JSX 注释，避免注释里的历史像素说明误报。
+ * @param {string} content
+ */
+export function stripJsComments(content) {
+  return content
+    .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, ' ')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+}
+
+/**
+ * 颜色统一化：3 位十六进制展开、6 位小写、不透明 rgb()/rgba() 转十六进制。
+ * @param {string | number | null | undefined} raw
+ * @returns {string}
+ */
+export function normalizeColorValue(raw) {
+  const val = String(raw).trim();
+  const rgb = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(val);
+  if (rgb) {
+    const alpha = rgb[4] === undefined ? 1 : Number(rgb[4]);
+    if (alpha !== 1) return val.replace(/\s*,\s*/g, ', ');
+    const hex = rgb
+      .slice(1, 4)
+      .map((channel) => Math.round(Number(channel)).toString(16).padStart(2, '0'))
+      .join('');
+    return `#${hex}`;
+  }
   if (/^#[0-9a-fA-F]{3}$/.test(val)) {
-    val = `#${val[1]}${val[1]}${val[2]}${val[2]}${val[3]}${val[3]}`;
+    return `#${val[1]}${val[1]}${val[2]}${val[2]}${val[3]}${val[3]}`.toLowerCase();
   }
-  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
-    val = val.toLowerCase();
-  }
-  val = val.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ');
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) return val.toLowerCase();
   return val;
+}
+
+export function normalizeValue(raw) {
+  if (raw == null) return '';
+  const val = normalizeColorValue(String(raw).trim().replace(/;$/, '').trim());
+  return val.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ');
 }
 
 function parseTopLevelCssBlocks(cssContent) {
@@ -111,7 +165,138 @@ function extractVarsFromBody(body) {
   return entries;
 }
 
-function main() {
+/*
+ * 消费端样式规则。
+ * 说明：
+ * - 间距只拦截默认 Tailwind 数值尺度（如 p-4 / mt-2 / gap-1.5 / size-4），
+ *   `*-0`（无间距）、`w-1/2` 之类结构性比例、`inset-0` 等布局类一律豁免。
+ * - 圆角只拦截 bare `rounded`、方向变体与 `rounded-sm|md|lg|xl|2xl|3xl`；
+ *   `rounded-full` / `rounded-none` 属于形状类，不计入尺度违规。
+ * - 字号拦截默认尺度与含 px/rem/em 的任意值；`text-[length:var(--ds-font-*)]` 合法。
+ * - 颜色拦截十六进制、rgb()/hsl() 与 Tailwind 调色板类名。
+ */
+const SPACING_SCALE_RE =
+  /(?<![\w-])(?:-?(?:p|px|py|pt|pb|pl|pr|ps|pe|m|mx|my|mt|mb|ml|mr|ms|me|gap|gap-x|gap-y|space-x|space-y|inset|inset-x|inset-y|top|right|bottom|left|size|w|h|min-w|min-h|max-w|max-h|basis))-([0-9]+(?:\.[0-9]+)?)(?![\w/.:[])/g;
+const RADIUS_SCALE_RE =
+  /(?<![\w-])rounded(?:-(?:t|r|b|l|s|e|tl|tr|br|bl|ss|se|ee))?(?:-(?:sm|md|lg|xl|2xl|3xl))?(?![\w-])/g;
+const FONT_SCALE_RE = /(?<![\w-])text-(?:xs|sm|base|lg|xl|2xl|3xl|4xl|5xl)(?![\w-])/g;
+const FONT_ARBITRARY_RE = /(?<![\w-])text-\[[^\]]*\d+(?:\.\d+)?(?:px|rem|em)[^\]]*\]/g;
+const COLOR_RE =
+  /#[0-9a-fA-F]{3,8}(?![\w-])|\b(?:rgba?|hsla?)\s*\(|(?<![\w-])(?:bg|text|border|ring|fill|stroke|from|via|to|outline)-(?:white|black|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-(?:50|[1-9]00|950))?(?![\w-])/g;
+
+/**
+ * 扫描消费端样式写死问题。
+ * @param {Array<{ file: string, content: string }>} entries
+ * @returns {string[]} 违规描述（空数组表示通过）
+ */
+export function scanConsumerStyles(entries) {
+  const errors = [];
+  for (const { file, content } of entries) {
+    const cleaned = stripJsComments(content);
+    const lines = cleaned.split('\n');
+    lines.forEach((line, index) => {
+      const found = [];
+      for (const match of line.matchAll(SPACING_SCALE_RE)) {
+        if (match[1] === '0') continue;
+        found.push(`默认 Tailwind 间距尺度 "${match[0]}"`);
+      }
+      for (const match of line.matchAll(RADIUS_SCALE_RE)) found.push(`默认 Tailwind 圆角尺度 "${match[0]}"`);
+      for (const match of line.matchAll(FONT_SCALE_RE)) found.push(`默认 Tailwind 字号尺度 "${match[0]}"`);
+      for (const match of line.matchAll(FONT_ARBITRARY_RE)) found.push(`写死字号 "${match[0]}"`);
+      for (const match of line.matchAll(COLOR_RE)) found.push(`写死颜色 "${match[0]}"`);
+      for (const issue of found) {
+        errors.push(`[Consumer Style] ${file}:${index + 1} ${issue}`);
+      }
+    });
+  }
+  return errors;
+}
+
+/**
+ * 运行时采样校验（--runtime）。
+ * @param {unknown} payload 已解析的 JSON
+ * @returns {{ errors: string[], checks: string[] }}
+ */
+export function verifyRuntime(payload) {
+  const errors = [];
+  const checks = [];
+
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return { errors: ['[Runtime Invalid] JSON 顶层必须是对象'], checks };
+  }
+
+  const vars = payload.dashboardRootVars;
+  const computed = payload.computedChecks;
+
+  if (!vars || typeof vars !== 'object' || Array.isArray(vars)) {
+    errors.push('[Runtime Invalid] dashboardRootVars 必须是对象');
+  }
+  if (!Array.isArray(computed) || computed.length === 0) {
+    errors.push('[Runtime Invalid] computedChecks 必须是非空数组');
+  }
+
+  const varsMap = vars && typeof vars === 'object' && !Array.isArray(vars) ? vars : {};
+  let covered = 0;
+  for (const entry of ALL_DASHBOARD_MIRROR_MAPS) {
+    const raw = varsMap[entry.dashboardVar];
+    if (raw === undefined || raw === null || String(raw).trim() === '') {
+      errors.push(
+        `[Runtime Missing Var] ${entry.dashboardVar}（${entry.dsVar}）未在 dashboardRootVars 中采样`
+      );
+      continue;
+    }
+    covered += 1;
+    if (normalizeValue(raw) !== normalizeValue(entry.value)) {
+      errors.push(
+        `[Runtime Var Drift] ${entry.dashboardVar}: expected "${entry.value}", got "${raw}"`
+      );
+    }
+  }
+  checks.push(
+    `Runtime dashboardRootVars coverage (${covered}/${ALL_DASHBOARD_MIRROR_MAPS.length})`
+  );
+
+  if (Array.isArray(computed) && computed.length > 0) {
+    computed.forEach((item, index) => {
+      const label = `computedChecks[${index}]`;
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        errors.push(`[Runtime Invalid] ${label} 必须是对象`);
+        return;
+      }
+      const fields = ['selector', 'property', 'actual', 'tokenPath'];
+      let complete = true;
+      for (const field of fields) {
+        if (typeof item[field] !== 'string' || item[field].trim() === '') {
+          errors.push(`[Runtime Invalid] ${label}.${field} 不能为空`);
+          complete = false;
+        }
+      }
+      if (!complete) return;
+
+      const expected = getTokenByPath(item.tokenPath.trim());
+      if (expected === undefined) {
+        errors.push(
+          `[Runtime Invalid TokenPath] ${label}.tokenPath "${item.tokenPath}" 无法从 DESIGN_TOKENS 解析`
+        );
+        return;
+      }
+      if (normalizeValue(item.actual) !== normalizeValue(expected)) {
+        errors.push(
+          `[Runtime Drift] ${label} ${item.selector} { ${item.property} }: expected "${expected}", got "${item.actual}"`
+        );
+      }
+    });
+    checks.push(`Runtime computedChecks (${computed.length} 项)`);
+  }
+
+  return { errors, checks };
+}
+
+/**
+ * 源码级校验（JS Token / tokens.css / 业务文案隔离 / 消费端样式）。
+ * @returns {{ errors: string[], checks: string[] }}
+ */
+export function verifyTokenSources() {
   const errors = [];
   const checks = [];
 
@@ -186,14 +371,83 @@ function main() {
     checks.push(`Reusable patterns copy isolation (${patternFiles.length} files × ${FORBIDDEN_PATTERN_COPY.length} forbidden terms)`);
   }
 
+  const consumerEntries = CONSUMER_STYLE_FILES.filter((rel) => fs.existsSync(path.join(ROOT, rel))).map(
+    (rel) => ({ file: rel, content: fs.readFileSync(path.join(ROOT, rel), 'utf8') })
+  );
+  errors.push(...scanConsumerStyles(consumerEntries));
+  checks.push(`Consumer style guard (${consumerEntries.length} doc-core files)`);
+
+  return { errors, checks };
+}
+
+/**
+ * 解析命令行参数。
+ * @param {string[]} argv
+ */
+function parseArgs(argv) {
+  const result = { runtimePath: null, error: null };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--runtime') {
+      const next = argv[i + 1];
+      if (!next || next.startsWith('--')) {
+        result.error = '--runtime 需要指定 JSON 文件路径';
+        return result;
+      }
+      result.runtimePath = next;
+      i += 1;
+    } else if (arg.startsWith('--runtime=')) {
+      result.runtimePath = arg.slice('--runtime='.length);
+    } else {
+      result.error = `未知参数 "${arg}"`;
+      return result;
+    }
+  }
+  return result;
+}
+
+function readRuntimePayload(runtimePath) {
+  const resolved = path.resolve(process.cwd(), runtimePath);
+  if (!fs.existsSync(resolved)) {
+    return { error: `[Runtime Invalid] 找不到运行时 JSON 文件：${runtimePath}` };
+  }
+  try {
+    return { payload: JSON.parse(fs.readFileSync(resolved, 'utf8')) };
+  } catch (error) {
+    return { error: `[Runtime Invalid] JSON 解析失败：${error.message}` };
+  }
+}
+
+function report({ errors, checks }, title) {
   if (errors.length > 0) {
-    console.error('Standalone Token Verification FAILED:\n');
+    console.error(`${title} FAILED:\n`);
     for (const err of errors) console.error(`  - ${err}`);
+    return false;
+  }
+  console.log(`${title} PASSED`);
+  for (const line of checks) console.log(`  [OK] ${line}`);
+  return true;
+}
+
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.error) {
+    console.error(`Standalone Token Verification FAILED:\n\n  - [Runtime Invalid] ${args.error}`);
     process.exit(1);
   }
 
-  console.log('My Design System V1.0 (Standalone) - Token Verification PASSED');
-  for (const line of checks) console.log(`  [OK] ${line}`);
+  if (args.runtimePath) {
+    const { payload, error } = readRuntimePayload(args.runtimePath);
+    const result = error ? { errors: [error], checks: [] } : verifyRuntime(payload);
+    if (!report(result, 'Runtime Token Verification')) process.exit(1);
+    return;
+  }
+
+  if (!report(verifyTokenSources(), 'My Design System V1.0 (Standalone) - Token Verification')) {
+    process.exit(1);
+  }
 }
 
-main();
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  main();
+}

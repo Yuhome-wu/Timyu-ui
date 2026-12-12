@@ -1,38 +1,44 @@
 import { useId, useRef, useState } from 'react';
-import { Code2 } from 'lucide-react';
+import { Code2, Info } from 'lucide-react';
 import { Check as CheckData, Copy as CopyData } from 'lucide';
 import MorphIcon from '@/components/MorphIcon';
 import { dsFeedbackToast } from '../design-system/patterns/CursorFeedbackToast.jsx';
 
+const TOGGLE_CLASS =
+  'inline-flex h-[var(--ds-space-7)] items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border px-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer';
+
 /**
- * Minimal UI Library Showcase Card.
- *
- * NOTE FOR AI AGENTS:
- * `description`, `usage`, and `params` props are intentionally preserved on call sites
- * as machine-readable design specifications and guardrails for AI reference, while hidden
- * from the visual gallery UI to keep the showcase clean and distraction-free.
+ * 文档示例卡：默认只展示可交互的真实示例，代码与说明按需展开。
  *
  * @param {Object} props
- * @param {string} props.title
- * @param {string} [props.docId] 子目标锚点标识（配合 `#patterns/<docId>` 深链接定位）
- * @param {string} [props.description] AI-readable spec note (hidden in UI)
- * @param {import('react').ReactNode} [props.controls]
- * @param {import('react').ReactNode} props.children
- * @param {string[]} [props.usage] AI-readable usage rules (hidden in UI)
- * @param {Array<{ param: string, value: string, note?: string }>} [props.params] AI-readable token params (hidden in UI)
- * @param {string} [props.code]
+ * @param {string} props.title 示例标题（同时是深链接可聚焦标题）
+ * @param {string} [props.docId] 子目标标识（`#<section>/<docId>`）
+ * @param {import('react').ReactNode} [props.controls] 示例级控件（禁用态、变体切换等）
+ * @param {import('react').ReactNode} props.children 真实示例
+ * @param {string[]} [props.usage] 适用场景与用法
+ * @param {Array<{ param: string, value: string, note?: string }>} [props.params] 参数与取值
+ * @param {string[]} [props.a11y] 键盘操作与无障碍约束
+ * @param {string} [props.code] 可独立运行的示例模块
  */
 export default function ComponentPreviewBox({
   title,
   docId,
   controls,
   children,
+  usage = [],
+  params = [],
+  a11y = [],
   code = '',
 }) {
   const [showCode, setShowCode] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
   const [copied, setCopied] = useState(false);
-  const codeId = useId();
+  const baseId = useId();
+  const codeId = `${baseId}-code`;
+  const infoId = `${baseId}-info`;
   const codeRef = useRef(null);
+
+  const hasInfo = usage.length > 0 || params.length > 0 || a11y.length > 0;
 
   const handleCopy = async () => {
     if (!code) return;
@@ -70,25 +76,47 @@ export default function ComponentPreviewBox({
         className="flex flex-wrap items-center justify-between gap-[var(--ds-space-3)] border-b px-[var(--ds-space-5)] py-[var(--ds-space-3)]"
         style={{ borderColor: 'var(--ds-border-default)' }}
       >
-        <h3
+        <h2
           data-doc-heading={docId ? '' : undefined}
           tabIndex={docId ? -1 : undefined}
-          className="rounded-[var(--ds-radius-item)] text-[length:var(--ds-font-growth)] font-semibold leading-[1.35]"
+          className="rounded-[var(--ds-radius-item)] text-[length:var(--ds-font-heading)] font-semibold leading-[1.35]"
           style={{ color: 'var(--ds-text-primary)' }}
         >
           {title}
-        </h3>
+        </h2>
 
         <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
           {controls}
+          {hasInfo ? (
+            <button
+              type="button"
+              onClick={() => setShowInfo((v) => !v)}
+              aria-expanded={showInfo}
+              aria-controls={infoId}
+              className={TOGGLE_CLASS}
+              style={{
+                borderColor: showInfo
+                  ? 'var(--ds-border-hover)'
+                  : 'var(--ds-border-default)',
+                backgroundColor: showInfo
+                  ? 'var(--ds-surface-pill)'
+                  : 'var(--ds-surface-card)',
+                color: showInfo
+                  ? 'var(--ds-text-primary)'
+                  : 'var(--ds-text-subtle)',
+              }}
+            >
+              <Info className="size-[var(--ds-space-3)]" aria-hidden="true" />
+              <span>说明</span>
+            </button>
+          ) : null}
           {code ? (
             <button
               type="button"
               onClick={() => setShowCode((v) => !v)}
               aria-expanded={showCode}
               aria-controls={codeId}
-              aria-label={`${showCode ? '隐藏' : '查看'}「${title}」示例代码`}
-              className="inline-flex h-[var(--ds-space-7)] items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border px-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer"
+              className={TOGGLE_CLASS}
               style={{
                 borderColor: showCode
                   ? 'var(--ds-border-hover)'
@@ -101,7 +129,7 @@ export default function ComponentPreviewBox({
                   : 'var(--ds-text-subtle)',
               }}
             >
-              <Code2 className="size-[var(--ds-space-3)]" />
+              <Code2 className="size-[var(--ds-space-3)]" aria-hidden="true" />
               <span>代码</span>
             </button>
           ) : null}
@@ -116,7 +144,91 @@ export default function ComponentPreviewBox({
         {children}
       </div>
 
-      {/* On-Demand Code Drawer：常驻以保持 aria-controls 目标存在，折叠时 hidden */}
+      {/* 说明抽屉：常驻以保持 aria-controls 目标存在，折叠时 hidden */}
+      {hasInfo ? (
+        <div
+          id={infoId}
+          hidden={!showInfo}
+          className="border-t px-[var(--ds-space-5)] py-[var(--ds-space-4)]"
+          style={{ borderColor: 'var(--ds-border-default)' }}
+        >
+          <div className="grid gap-[var(--ds-space-4)] md:grid-cols-2">
+            {usage.length > 0 ? (
+              <section aria-label="适用与用法">
+                <h3
+                  className="text-[length:var(--ds-font-xs)] font-semibold"
+                  style={{ color: 'var(--ds-text-muted)' }}
+                >
+                  适用与用法
+                </h3>
+                <ul
+                  className="mt-[var(--ds-space-2)] list-disc space-y-[var(--ds-space-2)] pl-[var(--ds-space-4)] text-[length:var(--ds-font-sm)] leading-[1.6]"
+                  style={{ color: 'var(--ds-text-subtle)' }}
+                >
+                  {usage.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {a11y.length > 0 ? (
+              <section aria-label="无障碍与键盘">
+                <h3
+                  className="text-[length:var(--ds-font-xs)] font-semibold"
+                  style={{ color: 'var(--ds-text-muted)' }}
+                >
+                  无障碍与键盘
+                </h3>
+                <ul
+                  className="mt-[var(--ds-space-2)] list-disc space-y-[var(--ds-space-2)] pl-[var(--ds-space-4)] text-[length:var(--ds-font-sm)] leading-[1.6]"
+                  style={{ color: 'var(--ds-text-subtle)' }}
+                >
+                  {a11y.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+
+            {params.length > 0 ? (
+              <section className="md:col-span-2" aria-label="参数">
+                <h3
+                  className="text-[length:var(--ds-font-xs)] font-semibold"
+                  style={{ color: 'var(--ds-text-muted)' }}
+                >
+                  参数
+                </h3>
+                <dl className="mt-[var(--ds-space-2)] grid gap-[var(--ds-space-2)]">
+                  {params.map((item) => (
+                    <div
+                      key={item.param}
+                      className="flex flex-wrap items-baseline gap-[var(--ds-space-2)] text-[length:var(--ds-font-xs)]"
+                    >
+                      <dt
+                        className="rounded-[var(--ds-radius-checkbox)] px-[var(--ds-space-1)]"
+                        style={{
+                          backgroundColor: 'var(--ds-surface-pill)',
+                          color: 'var(--ds-text-primary)',
+                          fontFamily: 'var(--ds-font-mono)',
+                        }}
+                      >
+                        {item.param}
+                      </dt>
+                      <dd style={{ color: 'var(--ds-text-primary)' }}>{item.value}</dd>
+                      {item.note ? (
+                        <dd style={{ color: 'var(--ds-text-muted)' }}>{item.note}</dd>
+                      ) : null}
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {/* 代码抽屉：常驻以保持 aria-controls 目标存在，折叠时 hidden */}
       {code ? (
         <div
           id={codeId}
@@ -124,12 +236,18 @@ export default function ComponentPreviewBox({
           className="border-t px-[var(--ds-space-5)] py-[var(--ds-space-3)]"
           style={{ borderColor: 'var(--ds-border-default)' }}
         >
-          <div className="mb-[var(--ds-space-2)] flex items-center justify-end">
+          <div className="mb-[var(--ds-space-2)] flex items-center justify-between gap-[var(--ds-space-2)]">
+            <span
+              className="text-[length:var(--ds-font-xs)]"
+              style={{ color: 'var(--ds-text-muted)' }}
+            >
+              可独立运行的示例模块
+            </span>
             <button
               type="button"
               onClick={handleCopy}
               aria-label={`复制「${title}」示例代码`}
-              className="inline-flex items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-[length:var(--ds-font-xs)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer"
+              className={`${TOGGLE_CLASS} px-[var(--ds-space-2)] py-[var(--ds-space-1)]`}
               style={{
                 borderColor: 'var(--ds-border-default)',
                 color: 'var(--ds-text-subtle)',

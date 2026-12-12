@@ -159,49 +159,73 @@ export default function MotionSection({ onNavigate }) {
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-bold tracking-tight">09. 交互与动画</h1>
-      {/* AI-NOTE: Magic UI × 8 + Motion；所有组件统一遵循 MotionConfig reducedMotion="user" 与 prefers-reduced-motion 降级红线 */}
 
       {/* 1. Magic UI 8-Component Showcase */}
       <ComponentPreviewBox
-        title="Magic UI 动效套件（全部 8 项）"
-        description="NumberTicker · BlurFade · MagicCard · BorderBeam · AnimatedCircularProgressBar · RippleButton · AnimatedList · AnimatedThemeToggler"
+        docId="MagicCard"
+        title="Magic UI 动效套件"
         controls={
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+          <div className="flex flex-wrap items-center gap-[var(--ds-space-3)] text-[length:var(--ds-font-xs)]">
+            <label className="inline-flex items-center gap-[var(--ds-space-2)] cursor-pointer">
               <Switch checked={reducedPreview} onCheckedChange={setReducedPreview} />
               <span style={{ color: 'var(--ds-text-muted)' }}>减少动态预览</span>
             </label>
             <Button
               size="sm"
               variant="outline"
-              className="h-7 bg-[var(--ds-surface-card)] text-xs"
               onClick={() => setReplaySeed((n) => n + 1)}
             >
-              <RotateCcw className="mr-1 size-3" />
+              <RotateCcw className="size-[var(--ds-space-3)]" aria-hidden="true" />
               重播入场
             </Button>
           </div>
         }
         usage={[
-          'BlurFade 用于首屏区块错峰入场（0.30–0.32s、位移 3–4px、模糊 3–4px），单页错峰总耗时控制在 0.5s 内。',
-          'BorderBeam 同屏最多出现 2 处（borderWidth 1.4px，duration 9.5–11s），在减少动态模式下直接隐藏。',
-          'AnimatedCircularProgressBar 使用 CSS 变量传色并仅过渡 stroke-dasharray/transform，杜绝视图切换闪烁。',
-          'AnimatedThemeToggler 支持基于 View Transition API 的圆形扩散明暗切换，并自动记忆主题偏好。',
+          '套件包含 NumberTicker、BlurFade、MagicCard、BorderBeam、AnimatedCircularProgressBar、RippleButton、AnimatedList、AnimatedThemeToggler。',
+          'MagicCard 聚光与 BorderBeam 流光属于可选强调，数据可读性优先，默认关闭。',
+          'NumberTicker 只在数值首次进入视口时滚动；减少动态时直接呈现终值。',
+          'AnimatedThemeToggler 通过 View Transition 扩散切换主题，并记忆用户偏好。',
+        ]}
+        a11y={[
+          '数值更新必须同时有可读文本，动画不得成为唯一的信息通道。',
+          '「重播入场」是可聚焦按钮，Enter / Space 触发；减少动态由系统偏好与开关共同决定。',
         ]}
         params={[
-          { param: 'BlurFade', value: '0.32s / offset 4px / blur 4px', note: '区块入场节奏' },
-          { param: 'NumberTicker', value: 'stiffness 180 / damping 28', note: '搭配 tabular-nums 防抖动' },
-          { param: 'BorderBeam', value: 'width 1.4px / 9.5–11s / ≤2', note: '克制环境流光' },
-          { param: 'CircularProgress', value: 'strokeWidth 7 / gapPercent 0', note: '42px 环内字号 10px' },
-          { param: 'CursorFeedback', value: '0.14s 进 / 1.0–1.2s 停 / 0.45s 出', note: '指针上方 14px 轻提示' },
+          { param: 'MagicCard', value: 'gradientSize / gradientFrom / gradientTo', note: '径向聚光范围与配色' },
+          { param: 'BorderBeam', value: 'size / duration / borderWidth', note: '流光长度、周期与描边宽度' },
+          { param: 'NumberTicker', value: 'value / decimalPlaces', note: '终值与小数位' },
         ]}
-        code={`import { BlurFade, MagicCard, NumberTicker, BorderBeam, RippleButton } from '@/design-system/primitives';
+        code={`import { useState } from 'react';
+import { BorderBeam, Button, MagicCard, NumberTicker } from '@/design-system/primitives';
 
-<BlurFade duration={0.32} offset={4} blur="4px">
-  <MagicCard className="rounded-xl p-5">
-    <NumberTicker value={98.4} decimalPlaces={1} />%
-  </MagicCard>
-</BlurFade>`}
+export default function MagicCardExample() {
+  const [value, setValue] = useState(98.4);
+
+  return (
+    <div className="relative max-w-[var(--ds-layout-sidebar-width)]">
+      <MagicCard
+        className="rounded-[var(--ds-radius-card)] p-[var(--ds-space-5)]"
+        gradientColor="var(--ds-surface-soft)"
+        gradientFrom="var(--ds-accent-teal)"
+        gradientTo="var(--ds-accent-gold)"
+      >
+        <p className="text-[length:var(--ds-font-xs)]">服务可用率</p>
+        <p className="text-[length:var(--ds-font-metric)] font-bold">
+          <NumberTicker value={value} decimalPlaces={1} />%
+        </p>
+        <Button
+          size="sm"
+          variant="outline"
+          className="mt-[var(--ds-space-3)]"
+          onClick={() => setValue((previous) => (previous > 99 ? 98.4 : 99.9))}
+        >
+          刷新数值
+        </Button>
+      </MagicCard>
+      <BorderBeam size={80} duration={9} borderWidth={1.4} />
+    </div>
+  );
+}`}
       >
         <div className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -347,13 +371,46 @@ export default function MotionSection({ onNavigate }) {
       <div className="grid gap-5 lg:grid-cols-2">
         {/* AnimatedList */}
         <ComponentPreviewBox
+          docId="AnimatedList"
           title="AnimatedList · 弹性序列入场"
-          description="适合消息流、系统日志与实时事件动态追加。"
-          code={`import { AnimatedList } from '@/design-system/primitives';
+          usage={[
+            '用于消息流、日志与实时事件的新增入场；已存在的条目不要重复入场。',
+            '入场节奏由 delay 控制，同屏列表条目不宜超过一屏半。',
+          ]}
+          a11y={[
+            '新增条目只需更新可读文本，不必额外使用 live region；减少动态时入场时长降到接近 0。',
+            '「追加事件」是唯一焦点入口，Enter / Space 触发。',
+          ]}
+          params={[
+            { param: 'delay', value: 'number（ms）', note: '新增条目的入场间隔' },
+            { param: 'className', value: 'string', note: '列表容器间距' },
+          ]}
+          code={`import { useState } from 'react';
+import { AnimatedList, Button } from '@/design-system/primitives';
+import { MOTION_FEED_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
 
-<AnimatedList delay={750} className="gap-2">
-  {items.map((ev) => <EventRow key={ev.id} {...ev} />)}
-</AnimatedList>`}
+export default function AnimatedListExample() {
+  const [items, setItems] = useState(MOTION_FEED_FIXTURES);
+
+  const append = () =>
+    setItems((previous) => [
+      ...previous,
+      { id: \`e\${previous.length + 1}\`, title: '新增校验事件', time: '刚刚' },
+    ]);
+
+  return (
+    <div className="flex flex-col gap-[var(--ds-space-3)]">
+      <Button size="sm" variant="outline" onClick={append}>
+        追加事件
+      </Button>
+      <AnimatedList delay={600} className="gap-[var(--ds-space-2)]">
+        {items.map((item) => (
+          <div key={item.id} className="text-[length:var(--ds-font-sm)]">{item.title}</div>
+        ))}
+      </AnimatedList>
+    </div>
+  );
+}`}
         >
           <div
             className="h-[196px] overflow-hidden rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-3.5"
@@ -381,26 +438,56 @@ export default function MotionSection({ onNavigate }) {
 
         {/* Motion Micro-Interactions */}
         <ComponentPreviewBox
+          docId="LayoutMotion"
           title="Motion 共享布局与微交互"
-          description="使用弹簧 layoutId 指示条实现 Tab 平滑滑动，悬停/按压位移控制在 2–3px 以内。"
           usage={[
-            '共享 layoutId 指示条使用 stiffness 420 / damping 30 干脆弹簧，无过度回弹。',
-            '悬停卡片微抬升与边框加亮（180ms ease）提供克制的物理反馈。',
+            'layoutId 只用于同屏互斥的指示元素，切换时复用同一 id 才能平滑滑行。',
+            '悬停与按压位移控制在 2–3px，避免列表内出现跳动手感。',
+          ]}
+          a11y={[
+            '标签按钮用 aria-pressed 暴露当前状态，Tab 聚焦后 Enter / Space 切换。',
+            '减少动态时直接切换位置，不做弹簧动画。',
           ]}
           params={[
-            { param: 'spring.pillSwitch', value: 'stiffness 420 / damping 30', note: 'Tab 指示条切换弹簧' },
-            { param: 'duration.fast / normal', value: '150ms / 180ms ease', note: '悬停与状态切换时长' },
-            { param: 'reducedMotionPolicy', value: 'MotionConfig reducedMotion="user"', note: MOTION_TOKENS.reducedMotionPolicy },
+            { param: 'layoutId', value: 'string', note: '同屏唯一，指示条共享标识' },
+            { param: 'transition', value: 'spring', note: 'stiffness / damping 控制手感' },
           ]}
-          code={`import { motion } from 'motion/react';
-import { MOTION_TOKENS } from '@/design-system/tokens';
+          code={`import { useState } from 'react';
+import { motion } from 'motion/react';
 
-{isActive && (
-  <motion.span
-    layoutId="pill-indicator"
-    transition={MOTION_TOKENS.spring.pillSwitch}
-  />
-)}`}
+const TABS = [
+  { id: 'overview', label: '概览视图' },
+  { id: 'metrics', label: '指标趋势' },
+  { id: 'audit', label: '规范校验' },
+];
+
+export default function LayoutMotionExample() {
+  const [activeId, setActiveId] = useState('overview');
+
+  return (
+    <div className="inline-flex rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)]">
+      {TABS.map((tab) => (
+        <button
+          key={tab.id}
+          type="button"
+          aria-pressed={activeId === tab.id}
+          onClick={() => setActiveId(tab.id)}
+          className="relative rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] py-[var(--ds-space-1)] text-[length:var(--ds-font-sm)]"
+        >
+          {activeId === tab.id ? (
+            <motion.span
+              layoutId="example-pill"
+              className="absolute inset-0 rounded-[var(--ds-radius-item)]"
+              style={{ backgroundColor: 'var(--ds-surface-card)' }}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+            />
+          ) : null}
+          <span className="relative">{tab.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}`}
         >
           <div
             className="flex h-[196px] flex-col justify-between rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-4"
@@ -468,30 +555,42 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
       {/* 3. React Bits Interactive Primitives: TiltedCard + JellyRadio */}
       <div className="grid gap-5 xl:grid-cols-2">
         <ComponentPreviewBox
+          docId="TiltedCard"
           title="TiltedCard · 3D 视差倾斜卡片"
-          description="基于 240Hz 阻尼弹簧的 3D 视差卡片：支持指针倾斜、动态镜面高光、多层视差景深（TiltedCardLayer）与点击 180° 翻转。"
           usage={[
-            '极简产品中建议将 rotateAmplitude 控制在 6–10、scaleOnHover 控制在 1.02–1.04，避免过度炫技。',
-            '适合封面图、作品卡片与参考案例预览；不建议包裹密集表单或数据表格。',
+            '只用于封面、作品卡片与参考案例预览，不要包裹表单或需要精确指针定位的控件。',
+            'rotateAmplitude 建议 6–10，scaleOnHover 建议 1.02–1.04，保持克制。',
+          ]}
+          a11y={[
+            '翻转卡片必须能用键盘触发，并在正反面都提供可读文本。',
+            '减少动态时关闭倾斜视差与悬停缩放，只保留翻面。',
           ]}
           params={[
-            { param: 'rotateAmplitude', value: '8 (推荐 6–10)', note: '3D 倾斜最大角度' },
-            { param: 'scaleOnHover', value: '1.03', note: '悬停轻微抬升缩放' },
-            { param: 'backContent', value: 'ReactNode', note: '传入后支持点击 180° 翻转' },
+            { param: 'rotateAmplitude', value: 'number', note: '最大倾斜角度' },
+            { param: 'scaleOnHover', value: 'number', note: '悬停缩放倍率' },
+            { param: 'backContent', value: 'ReactNode', note: '传入后支持点击翻面' },
           ]}
           code={`import { TiltedCard, TiltedCardLayer } from '@/design-system/primitives';
 
-<TiltedCard
-  containerHeight="220px"
-  imageWidth="100%"
-  imageHeight="220px"
-  rotateAmplitude={8}
-  scaleOnHover={1.03}
-  captionText="点击翻转查看背面"
-  backContent={<div className="p-5">背面信息</div>}
->
-  <TiltedCardLayer depth={18}>...</TiltedCardLayer>
-</TiltedCard>`}
+export default function TiltedCardExample() {
+  return (
+    <TiltedCard
+      containerWidth="100%"
+      containerHeight="200px"
+      imageWidth="100%"
+      imageHeight="200px"
+      rotateAmplitude={8}
+      scaleOnHover={1.03}
+      captionText="点击翻转查看背面"
+      backContent={<div className="p-[var(--ds-space-4)]">背面：图层与参数说明</div>}
+    >
+      <div className="h-full w-full" style={{ background: 'var(--ds-gradient-apricot-ice)' }} />
+      <TiltedCardLayer depth={18} className="p-[var(--ds-space-4)]">
+        <span className="text-[length:var(--ds-font-sm)] font-semibold">TiltedCard</span>
+      </TiltedCardLayer>
+    </TiltedCard>
+  );
+}`}
         >
           <div className="flex min-h-[240px] items-center justify-center py-2">
             <TiltedCard
@@ -562,44 +661,64 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
         </ComponentPreviewBox>
 
         <ComponentPreviewBox
+          docId="JellyRadio"
           title="JellyRadio · 果冻弹性单选组"
-          description="基于 Motion 弹簧的果冻挤压单选控件：选中项膨胀并轻推相邻选项，支持键盘方向键导航与减少动态降级。"
           controls={
             <div
-              className="inline-flex rounded-[var(--ds-radius-control)] p-0.5 text-xs"
+              className="inline-flex rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)] text-[length:var(--ds-font-xs)]"
               style={{ backgroundColor: 'var(--ds-surface-pill)' }}
             >
-              {['sm', 'md', 'lg'].map((sz) => (
+              {[
+                { id: 'sm', label: '紧凑' },
+                { id: 'md', label: '标准' },
+                { id: 'lg', label: '宽松' },
+              ].map((option) => (
                 <button
-                  key={sz}
+                  key={option.id}
                   type="button"
-                  onClick={() => setJellySize(sz)}
-                  className={`rounded-[var(--ds-radius-item)] px-2 py-0.5 font-medium uppercase cursor-pointer ${
-                    jellySize === sz ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
+                  onClick={() => setJellySize(option.id)}
+                  aria-pressed={jellySize === option.id}
+                  className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium cursor-pointer ${
+                    jellySize === option.id ? 'bg-[var(--ds-surface-card)]' : ''
                   }`}
                 >
-                  {sz}
+                  {option.label}
                 </button>
               ))}
             </div>
           }
           usage={[
-            '默认消费 --ds-surface-pill / --ds-text-primary / --ds-text-inverse，原生适配浅色与深色主题。',
-            '适合 3–5 项紧凑档位切换（如质量、频率、密度选择），内置 role="radiogroup" 与方向键支持。',
+            '适合 3–5 项的紧凑档位选择；选项更多时改用 Select 或单选列表。',
+            '默认消费语义令牌，浅色与深色主题下都能保持对比度。',
+          ]}
+          a11y={[
+            '容器为 role="radiogroup"，ariaLabel 说明该组含义；←→ 切换选项，选中项 aria-checked=true。',
+            '减少动态时关闭果冻挤压与相邻轻推，仅保留选中态变化。',
           ]}
           params={[
-            { param: 'size', value: 'sm | md | lg', note: '28px / 36px / 44px 三档高度' },
-            { param: 'jelly / bounce', value: '1 / 0.25', note: '果冻形变与回弹系数' },
-            { param: 'swell / barge', value: '0.2 / 6px', note: '选中膨胀比与相邻轻推距离' },
+            { param: 'items / value / onChange', value: 'string[] / string / (value) => void', note: '数据与受控取值' },
+            { param: 'size', value: 'sm | md | lg', note: '三档高度' },
+            { param: 'jelly / bounce', value: 'number', note: '挤压强度与回弹系数' },
           ]}
-          code={`import { JellyRadio } from '@/design-system/primitives';
+          code={`import { useState } from 'react';
+import { JellyRadio } from '@/design-system/primitives';
 
-<JellyRadio
-  items={['Off', 'Low', 'Medium', 'High', 'Max']}
-  value={level}
-  onChange={setLevel}
-  size="md"
-/>`}
+export default function JellyRadioExample() {
+  const [value, setValue] = useState('Medium');
+
+  return (
+    <div className="flex flex-col items-center gap-[var(--ds-space-3)]">
+      <JellyRadio
+        items={['Off', 'Low', 'Medium', 'High', 'Max']}
+        value={value}
+        onChange={setValue}
+        size="md"
+        ariaLabel="动效强度选择"
+      />
+      <p role="status" className="text-[length:var(--ds-font-xs)]">当前选中：{value}</p>
+    </div>
+  );
+}`}
         >
           <div
             className="flex min-h-[240px] flex-col items-center justify-center gap-5 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] p-5"
@@ -623,30 +742,44 @@ import { MOTION_TOKENS } from '@/design-system/tokens';
 
       {/* 4. Fusion Pattern: JellyDock (Dock Magnetic Magnification + JellyRadio Squash & Wave) */}
       <ComponentPreviewBox
-        title="JellyDock · 果冻磁吸程序坞（Dock × JellyRadio 融合）"
-        description="结合 macOS Dock 的指针余弦磁吸放大、悬浮标签、磨砂底座，以及 JellyRadio 的点击果冻挤压形变、相邻轻推波纹与键盘单选导航。"
+        docId="JellyDock"
+        title="JellyDock · 果冻程序坞"
         usage={[
-          '鼠标滑过时触发 Dock 磁吸放大与顶部浮标；点击选中时触发 JellyRadio 果冻挤压 + 邻居轻推波纹 + 底部青绿激活点。',
-          '原生消费 --ds-* 语义令牌适配浅/深双模式，并支持 ArrowLeft / ArrowRight / Home / End 键盘导航与 prefers-reduced-motion 降级。',
+          '用于底部主导航，一次最多 5–7 个入口，超出时改成分组菜单。',
+          '指针放大与果冻形变只做反馈，不改变点击热区位置。',
+        ]}
+        a11y={[
+          '←→ 移动、Home / End 跳到首尾、Enter 激活；当前项通过选中态与名称同时表达。',
+          '每个入口都有可读名称与图标 aria-hidden，减少动态时关闭放大与形变。',
         ]}
         params={[
-          { param: 'magnification / distance', value: '1.24x / 140px', note: 'Dock 磁吸放大倍率与感应半径' },
-          { param: 'jelly / bounce', value: '1 / 0.25', note: '选中时的果冻挤压强度与弹性' },
-          { param: 'baseSize', value: '40px (50×36 椭圆胶囊)', note: '单胶囊基础尺寸' },
+          { param: 'items / value / onChange', value: 'Array<{ value, label, icon, badge? }> / string / (value) => void', note: '数据与受控取值' },
+          { param: 'magnification', value: 'number', note: '指针邻近放大倍率' },
+          { param: 'jelly', value: 'number', note: '点击形变强度' },
         ]}
-        code={`import { JellyDock } from '@/design-system/patterns';
-import { Compass, Palette, Layers, Sparkles } from 'lucide-react';
+        code={`import { useState } from 'react';
+import { Compass, Layers, Palette, Sparkles } from 'lucide-react';
+import { JellyDock } from '@/design-system/patterns';
 
-<JellyDock
-  items={[
-    { value: 'explore', label: '探索', icon: Compass },
-    { value: 'design', label: '色彩', icon: Palette },
-    { value: 'layers', label: '组件', icon: Layers, badge: '13' },
-    { value: 'motion', label: '动效', icon: Sparkles },
-  ]}
-  value={active}
-  onChange={setActive}
-/>`}
+const ITEMS = [
+  { value: 'explore', label: '探索', icon: Compass },
+  { value: 'design', label: '色彩', icon: Palette },
+  { value: 'layers', label: '组件', icon: Layers, badge: '13' },
+  { value: 'motion', label: '动效', icon: Sparkles },
+];
+
+export default function JellyDockExample() {
+  const [value, setValue] = useState('design');
+
+  return (
+    <div className="flex flex-col items-center gap-[var(--ds-space-4)]">
+      <JellyDock items={ITEMS} value={value} onChange={setValue} />
+      <p role="status" className="text-[length:var(--ds-font-xs)]">
+        当前激活：{ITEMS.find((item) => item.value === value)?.label}
+      </p>
+    </div>
+  );
+}`}
       >
         <div
           className="flex min-h-[180px] flex-col items-center justify-center gap-4 rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] px-4 pt-10 pb-6"
@@ -670,43 +803,72 @@ import { Compass, Palette, Layers, Sparkles } from 'lucide-react';
 
       {/* 5. React Bits: BounceCards (240Hz Spring Fan-out + Click-to-Flip Card Deck, No 3D Parallax) */}
       <ComponentPreviewBox
-        title="BounceCards · 弹性扇形翻转卡组（BounceCards × 翻面）"
-        description="保留 240Hz 平面扇形弹入与悬停推开物理（无 3D 视差倾斜），融合点击翻面交互，正反面无缝切换。"
+        docId="BounceCards"
+        title="BounceCards · 弹性扇形翻转卡组"
         controls={
           <Button
             size="sm"
             variant="outline"
-            className="h-7 bg-[var(--ds-surface-card)] text-xs"
             onClick={() => setBounceSeed((n) => n + 1)}
           >
-            <RotateCcw className="mr-1 size-3" />
+            <RotateCcw className="size-[var(--ds-space-3)]" aria-hidden="true" />
             重播弹入
           </Button>
         }
         usage={[
-          '鼠标悬停任意卡片时平面扶正并推开两侧邻卡（无 3D 视差倾斜）；点击卡片触发弹簧回弹并翻转查看背面 Token 与色值。',
-          '原生支持 images 图片数组与 content / backContent 自定义正反面节点，边框自动跟随 --ds-surface-card 适配明暗主题。',
+          '用于展示少量可翻阅卡片；翻转要求正反面都有实际内容。',
+          '悬停扶正与推开邻卡只做平面反馈，不做 3D 倾斜。',
+        ]}
+        a11y={[
+          '卡片是可聚焦按钮，Enter / Space 翻转；聚焦时有 focus-visible 描边。',
+          '正反面文字都需可读，减少动态时关闭扇形弹入与悬停推开。',
         ]}
         params={[
-          { param: 'cardSize / spread', value: '156px / 74px', note: '单卡尺寸与扇形展开间距' },
-          { param: 'pushDistance / hoverScale', value: '108px / 1.07x', note: '悬停推开邻卡距离与放大倍率' },
-          { param: 'flippable / backContent', value: 'true / ReactNode', note: '无 3D 视差的纯点击正反面翻转' },
+          { param: 'images', value: 'Array<{ alt, content, backContent }>', note: '卡片内容与正反面' },
+          { param: 'cardSize / spread', value: 'number', note: '单卡尺寸与扇形间距' },
+          { param: 'flippable', value: 'boolean', note: '启用点击翻面' },
         ]}
-        code={`import { BounceCards } from '@/design-system/primitives';
+        code={`import { useState } from 'react';
+import { BounceCards } from '@/design-system/primitives';
 
-<BounceCards
-  images={[
-    {
-      alt: '薄荷晴空',
-      content: <div>正面内容</div>,
-      backContent: <div>背面信息</div>,
-    },
-  ]}
-  flippable
-  cardSize={156}
-  spread={74}
-  arc={16}
-/>`}
+const CARDS = [
+  {
+    alt: '薄荷晴空',
+    content: <div className="flex h-full items-center justify-center">正面一</div>,
+    backContent: <div className="flex h-full items-center justify-center">背面一</div>,
+  },
+  {
+    alt: '雾紫蜜桃',
+    content: <div className="flex h-full items-center justify-center">正面二</div>,
+    backContent: <div className="flex h-full items-center justify-center">背面二</div>,
+  },
+  {
+    alt: '暖杏冰蓝',
+    content: <div className="flex h-full items-center justify-center">正面三</div>,
+    backContent: <div className="flex h-full items-center justify-center">背面三</div>,
+  },
+];
+
+export default function BounceCardsExample() {
+  const [index, setIndex] = useState(0);
+
+  return (
+    <div className="flex flex-col items-center gap-[var(--ds-space-2)]">
+      <BounceCards
+        images={CARDS}
+        containerWidth={420}
+        containerHeight={200}
+        cardSize={140}
+        spread={64}
+        flippable
+        onCardClick={setIndex}
+      />
+      <p role="status" className="text-[length:var(--ds-font-xs)]">
+        当前焦点：{CARDS[index]?.alt}
+      </p>
+    </div>
+  );
+}`}
       >
         <div
           className="flex min-h-[268px] flex-col items-center justify-center gap-3 overflow-hidden rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)] px-4 py-5"

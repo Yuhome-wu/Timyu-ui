@@ -81,35 +81,88 @@ export default function PrimitivesSection() {
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-bold tracking-tight">06. 基础组件</h1>
-      {/* AI-NOTE: 统一从 src/design-system/primitives/index.js 导出 Shadcn UI (20) + Iconify，覆盖按钮、表单、浮层、反馈、数据表、命令检索、日历与图标 */}
 
       {/* 1. Buttons & Form Controls */}
       <ComponentPreviewBox
+        docId="Button"
         title="按钮与表单控件"
-        description="Button / Input / Select / Checkbox / Switch"
         controls={
-          <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+          <label className="inline-flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] cursor-pointer">
             <Switch checked={disabled} onCheckedChange={setDisabled} />
             <span style={{ color: 'var(--ds-text-muted)' }}>禁用态</span>
           </label>
         }
         usage={[
-          '主按钮使用高对比语义底色与 8px 圆角；次级操作使用 secondary / outline / ghost 降低视觉噪音。',
-          'Checkbox 勾选框推荐 4px 圆角；所有表单输入与开关变更均给出明确视觉反馈。',
+          '主操作每屏只保留一个；次级动作用 secondary / outline，破坏性操作用 destructive 并要求二次确认。',
+          '输入框与选择器始终提供可见标签或 aria-label，不要只依赖 placeholder。',
+        ]}
+        a11y={[
+          'Tab 依次聚焦按钮、输入框与选择器；Space / Enter 触发按钮，Select 用 ↑↓ 选择、Esc 收起。',
+          'Checkbox 与 Switch 由外层 label 关联可读文本；禁用态不响应指针与键盘，但仍保留名称。',
         ]}
         params={[
-          { param: '--ds-radius-control', value: '8px', note: '按钮、输入框与下拉触发器圆角' },
-          { param: '--ds-radius-checkbox', value: '4px', note: '复选框圆角' },
-          { param: '--ds-duration-fast', value: '150ms ease', note: '悬停底色与边框过渡' },
+          { param: 'variant', value: 'default | secondary | outline | ghost | destructive', note: '语义层级' },
+          { param: 'size', value: 'sm | default | lg | icon-sm', note: '尺寸档位' },
+          { param: 'disabled', value: 'boolean', note: '禁用态不响应交互' },
         ]}
-        code={`import { Button, Input, Select, Checkbox, Switch } from '@/design-system/primitives';
+        code={`import { useState } from 'react';
+import {
+  Button,
+  Checkbox,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+} from '@/design-system/primitives';
 
-<div className="flex flex-wrap items-center gap-2">
-  <Button size="sm">默认按钮</Button>
-  <Button size="sm" variant="outline">描边按钮</Button>
-  <Checkbox checked={checked} onCheckedChange={setChecked} />
-  <Switch checked={enabled} onCheckedChange={setEnabled} />
-</div>`}
+export default function ButtonFormExample() {
+  const [keyword, setKeyword] = useState('');
+  const [range, setRange] = useState('30d');
+  const [autoCheck, setAutoCheck] = useState(true);
+  const [autoRefresh, setAutoRefresh] = useState(false);
+
+  return (
+    <div className="flex flex-col gap-[var(--ds-space-4)]">
+      <div className="flex flex-wrap gap-[var(--ds-space-2)]">
+        <Button size="sm">主操作</Button>
+        <Button size="sm" variant="secondary">次级操作</Button>
+        <Button size="sm" variant="outline">描边操作</Button>
+        <Button size="sm" variant="destructive">危险操作</Button>
+      </div>
+
+      <div className="grid gap-[var(--ds-space-2)] sm:grid-cols-2">
+        <Input
+          aria-label="筛选关键词"
+          placeholder="输入关键词筛选..."
+          value={keyword}
+          onChange={(event) => setKeyword(event.target.value)}
+        />
+        <Select value={range} onValueChange={setRange}>
+          <SelectTrigger aria-label="时间范围">
+            <SelectValue placeholder="时间范围" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7d">近 7 天</SelectItem>
+            <SelectItem value="30d">近 30 天</SelectItem>
+            <SelectItem value="90d">近 90 天</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <label className="flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-sm)]">
+        <Checkbox checked={autoCheck} onCheckedChange={(value) => setAutoCheck(Boolean(value))} />
+        <span>自动令牌校验</span>
+      </label>
+      <label className="flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-sm)]">
+        <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
+        <span>定时自动刷新</span>
+      </label>
+    </div>
+  );
+}`}
       >
         <div className="grid gap-4 lg:grid-cols-2">
           {/* Left Panel: Button Variants + Sizes */}
@@ -212,36 +265,152 @@ export default function PrimitivesSection() {
       </ComponentPreviewBox>
 
       <ComponentPreviewBox
+        docId="MorphingDialog"
         title="浮层与弹出交互"
-        description="共享布局弹窗、快捷备注、双向手势抽屉、菜单与工具栏提示。"
         usage={[
-          '弹窗与气泡共享 layoutId，弹窗由 Radix 管理焦点。抽屉从把手拖动，松手后关闭或回弹。',
-          '菜单快捷键为排版示例。TooltipTrigger 包裹带 onClick 的按钮时需合并事件或使用外层 span。',
+          '共享 layoutId 的弹窗、气泡与抽屉都由 Radix 管理焦点与 Esc 关闭，触发器必须是真实 button。',
+          '轻量单字段输入用 MorphingPopover，较长表单或需要步骤说明时用 MorphingDialog。',
+        ]}
+        a11y={[
+          '打开后焦点进入浮层，Esc 关闭并把焦点归还触发按钮；关闭动作统一使用 DialogClose 保证焦点回收。',
+          'Tooltip 只做补充提示，不承载唯一信息；TooltipTrigger 包裹带 onClick 的按钮时需合并事件或加外层 span。',
         ]}
         params={[
-          { param: 'layout spring', value: 'Dialog 0.28s / Popover 0.30s' },
-          { param: 'drawer spring', value: 'stiffness 340 / damping 32' },
-          { param: '--ds-shadow-popover', value: '浅 / 深双层柔和投影' },
+          { param: 'title / description', value: 'string | ReactNode', note: '同时作为浮层的可访问标题与描述' },
+          { param: 'direction', value: 'bottom | right', note: 'SpringDrawer 展开方向' },
+          { param: 'layoutId', value: 'string', note: '同屏多实例需区分命名空间' },
         ]}
-        code={`import { MorphingDialog, MorphingPopover, SpringDrawer } from '@/design-system/patterns';
-import { DropdownMenu, Tooltip } from '@/design-system/primitives';`}
+        code={`import { useState } from 'react';
+import { Button, Checkbox, DialogClose, Input } from '@/design-system/primitives';
+import { MorphingDialog, MorphingPopover, SpringDrawer } from '@/design-system/patterns';
+
+export default function OverlayExample() {
+  const [note, setNote] = useState('');
+  const [saved, setSaved] = useState('');
+
+  return (
+    <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
+      <MorphingDialog
+        title="发布检查清单"
+        description="确认发布范围与检查状态后完成评审。"
+        badge={<span className="text-[length:var(--ds-font-xs)]">待确认</span>}
+      >
+        <p className="text-[length:var(--ds-font-sm)]">发布范围：组件文档与示例。</p>
+        <div className="mt-[var(--ds-space-4)] flex justify-end gap-[var(--ds-space-2)]">
+          <DialogClose asChild>
+            <Button variant="outline" size="sm">返回</Button>
+          </DialogClose>
+          <DialogClose asChild>
+            <Button size="sm">确认评审</Button>
+          </DialogClose>
+        </div>
+      </MorphingDialog>
+
+      <MorphingPopover trigger={<>添加备注</>} label="添加快捷备注">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const value = String(new FormData(event.currentTarget).get('note') ?? '').trim();
+            if (!value) return;
+            setSaved(value);
+          }}
+        >
+          <label className="flex flex-col gap-[var(--ds-space-2)] text-[length:var(--ds-font-sm)]">
+            <span>备注</span>
+            <Input
+              name="note"
+              required
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </label>
+          <div className="mt-[var(--ds-space-3)] flex justify-end">
+            <Button type="submit" size="sm">保存</Button>
+          </div>
+        </form>
+        <p role="status" className="text-[length:var(--ds-font-xs)]">{saved}</p>
+      </MorphingPopover>
+
+      <SpringDrawer
+        direction="right"
+        title="筛选条件"
+        description="向右拖动把手关闭抽屉。"
+        trigger={<Button variant="outline" size="sm">打开抽屉</Button>}
+      >
+        <fieldset className="flex flex-col gap-[var(--ds-space-2)]">
+          <legend className="text-[length:var(--ds-font-sm)]">筛选条件</legend>
+          <label className="flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-sm)]">
+            <Checkbox />仅显示未完成
+          </label>
+        </fieldset>
+        <DialogClose asChild>
+          <Button size="sm">完成</Button>
+        </DialogClose>
+      </SpringDrawer>
+    </div>
+  );
+}`}
       >
         <OverlayScenarios />
       </ComponentPreviewBox>
 
       {/* 3. Feedback, Tabs, Card, Skeleton & Sonner */}
       <ComponentPreviewBox
+        docId="Slider"
         title="反馈、进度与卡片容器"
-        description="Tabs / Slider / Progress / Card / Skeleton / Sonner"
         usage={[
-          'Slider 与 Progress 支持 0–100 实时同步；Skeleton 受 prefers-reduced-motion 保护。',
-          '页面级系统通知使用 Sonner，高频微交互使用 CursorFeedbackToast。',
+          'Slider 表达「取值」，Progress 表达「已发生的结果」，两者不要互相替代。',
+          'Skeleton 只在等待首屏数据时出现，数据到位即移除，避免长期占位。',
         ]}
-        code={`import { Tabs, Slider, Progress, Card, Skeleton } from '@/design-system/primitives';
-import { toast } from 'sonner';
+        a11y={[
+          '每个 Slider Thumb 必须有名称（thumbLabels）；←→ 按 step 调整，Home / End 跳到最小与最大值。',
+          'Progress 用 aria-label 说明衡量的对象；Tabs 用 ←→ 切换标签，Space / Enter 激活。',
+        ]}
+        params={[
+          { param: 'value / onValueChange', value: 'number[]', note: 'Slider 受控取值数组' },
+          { param: 'thumbLabels', value: 'string[]', note: '逐个 Thumb 的可访问名称' },
+          { param: 'value（Progress）', value: '0–100', note: '进度百分比' },
+        ]}
+        code={`import { useState } from 'react';
+import {
+  Progress,
+  Skeleton,
+  Slider,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/design-system/primitives';
 
-<Slider value={val} onValueChange={setVal} max={100} />
-<Progress value={val[0]} />`}
+export default function FeedbackExample() {
+  const [value, setValue] = useState([68]);
+
+  return (
+    <Tabs defaultValue="meter" className="flex flex-col gap-[var(--ds-space-3)]">
+      <TabsList>
+        <TabsTrigger value="meter">Slider &amp; Progress</TabsTrigger>
+        <TabsTrigger value="skeleton">Skeleton</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="meter" className="flex flex-col gap-[var(--ds-space-3)]">
+        <Slider
+          value={value}
+          onValueChange={setValue}
+          max={100}
+          step={1}
+          thumbLabels={['实时联动进度']}
+        />
+        <Progress value={value[0]} aria-label="实时联动进度" />
+        <p className="text-[length:var(--ds-font-xs)]">当前进度：{value[0]}%</p>
+      </TabsContent>
+
+      <TabsContent value="skeleton" className="flex flex-col gap-[var(--ds-space-2)]">
+        <Skeleton className="h-[var(--ds-space-4)] w-3/5" />
+        <Skeleton className="h-[var(--ds-space-10)] w-full" />
+      </TabsContent>
+    </Tabs>
+  );
+}`}
       >
         <div className="grid gap-4 lg:grid-cols-2">
           {/* Left: Tabs + Slider + Progress */}
@@ -332,17 +501,55 @@ import { toast } from 'sonner';
 
       {/* 4. Full-Width Data Table + ScrollArea (No Clipping!) */}
       <ComponentPreviewBox
-        title="数据表格与滚动容器（Table / ScrollArea）"
-        description="全宽展示，避免窄列裁切，支持固定高度平滑滚动与 tabular-nums 右对齐。"
+        docId="Table"
+        title="数据表格与滚动容器"
         usage={[
-          'Table 必须给予充足水平宽度，外层配合 ScrollArea 限制最大可视高度。',
-          '数值与规格列统一右对齐并启用 tabular-nums。',
+          '列较多时外层用 ScrollArea 限高，表头保持可见；窄屏优先减列而不是压缩字号。',
+          '数值与规格列统一右对齐并开启 tabular-nums，保证跨行对齐。',
         ]}
-        code={`import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, ScrollArea } from '@/design-system/primitives';
+        a11y={[
+          '用 TableHeader + TableHead 生成语义表头，读屏会按列播报单元格内容。',
+          '不要用 div 模拟表格；ScrollArea 区域可通过 Tab 进入后滚动。',
+        ]}
+        params={[
+          { param: 'ScrollArea', value: '限高容器', note: '纵向滚动，滚动条内嵌于容器' },
+          { param: 'TableHead', value: '需显式声明列语义', note: '数值列加 text-right' },
+        ]}
+        code={`import {
+  ScrollArea,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/design-system/primitives';
+import { TABLE_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
 
-<ScrollArea className="h-64">
-  <Table>...</Table>
-</ScrollArea>`}
+export default function TableExample() {
+  return (
+    <ScrollArea className="h-[var(--ds-space-12)] w-full">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>组件名</TableHead>
+            <TableHead>分类</TableHead>
+            <TableHead className="text-right">尺寸规格</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {TABLE_FIXTURES.map((row) => (
+            <TableRow key={row.name}>
+              <TableCell>{row.name}</TableCell>
+              <TableCell>{row.category}</TableCell>
+              <TableCell className="text-right">{row.density}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </ScrollArea>
+  );
+}`}
       >
         <div
           className="overflow-hidden rounded-[var(--ds-radius-inner)] border bg-[var(--ds-surface-card)]"
@@ -397,9 +604,63 @@ import { toast } from 'sonner';
 
       {/* 5. Command Palette + Calendar (Balanced 2-Column Split) */}
       <ComponentPreviewBox
-        title="命令检索与日期选择（Command / Calendar）"
-        description="Command 键盘快速检索面板与 Calendar 日期选择器双栏并排展示。"
-        code={`import { Command, CommandInput, CommandList, CommandItem, Calendar } from '@/design-system/primitives';`}
+        docId="Command"
+        title="命令检索与日期选择"
+        usage={[
+          'Command 适合「搜索并跳转」，不要在命令面板里承载表单校验或提交。',
+          '全局弹层搜索由应用壳统一实现，本演示的 Command 不绑定任何全局快捷键。',
+        ]}
+        a11y={[
+          'Command 的 label 会生成输入框的可访问名称；↑↓ 移动候选、Enter 选中、Esc 退出。',
+          'Calendar 用 ←→ 切换日期、PageUp / PageDown 切换月份、Enter 选中。',
+        ]}
+        params={[
+          { param: 'label', value: 'string', note: 'cmdk 根标签，为输入框提供名称' },
+          { param: 'defaultValue', value: 'string', note: '非空且不对应任何条目可避免首帧选中' },
+          { param: 'mode（Calendar）', value: "'single'", note: '单选日期' },
+        ]}
+        code={`import { useState } from 'react';
+import {
+  Calendar,
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/design-system/primitives';
+import { TABLE_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
+
+export default function CommandCalendarExample() {
+  const [query, setQuery] = useState('');
+  const [date, setDate] = useState(new Date(2026, 11, 7));
+
+  return (
+    <div className="grid gap-[var(--ds-space-4)] lg:grid-cols-2">
+      <Command
+        defaultValue="__idle__"
+        label="组件命令检索"
+        className="rounded-[var(--ds-radius-control)] border"
+      >
+        <CommandInput
+          placeholder="输入组件名快速定位..."
+          value={query}
+          onValueChange={setQuery}
+        />
+        <CommandList label="组件检索结果">
+          <CommandEmpty>未找到匹配组件</CommandEmpty>
+          <CommandGroup heading="组合组件">
+            {TABLE_FIXTURES.map((item) => (
+              <CommandItem key={item.name}>{item.name}</CommandItem>
+            ))}
+          </CommandGroup>
+        </CommandList>
+      </Command>
+
+      <Calendar mode="single" selected={date} onSelect={setDate} />
+    </div>
+  );
+}`}
       >
         <div className="grid gap-4 lg:grid-cols-2">
           {/* Left: Command */}
@@ -468,11 +729,35 @@ import { toast } from 'sonner';
 
       {/* 6. Iconify Multi-Set Gallery */}
       <ComponentPreviewBox
+        docId="IconifyIcon"
         title="图标体系（Lucide + Iconify）"
-        description="桌面常规图标统一 18px / 1.7 描边，Iconify 按需扩展多套风格化图标。"
+        usage={[
+          '图标尺寸与描边统一取 token；同一界面里同类图标只保留一种风格。',
+          '装饰性图标对读屏隐藏，承载语义时配可见文本或 aria-label。',
+        ]}
+        a11y={[
+          '仅图标按钮必须有 aria-label；纯装饰图标加 aria-hidden="true"。',
+          '图标不替代文字标签，标题与操作文案保持可见。',
+        ]}
+        params={[
+          { param: 'icon', value: 'string', note: 'Iconify 图标名（库:名称）' },
+          { param: 'width / height', value: 'number', note: '图标尺寸' },
+        ]}
         code={`import { IconifyIcon } from '@/design-system/primitives';
+import { ICONIFY_GALLERY_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
 
-<IconifyIcon icon="lucide:layout-dashboard" width={18} height={18} />`}
+export default function IconGalleryExample() {
+  return (
+    <div className="grid grid-cols-2 gap-[var(--ds-space-2)] sm:grid-cols-5">
+      {ICONIFY_GALLERY_FIXTURES.map((item) => (
+        <div key={item.name} className="flex flex-col items-center gap-[var(--ds-space-1)]">
+          <IconifyIcon icon={item.name} width={20} height={20} aria-hidden="true" />
+          <span className="text-[length:var(--ds-font-xs)]">{item.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}`}
       >
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           {ICONIFY_GALLERY_FIXTURES.map((item) => (

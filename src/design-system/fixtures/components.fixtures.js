@@ -171,15 +171,15 @@ export const COMMAND_SEARCH_FIXTURES = [
 ];
 
 export const SEARCHABLE_SELECT_FIXTURES = {
-  label: 'Favorite Animal',
-  placeholder: 'Search animals...',
+  label: '文档数据源',
+  placeholder: '搜索数据源...',
   options: [
-    { value: 'aardvark', label: 'Aardvark' },
-    { value: 'cat', label: 'Cat' },
-    { value: 'dog', label: 'Dog' },
-    { value: 'kangaroo', label: 'Kangaroo' },
-    { value: 'panda', label: 'Panda' },
-    { value: 'snake', label: 'Snake' },
+    { value: 'tokens', label: '设计令牌' },
+    { value: 'typography', label: '字体排版' },
+    { value: 'charts', label: '图表规范' },
+    { value: 'patterns', label: '组合组件' },
+    { value: 'motion', label: '动效交互' },
+    { value: 'cases', label: '参考案例' },
   ],
 };
 

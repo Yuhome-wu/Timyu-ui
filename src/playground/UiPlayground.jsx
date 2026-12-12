@@ -1,10 +1,11 @@
 import '../styles/ui-system.css';
 import '../design-system/tokens/tokens.css';
-import { useLayoutEffect, useEffect, useState } from 'react';
+import { useRef, useLayoutEffect, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Toaster, TooltipProvider } from '../design-system/primitives/index.js';
 import { CursorFeedbackToast } from '../design-system/patterns/index.js';
 import DocsLayout, { DOC_SECTIONS } from './DocsLayout.jsx';
+import DocSearch from './DocSearch.jsx';
 import PrinciplesSection from './sections/PrinciplesSection.jsx';
 import ColorsSection from './sections/ColorsSection.jsx';
 import TypographySection from './sections/TypographySection.jsx';
@@ -38,7 +39,36 @@ function readRouteFromHash() {
 
 export default function UiPlayground() {
   const [route, setRoute] = useState(readRouteFromHash);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchOpenerRef = useRef(null);
+  const searchOpenRef = useRef(false);
   const { section, target } = route;
+
+  // 搜索入口统一记录触发点，关闭时把焦点还给它（DocsLayout 负责渲染按钮）。
+  // 已打开时直接忽略重复触发，保证 Ctrl/Cmd+K 连按不会把触发点覆盖成弹层输入框。
+  const openSearch = () => {
+    if (searchOpenRef.current) return;
+    searchOpenRef.current = true;
+    const active = document.activeElement;
+    searchOpenerRef.current = active instanceof HTMLElement ? active : null;
+    setSearchOpen(true);
+  };
+
+  const handleSearchOpenChange = (next) => {
+    searchOpenRef.current = next;
+    setSearchOpen(next);
+  };
+
+  // Ctrl/Cmd+K 的唯一注册处：组合页演示不再自行绑定。
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      event.preventDefault();
+      openSearch();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const syncFromHash = () => setRoute(readRouteFromHash());
@@ -127,14 +157,28 @@ export default function UiPlayground() {
     }
   };
 
+  const handleSearchSelect = (entry) => {
+    navigateToSection(entry.section, entry.target || '');
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <TooltipProvider delayDuration={200}>
         <Toaster position="top-right" richColors />
         <CursorFeedbackToast />
-        <DocsLayout activeSection={section} onSelectSection={navigateToSection}>
+        <DocsLayout
+          activeSection={section}
+          onSelectSection={navigateToSection}
+          onOpenSearch={openSearch}
+        >
           {renderSection()}
         </DocsLayout>
+        <DocSearch
+          open={searchOpen}
+          onOpenChange={handleSearchOpenChange}
+          onSelect={handleSearchSelect}
+          openerRef={searchOpenerRef}
+        />
       </TooltipProvider>
     </MotionConfig>
   );

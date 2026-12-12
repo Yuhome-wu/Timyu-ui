@@ -25,8 +25,9 @@ import {
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
 
 export default function PatternsSection({ onNavigate }) {
-  const [useSpotlight, setUseSpotlight] = useState(true);
-  const [useTicker, setUseTicker] = useState(true);
+  const [useSpotlight, setUseSpotlight] = useState(false);
+  const [useTicker, setUseTicker] = useState(false);
+  const [kpiIndex, setKpiIndex] = useState(0);
   const [rowDensity, setRowDensity] = useState('compact');
   const [useAnimList, setUseAnimList] = useState(true);
   const [favoriteAnimal, setFavoriteAnimal] = useState('');
@@ -54,67 +55,117 @@ export default function PatternsSection({ onNavigate }) {
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-bold tracking-tight">07. 组合组件</h1>
-      {/* AI-NOTE: 12 项解耦模式位于 src/design-system/patterns/。MorphingDialog、MorphingPopover、SpringDrawer 的演示见 #primitives；演示数据统一在 fixtures/。 */}
 
       {/* 1. StatKpiCard */}
       <ComponentPreviewBox
-        title="StatKpiCard · KPI 摘要卡片"
         docId="StatKpiCard"
-        description="支持 5 档语义色调（coral / teal / blue / gold / neutral）、趋势方向、可选 MagicCard 聚光与 NumberTicker 滚动计数。"
-        status="pattern"
+        title="StatKpiCard · KPI 摘要卡片"
         controls={
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+          <div className="flex flex-wrap items-center gap-[var(--ds-space-3)] text-[length:var(--ds-font-xs)]">
+            <label className="inline-flex items-center gap-[var(--ds-space-2)] cursor-pointer">
               <Switch checked={useSpotlight} onCheckedChange={setUseSpotlight} />
               <span style={{ color: 'var(--ds-text-muted)' }}>聚光边框</span>
             </label>
-            <label className="inline-flex items-center gap-1.5 cursor-pointer">
+            <label className="inline-flex items-center gap-[var(--ds-space-2)] cursor-pointer">
               <Switch checked={useTicker} onCheckedChange={setUseTicker} />
               <span style={{ color: 'var(--ds-text-muted)' }}>滚动数字</span>
             </label>
           </div>
         }
         usage={[
-          '建议每行放置 4 张（或搭配宽卡组成 6 列栅格），最小高度 168px–172px 保持节奏对齐。',
-          '数字区自动开启 tabular-nums，并支持 prefix / suffix / decimalPlaces 精准控制。',
+          '一屏只渲染一个 KPI 摘要实例，其余数值交给 MetricListRow，避免重复卡片堆叠。',
+          '聚光边框与滚动数字是可选变体，数据类页面默认关闭，仅在演示或强调单指标时开启。',
+        ]}
+        a11y={[
+          '变体切换按钮用 aria-pressed 暴露当前选择，切换后焦点留在按钮上。',
+          '趋势方向不只靠颜色表达：保留 ↑ / ↓ 图标与文案，数值开启 tabular-nums。',
         ]}
         params={[
-          { param: 'tone', value: 'coral | teal | blue | gold | neutral', note: '映射 --ds-accent-* 与软底色' },
-          { param: 'min-height / padding', value: '168px / 20px', note: '消费 --ds-space-5 与 --ds-radius-card' },
-          { param: 'spotlight', value: 'boolean', note: '启用 MagicCard 径向聚光边框' },
+          { param: 'tone', value: 'coral | teal | blue | gold | neutral', note: '语义色调' },
+          { param: 'animated', value: 'boolean', note: '数字滚动，减少动态时直接呈现终值' },
+          { param: 'spotlight', value: 'boolean', note: '可选聚光强调，默认关闭' },
         ]}
-        code={`import { StatKpiCard } from '@/design-system/patterns';
-import { IconifyIcon } from '@/design-system/primitives';
+        code={`import { useState } from 'react';
+import { Button, IconifyIcon, Switch } from '@/design-system/primitives';
+import { StatKpiCard } from '@/design-system/patterns';
+import { KPI_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
 
-<StatKpiCard
-  tone="teal"
-  icon={<IconifyIcon icon="lucide:activity" width={18} height={18} />}
-  value={98.4}
-  suffix="%"
-  decimalPlaces={1}
-  animated
-  spotlight
-  label="服务可用率"
-  period="近 7 天"
-  trend={{ text: '+0.6%', direction: 'up' }}
-/>`}
+export default function StatKpiCardExample() {
+  const [index, setIndex] = useState(0);
+  const [spotlight, setSpotlight] = useState(false);
+  const kpi = KPI_FIXTURES[index];
+
+  return (
+    <div className="flex flex-col gap-[var(--ds-space-3)]">
+      <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
+        {KPI_FIXTURES.map((item, itemIndex) => (
+          <Button
+            key={item.id}
+            size="sm"
+            variant={itemIndex === index ? 'secondary' : 'outline'}
+            aria-pressed={itemIndex === index}
+            onClick={() => setIndex(itemIndex)}
+          >
+            {item.label}
+          </Button>
+        ))}
+        <label className="flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-xs)]">
+          <Switch checked={spotlight} onCheckedChange={setSpotlight} />
+          <span>聚光边框</span>
+        </label>
+      </div>
+
+      <div className="max-w-[var(--ds-layout-sidebar-width)]">
+        <StatKpiCard
+          key={kpi.id}
+          tone={kpi.tone}
+          icon={<IconifyIcon icon={kpi.iconName} width={18} height={18} />}
+          value={kpi.value}
+          suffix={kpi.suffix}
+          decimalPlaces={kpi.decimalPlaces}
+          animated={false}
+          spotlight={spotlight}
+          label={kpi.label}
+          period={kpi.period}
+          trend={kpi.trend}
+        />
+      </div>
+    </div>
+  );
+}`}
       >
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {KPI_FIXTURES.map((kpi) => (
+        <div className="flex flex-col gap-[var(--ds-space-4)]">
+          {/* 首屏只保留单实例，其余 KPI 用按钮切换预览（真实名称，中文文案） */}
+          <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
+            {KPI_FIXTURES.map((kpi, index) => (
+              <Button
+                key={kpi.id}
+                size="sm"
+                variant={index === kpiIndex ? 'secondary' : 'outline'}
+                aria-pressed={index === kpiIndex}
+                onClick={() => setKpiIndex(index)}
+              >
+                {kpi.label}
+              </Button>
+            ))}
+          </div>
+          <div className="max-w-[var(--ds-layout-sidebar-width)]">
             <StatKpiCard
-              key={`${kpi.id}-${useTicker}`}
-              tone={kpi.tone}
-              icon={<IconifyIcon icon={kpi.iconName} width={18} height={18} />}
-              value={kpi.value}
-              suffix={kpi.suffix}
-              decimalPlaces={kpi.decimalPlaces}
+              key={`${KPI_FIXTURES[kpiIndex].id}-${useTicker}`}
+              tone={KPI_FIXTURES[kpiIndex].tone}
+              icon={
+                <IconifyIcon icon={KPI_FIXTURES[kpiIndex].iconName} width={18} height={18} />
+              }
+              value={KPI_FIXTURES[kpiIndex].value}
+              suffix={KPI_FIXTURES[kpiIndex].suffix}
+              decimalPlaces={KPI_FIXTURES[kpiIndex].decimalPlaces}
               animated={useTicker}
               spotlight={useSpotlight}
-              label={kpi.label}
-              period={kpi.period}
-              trend={kpi.trend}
+              label={KPI_FIXTURES[kpiIndex].label}
+              period={KPI_FIXTURES[kpiIndex].period}
+              trend={KPI_FIXTURES[kpiIndex].trend}
             />
-          ))}
+          </div>
         </div>
       </ComponentPreviewBox>
 
@@ -122,54 +173,95 @@ import { IconifyIcon } from '@/design-system/primitives';
       <div className="grid gap-5 xl:grid-cols-2">
         {/* 2. SectionCardHeading & MetricListRow */}
         <ComponentPreviewBox
-          title="SectionCardHeading + MetricListRow"
           docId="MetricListRow"
-          description="组合标准卡片标题栏（含三点操作菜单）与高密度指标列表行，支持 compact (44px) 与 comfortable (52px) 两档密度。"
+          title="SectionCardHeading + MetricListRow"
           controls={
-            <div className="inline-flex rounded-[var(--ds-radius-control)] p-0.5 text-xs" style={{ backgroundColor: 'var(--ds-surface-pill)' }}>
+            <div
+              className="inline-flex rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)] text-[length:var(--ds-font-xs)]"
+              style={{ backgroundColor: 'var(--ds-surface-pill)' }}
+            >
               {[
-                { id: 'compact', label: '44px' },
-                { id: 'comfortable', label: '52px' },
-              ].map((d) => (
+                { id: 'compact', label: '紧凑' },
+                { id: 'comfortable', label: '宽松' },
+              ].map((option) => (
                 <button
-                  key={d.id}
+                  key={option.id}
                   type="button"
-                  onClick={() => setRowDensity(d.id)}
-                  aria-pressed={rowDensity === d.id}
-                  aria-label={`行密度 ${d.label}`}
-                  className={`rounded-[var(--ds-radius-item)] px-2 py-1 font-medium cursor-pointer ${
-                    rowDensity === d.id ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
+                  onClick={() => setRowDensity(option.id)}
+                  aria-pressed={rowDensity === option.id}
+                  className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium cursor-pointer ${
+                    rowDensity === option.id ? 'bg-[var(--ds-surface-card)]' : ''
                   }`}
                 >
-                  {d.label}
+                  {option.label}
                 </button>
               ))}
             </div>
           }
           usage={[
-            'SectionCardHeading 统一卡片 16px 标题 + 12px 副标题 + 右上角 24×24px 三点菜单。',
-            'MetricListRow 内置 32px 图标盒（也可通过 leading 传入自定义进度环）与右对齐 tabular-nums 数值列。',
+            'SectionCardHeading 与 MetricListRow 组合成标准卡片；行密度只有紧凑、宽松两档。',
+            '动作菜单项要自解释（例如「导出报表」），不要出现「操作 1」这类占位文案。',
+          ]}
+          a11y={[
+            '只读行不要加 onClick；可点击行由 button 承载，标题与数值仍在可读文本中。',
+            '密度切换按钮用 aria-pressed；卡片菜单用 DropdownMenu 的 ↑↓ / Enter / Esc 键盘导航。',
           ]}
           params={[
-            { param: 'density', value: 'compact (44px) | comfortable (52px)', note: '对应原营销行 / 车辆行密度' },
-            { param: 'hover', value: '--ds-surface-row-hover (#f8f9fa)', note: '150ms 平滑底色过渡' },
+            { param: 'density', value: 'compact | comfortable', note: '两档行高' },
+            { param: 'actions', value: 'Array<{ id, label, onSelect?, separatorBefore? }>', note: '卡片右上角菜单项' },
+            { param: 'leading', value: 'ReactNode', note: '自定义前置插槽（如进度环）' },
           ]}
-          code={`import { SectionCardHeading, MetricListRow } from '@/design-system/patterns';
+          code={`import { useState } from 'react';
+import { Button, IconifyIcon } from '@/design-system/primitives';
+import { MetricListRow, SectionCardHeading } from '@/design-system/patterns';
+import { METRIC_LIST_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
 
-<SectionCardHeading
-  title="通道吞吐明细"
-  subtitle="最近 24 小时聚合统计"
-  badge="演示数据"
-  actions={[{ id: 'export', label: '导出 CSV', onSelect: handleExport }]}
-/>
-<MetricListRow
-  tone="teal"
-  icon={<IconifyIcon icon="lucide:webhook" width={16} height={16} />}
-  title="API 网关调用"
-  subtitle="核心业务接口"
-  secondaryValue="12,480 次"
-  value="99.2%"
-/>`}
+export default function MetricListExample() {
+  const [density, setDensity] = useState('compact');
+
+  return (
+    <div className="rounded-[var(--ds-radius-card)] border p-[var(--ds-space-4)]">
+      <SectionCardHeading
+        title="运行通道明细"
+        subtitle="按调用量排序的指标列表示范"
+        badge="演示数据"
+        actions={[{ id: 'export', label: '导出报表' }]}
+      />
+
+      <div className="mt-[var(--ds-space-3)]">
+        {METRIC_LIST_FIXTURES.map((row) => (
+          <MetricListRow
+            key={row.id}
+            tone={row.tone}
+            density={density}
+            icon={<IconifyIcon icon={row.iconName} width={16} height={16} />}
+            title={row.title}
+            subtitle={row.subtitle}
+            secondaryValue={row.secondaryValue}
+            value={row.value}
+          />
+        ))}
+      </div>
+
+      <div className="mt-[var(--ds-space-3)] flex gap-[var(--ds-space-2)]">
+        <Button
+          size="sm"
+          aria-pressed={density === 'compact'}
+          onClick={() => setDensity('compact')}
+        >
+          紧凑
+        </Button>
+        <Button
+          size="sm"
+          aria-pressed={density === 'comfortable'}
+          onClick={() => setDensity('comfortable')}
+        >
+          宽松
+        </Button>
+      </div>
+    </div>
+  );
+}`}
         >
           <div
             className="rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-4"
@@ -203,28 +295,47 @@ import { IconifyIcon } from '@/design-system/primitives';
 
         {/* 3. NotificationPopover + CursorFeedbackToast */}
         <ComponentPreviewBox
-          title="NotificationPopover + CursorFeedbackToast"
           docId="NotificationPopover"
-          description="复刻已验收的顶部通知中心（已读不发灰、可逆切换）与指针上方轻提示。"
+          title="NotificationPopover + CursorFeedbackToast"
           controls={
-            <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+            <label className="inline-flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] cursor-pointer">
               <Switch checked={useAnimList} onCheckedChange={setUseAnimList} />
               <span style={{ color: 'var(--ds-text-muted)' }}>弹性入场</span>
             </label>
           }
           usage={[
-            'NotificationPopover 已读条目仅柔化字重与状态点透明度（0.35），禁用整行 opacity-60 避免灰蒙感。',
-            'CursorFeedbackToast 自动锚定于点击指针正上方 14px，自动边界防溢出并忽略合成事件的 (0,0) 坐标。',
+            '通知中心放在应用壳顶部；已读条目只减弱字重与状态点，不做整行降透明度。',
+            '指针轻提示只做一次性确认反馈，不承载需要持久阅读的信息。',
+          ]}
+          a11y={[
+            '触发器按钮提供可读名称与未读数量；面板内条目可 Tab 聚焦并用 Enter 打开。',
+            '轻提示不抢焦点，通过 role="status" 播报；触碰操作同样能在指针锚点上方出现。',
           ]}
           params={[
-            { param: 'toast enter / hold / exit', value: '0.14s / 1.0–1.2s / 0.45s', note: '缓出位移 y: -10px' },
-            { param: 'anchorOffsetY', value: '14px', note: '顶部不足时自动翻转至指针下方 18px' },
-            { param: 'Popover 宽度', value: '320px (w-80)', note: '内含 max-h-64 防撑爆视口' },
+            { param: 'items', value: 'Array<{ id, title, description, time, color? }>', note: '通知数据' },
+            { param: 'useAnimatedList', value: 'boolean', note: '减少动态时自动降级' },
+            { param: 'onItemSelect / onToggleAll', value: 'callback', note: '阅读与全读切换回调' },
           ]}
-          code={`import { NotificationPopover, dsFeedbackToast } from '@/design-system/patterns';
+          code={`import { Button } from '@/design-system/primitives';
+import { NotificationPopover, dsFeedbackToast } from '@/design-system/patterns';
+import { NOTIFICATION_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
 
-<NotificationPopover items={notifications} onToggleAll={(act) => dsFeedbackToast.success(act)} />
-<Button onClick={() => dsFeedbackToast.success('已保存设置')}>触发指针提示</Button>`}
+export default function NotificationExample() {
+  return (
+    <div className="flex flex-wrap items-center gap-[var(--ds-space-3)]">
+      <NotificationPopover
+        items={NOTIFICATION_FIXTURES}
+        onItemSelect={(item) => dsFeedbackToast.info(\`已阅读：\${item.title}\`)}
+        onToggleAll={(action) =>
+          dsFeedbackToast.success(action === 'read-all' ? '已全部标记为已读' : '已恢复未读状态')
+        }
+      />
+      <Button size="sm" onClick={() => dsFeedbackToast.success('配置已保存')}>
+        触发指针轻提示
+      </Button>
+    </div>
+  );
+}`}
         >
           <div className="flex h-full min-h-[250px] flex-col justify-center gap-4 rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-5" style={{ borderColor: 'var(--ds-border-default)' }}>
             <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--ds-border-default)' }}>
@@ -280,29 +391,43 @@ import { IconifyIcon } from '@/design-system/primitives';
       <div className="grid gap-5 xl:grid-cols-2">
         {/* 4. SearchableSelect */}
         <ComponentPreviewBox
-          title="SearchableSelect · 可搜索选择框"
           docId="SearchableSelect"
-          description="截图复刻：36px 触发框 + 2px 焦点描边、20px 圆角浮层、胶囊形高亮选项；支持输入过滤、方向键 / Enter / Esc 导航与上下自动翻转。"
+          title="SearchableSelect · 可搜索选择框"
           usage={[
-            '展开时输入框清空并列出全部选项，输入即按 label 过滤；选中后收起并回填选项 label。',
-            '焦点描边为 2px 内描边（outline-offset: -2px），不改变盒尺寸，避免展开瞬间文本位移。',
-            '浮层宽度跟随触发框（--radix-popover-trigger-width），下方空间不足时自动向上翻转。',
+            '选项超过 8 项或需要按名称检索时用它替代普通 Select。',
+            '展开时输入即过滤，选中后回填选项名称；它不承担自由文本写入。',
+          ]}
+          a11y={[
+            '输入框绑定 label；↓ 展开并定位首个选项，↑↓ 移动，Enter 选中，Esc 收起且焦点留在输入框。',
+            '选项使用 role="option" 与 aria-selected 暴露选中状态，空结果给出明确提示。',
           ]}
           params={[
-            { param: '触发框', value: '36px 高 / 12px 圆角', note: '消费 --ds-radius-card、--ds-border-default' },
-            { param: '焦点描边', value: '2px --ds-border-focus', note: '截图色值 #0485f7，内描边零位移' },
-            { param: '浮层', value: '20px 圆角 / 8px 内距 / 8px 偏移', note: '消费 --ds-radius-popover、--ds-shadow-popover' },
-            { param: '选项行', value: '36px 高 / 6px 间距 / 胶囊高亮', note: '高亮底色 --ds-surface-option-active' },
+            { param: 'options', value: 'Array<{ value, label }>', note: '可搜索选项数据' },
+            { param: 'value / onValueChange', value: 'string / (value, option) => void', note: '受控取值与回调' },
+            { param: 'label / placeholder', value: 'string', note: '字段标签与占位文案' },
           ]}
-          code={`import { SearchableSelect } from '@/design-system/patterns';
+          code={`import { useState } from 'react';
+import { SearchableSelect } from '@/design-system/patterns';
+import { SEARCHABLE_SELECT_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
 
-<SearchableSelect
-  label="Favorite Animal"
-  placeholder="Search animals..."
-  options={options}
-  value={value}
-  onValueChange={(nextValue, option) => setValue(nextValue)}
-/>`}
+export default function SearchableSelectExample() {
+  const [value, setValue] = useState('');
+
+  return (
+    <div className="flex flex-col gap-[var(--ds-space-2)]">
+      <SearchableSelect
+        label={SEARCHABLE_SELECT_FIXTURES.label}
+        placeholder={SEARCHABLE_SELECT_FIXTURES.placeholder}
+        options={SEARCHABLE_SELECT_FIXTURES.options}
+        value={value}
+        onValueChange={(nextValue) => setValue(nextValue)}
+      />
+      <p role="status" className="text-[length:var(--ds-font-xs)]">
+        当前选择：{value || '未选择'}
+      </p>
+    </div>
+  );
+}`}
         >
           <div className="mx-auto min-h-[340px] w-full max-w-[340px]">
             <SearchableSelect
@@ -320,27 +445,37 @@ import { IconifyIcon } from '@/design-system/primitives';
 
         {/* 5. CommandCombobox */}
         <ComponentPreviewBox
-          title="CommandCombobox · 就地输入命令搜索"
           docId="CommandCombobox"
-          description="真实输入框 + 下方锚定结果浮层：点击即出现光标，聚焦或输入即展开分组结果，方向键 / Enter / Esc 导航，无需先点开模态面板。"
+          title="CommandCombobox · 就地输入命令搜索"
           usage={[
-            '触发框是真实 input，点击立即出现光标；聚焦或输入时在下方 8px 处锚定展开结果，页面不被遮罩打断。',
-            '结果按 groups 分组展示，meta 字段右对齐显示次要信息（锚点、路径等）。',
-            '选择后自动收起并清空输入、焦点回到页面，适合「搜索并跳转」而非「选择取值」的场景。',
+            '就地输入加锚定结果，适合「搜索并跳转」；全局 Ctrl / Cmd + K 由应用壳统一注册。',
+            '结果按 groups 分组，meta 展示所属板块或路径，方便跨板块定位。',
+          ]}
+          a11y={[
+            '输入框暴露 aria-expanded / aria-controls / aria-activedescendant，↑↓ 移动选项，Enter 选中，Esc 收起。',
+            '选中后收起并清空输入，由目标区块标题接收焦点，读屏会播报新位置。',
           ]}
           params={[
-            { param: '触发框', value: '36px 高 / 8px 圆角', note: '默认 --ds-surface-pill 底色，聚焦转白底 + 2px 内描边' },
-            { param: '浮层', value: '20px 圆角 / 8px 内距 / 8px 偏移', note: '宽度跟随触发框，消费 --ds-shadow-popover' },
-            { param: 'enableShortcut', value: 'boolean', note: '绑定 Ctrl/Cmd+K 聚焦输入框' },
+            { param: 'groups', value: 'Array<{ heading, items }>', note: '分组结果数据' },
+            { param: 'enableShortcut', value: 'boolean', note: '默认 false，全局快捷键由应用壳注册' },
+            { param: 'ariaLabel', value: 'string', note: '输入框可访问名称' },
           ]}
           code={`import { CommandCombobox } from '@/design-system/patterns';
+import { COMMAND_SEARCH_FIXTURES } from '@/design-system/fixtures/components.fixtures.js';
 
-<CommandCombobox
-  groups={searchGroups}
-  placeholder="输入关键词搜索..."
-  enableShortcut
-  onSelect={(item) => jumpTo(item.id)}
-/>`}
+export default function CommandComboboxExample() {
+  return (
+    <CommandCombobox
+      groups={COMMAND_SEARCH_FIXTURES}
+      placeholder="搜索组件库板块..."
+      ariaLabel="搜索组件库板块"
+      shortcutHint=""
+      onSelect={(item) => {
+        window.location.hash = \`#\${item.id}\`;
+      }}
+    />
+  );
+}`}
         >
           <div className="mx-auto min-h-[340px] w-full max-w-[340px] pt-7">
             {/* 本页演示不再自行绑定全局快捷键，统一搜索由后续阶段接入 */}
@@ -360,37 +495,58 @@ import { IconifyIcon } from '@/design-system/primitives';
 
       {/* 6. FloatingSidebar */}
       <ComponentPreviewBox
-        title="FloatingSidebar · 磁吸浮动侧边栏"
         docId="FloatingSidebar"
-        description="全高独立悬浮导航壳：支持整栏悬停浮起、指针径向追光、高对比青绿磁吸滑行浮标、选中项独立浮卡与一键折叠窄栏（本站左侧栏即由本组件驱动）。"
+        title="FloatingSidebar · 浮动侧边栏"
         controls={
-          <label className="inline-flex items-center gap-1.5 text-xs cursor-pointer">
+          <label className="inline-flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] cursor-pointer">
             <Switch checked={demoCollapsed} onCheckedChange={setDemoCollapsed} />
             <span style={{ color: 'var(--ds-text-muted)' }}>折叠图标窄栏</span>
           </label>
         }
         usage={[
-          'mode="fixed" 用于全屏应用外壳（fixed top-5 bottom-5 left-5）；mode="embedded" 可直接嵌入局部预览或分栏容器。',
-          '同屏存在多个实例时通过 layoutScope 隔离 layoutId 命名空间，防止磁吸滑行浮标跨容器串轨。',
-          'header 与 footer 支持 render function（({ collapsed }) => ...），折叠态自动隐藏文字并弹出 Tooltip。',
+          'mode="fixed" 用于应用外壳，embedded 用于局部预览；同屏多个实例用 layoutScope 区分动效命名空间。',
+          '折叠后只保留图标，必须通过 Tooltip 与 aria-label 补足名称。',
+        ]}
+        a11y={[
+          '导航项是 button 列表，当前项用 aria-current="page"；折叠按钮提供展开 / 收起名称。',
+          '键盘 Tab 顺序与视觉顺序一致，focus-visible 描边始终可见。',
         ]}
         params={[
-          { param: 'width', value: '254px / 72px (collapsed)', note: '250ms 平滑宽度过渡' },
-          { param: 'radius', value: '22px', note: '大圆角悬浮面板 + 磨砂半透底' },
-          { param: 'hoverPill', value: '22% 青绿半透底 + 60% 细边', note: '弹簧 stiffness 360 / damping 26' },
-          { param: 'panelLift', value: 'y: -5px / scale: 1.006', note: '悬停整体微浮起 + 投影加深 + 追光' },
+          { param: 'groups', value: 'Array<{ label, items }>', note: '分组导航数据' },
+          { param: 'activeId / onSelect', value: 'string / (id) => void', note: '当前项与切换回调' },
+          { param: 'mode / layoutScope', value: "'fixed' | 'embedded' / string", note: '外壳模式与多实例命名空间' },
         ]}
-        code={`import { FloatingSidebar } from '@/design-system/patterns';
+        code={`import { useState } from 'react';
+import { BarChart3, Boxes, Compass } from 'lucide-react';
+import { FloatingSidebar } from '@/design-system/patterns';
 
-<FloatingSidebar
-  groups={navGroups}
-  activeId={activeId}
-  onSelect={setActiveId}
-  mode="fixed"
-  layoutScope="app-nav"
-  header={({ collapsed }) => <BrandLogo compact={collapsed} />}
-  footer={({ collapsed }) => <ThemeToggle compact={collapsed} />}
-/>`}
+const GROUPS = [
+  {
+    label: '工作台',
+    items: [
+      { id: 'overview', label: '空间概览', badge: '01', icon: Compass },
+      { id: 'components', label: '组件资产', badge: '02', icon: Boxes },
+      { id: 'analytics', label: '数据图表', badge: '03', icon: BarChart3 },
+    ],
+  },
+];
+
+export default function FloatingSidebarExample() {
+  const [activeId, setActiveId] = useState('overview');
+
+  return (
+    <div className="flex gap-[var(--ds-space-4)]">
+      <FloatingSidebar
+        groups={GROUPS}
+        activeId={activeId}
+        onSelect={setActiveId}
+        mode="embedded"
+        layoutScope="example-sidebar"
+      />
+      <p className="text-[length:var(--ds-font-sm)]">当前激活：{activeId}</p>
+    </div>
+  );
+}`}
       >
         <div className="flex min-h-[420px] items-stretch gap-5 p-2">
           <FloatingSidebar
@@ -441,7 +597,7 @@ import { IconifyIcon } from '@/design-system/primitives';
           >
             <p className="text-sm font-semibold">当前激活视图：{demoNavId}</p>
             <p className="mt-1.5 text-xs" style={{ color: 'var(--ds-text-muted)' }}>
-              把鼠标在左侧嵌入式 FloatingSidebar 上下划动，体验高对比磁吸滑行浮标、整栏浮起追光与一键折叠效果。
+              把鼠标在左侧嵌入式 FloatingSidebar 上下划动，体验高对比滑行浮标、整栏浮起追光与一键折叠效果。
             </p>
           </div>
         </div>
