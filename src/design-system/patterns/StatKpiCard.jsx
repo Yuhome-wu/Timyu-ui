@@ -25,7 +25,7 @@ const TONE_MAP = {
  * @param {string} props.label
  * @param {string} [props.period]
  * @param {{ text: string, direction?: 'up' | 'down' | 'flat' }} [props.trend]
- * @param {boolean} [props.spotlight=false]
+ * @param {boolean} [props.spotlight=false] 开启卡片内部聚光，边框始终保持中性色
  * @param {() => void} [props.onClick]
  * @param {string} [props.className]
  */
@@ -138,9 +138,9 @@ export default function StatKpiCard({
     return (
       <MagicCard
         className={`rounded-[var(--ds-radius-card)] transition-shadow duration-150 hover:shadow-[var(--ds-shadow-card-hover)] ${className}`}
-        gradientColor="rgba(59, 174, 160, 0.14)"
-        gradientFrom="#2ca59d"
-        gradientTo="#f5a623"
+        gradientColor="var(--ds-accent-teal-soft)"
+        gradientFrom="var(--ds-accent-teal)"
+        gradientTo="var(--ds-accent-gold)"
       >
         {innerContent}
       </MagicCard>

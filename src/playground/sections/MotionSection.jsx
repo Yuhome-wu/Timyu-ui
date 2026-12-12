@@ -184,7 +184,7 @@ export default function MotionSection({ onNavigate }) {
         }
         usage={[
           '套件包含 NumberTicker、BlurFade、MagicCard、BorderBeam、AnimatedCircularProgressBar、RippleButton、AnimatedList、AnimatedThemeToggler。',
-          'MagicCard 聚光与 BorderBeam 流光属于可选强调，数据可读性优先，默认关闭。',
+          'MagicCard 内部聚光与 BorderBeam 流光属于可选强调，数据可读性优先，默认关闭。',
           'NumberTicker 只在数值首次进入视口时滚动；减少动态时直接呈现终值。',
           'AnimatedThemeToggler 通过 View Transition 扩散切换主题，并记忆用户偏好。',
         ]}
@@ -193,7 +193,7 @@ export default function MotionSection({ onNavigate }) {
           '「重播入场」是可聚焦按钮，Enter / Space 触发；减少动态由系统偏好与开关共同决定。',
         ]}
         params={[
-          { param: 'MagicCard', value: 'gradientSize / gradientFrom / gradientTo', note: '径向聚光范围与配色' },
+          { param: 'MagicCard', value: 'gradientSize / gradientFrom / gradientTo', note: '内部聚光范围与配色，边框恒为中性色' },
           { param: 'BorderBeam', value: 'size / duration / borderWidth', note: '流光长度、周期与描边宽度' },
           { param: 'NumberTicker', value: 'value / decimalPlaces', note: '终值与小数位' },
         ]}
@@ -291,11 +291,11 @@ export default function MagicCardExample() {
                 gradientTo="var(--ds-accent-gold)"
               >
                 <p className="text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
-                  MagicCard 径向聚光
+                  MagicCard 内部聚光
                 </p>
                 <p className="mt-[var(--ds-space-2)] text-[length:var(--ds-font-metric)] leading-[1.25] font-bold">14.8k</p>
                 <p className="mt-[var(--ds-space-3)] text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
-                  移动指针经过卡片体验柔和光晕与渐变描边
+                  移动指针经过卡片体验内部柔和光晕，边框保持中性
                 </p>
               </MagicCard>
             </BlurFade>
