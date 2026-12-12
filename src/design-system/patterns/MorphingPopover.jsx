@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from 'motion/react';
 
 const spring = { type: 'spring', bounce: 0.08, duration: 0.3 };
@@ -28,6 +28,9 @@ export default function MorphingPopover({
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const containerRef = useRef(null);
   const triggerRef = useRef(null);
+  const panelRef = useRef(null);
+  const restoreFocusRef = useRef(false);
+  const focusInsideRef = useRef(false);
   const instanceId = useId();
   const reducedMotion = useReducedMotion();
   const isOpen = open ?? internalOpen;
@@ -44,14 +47,16 @@ export default function MorphingPopover({
     if (!isOpen) return undefined;
     const onPointerDown = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
+        // 外部点击关闭：不抢焦点，也不在关闭后还焦。
+        focusInsideRef.current = false;
         changeOpen(false);
       }
     };
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        restoreFocusRef.current = true;
         changeOpen(false);
-        triggerRef.current?.focus();
       }
     };
     document.addEventListener('pointerdown', onPointerDown);
@@ -62,10 +67,36 @@ export default function MorphingPopover({
     };
   }, [isOpen]);
 
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      // 关闭后的首个 commit：触发按钮已真实挂载，此时还焦才生效（Esc / 表单保存）。
+      if (restoreFocusRef.current) {
+        restoreFocusRef.current = false;
+        triggerRef.current?.focus();
+      }
+      return undefined;
+    }
+
+    const panel = panelRef.current;
+    const first = panel?.querySelector(
+      'input:not([type="hidden"]), select, textarea, button, [href], [tabindex]:not([tabindex="-1"])'
+    );
+    (first ?? panel)?.focus();
+    focusInsideRef.current = true;
+
+    return () => {
+      if (focusInsideRef.current) restoreFocusRef.current = true;
+      focusInsideRef.current = false;
+    };
+  }, [isOpen]);
+
   return (
     <MotionConfig reducedMotion="user">
       <LayoutGroup id={instanceId}>
-        <div ref={containerRef} className="relative inline-block">
+        <div
+          ref={containerRef}
+          className="relative block w-full max-w-[calc(var(--ds-layout-sidebar-width)+var(--ds-space-8))]"
+        >
           {/* Footprint spacer preserves layout height/width while open without duplicating layoutId */}
           {isOpen ? (
             <div
@@ -83,7 +114,7 @@ export default function MorphingPopover({
               onClick={() => changeOpen(true)}
               aria-expanded={false}
               aria-haspopup="dialog"
-              style={{ borderRadius: 10 }}
+              style={{ borderRadius: 'var(--ds-radius-inner)' }}
               className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 border border-(--ds-border-default) bg-(--ds-surface-card) px-3 text-sm font-medium text-(--ds-text-primary) shadow-xs transition-colors hover:border-(--ds-border-hover) hover:bg-(--ds-surface-hover)"
             >
               <motion.span layout="position" className="inline-flex items-center gap-2">
@@ -96,12 +127,20 @@ export default function MorphingPopover({
             {isOpen ? (
               <motion.div
                 key="popover-panel"
+                ref={panelRef}
                 role="dialog"
                 aria-label={label}
+                tabIndex={-1}
                 layoutId={sharedId}
                 transition={{ layout: spring }}
-                style={{ borderRadius: 16, zIndex: 'var(--ds-z-dropdown)' }}
-                className="ds-overlay-surface absolute top-0 left-0 w-72 max-w-[calc(100vw-2rem)] border p-4 outline-none"
+                style={{ borderRadius: 'var(--ds-radius-popover)', zIndex: 'var(--ds-z-dropdown)' }}
+                className="ds-overlay-surface absolute top-0 left-0 w-full border p-4 outline-none"
+                onFocus={() => {
+                  focusInsideRef.current = true;
+                }}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) focusInsideRef.current = false;
+                }}
               >
                 <motion.div
                   initial={hidden}

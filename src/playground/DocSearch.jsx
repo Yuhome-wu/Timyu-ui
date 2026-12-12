@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { CornerDownLeft, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/design-system/primitives';
@@ -43,12 +43,11 @@ function getRowHint(item, searching, query) {
       .map((part) => part.trim())
       .filter((part) => ENGLISH_NAME_RE.test(part))
       .find((name) => normalizeText(name).includes(needle));
-    if (hit) return { text: hit, kind: 'english' };
+    if (hit && hit !== item.label) return { text: hit, kind: 'english' };
   }
   if (item.category && item.category !== item.label) return { text: item.category, kind: 'category' };
   return { text: '', kind: 'category' };
 }
-
 /**
  * 文档站命令面板：单 Dialog 内复用 cmdk，Ctrl/Cmd+K 由 UiPlayground 唯一注册。
  *
@@ -57,8 +56,9 @@ function getRowHint(item, searching, query) {
  *   因此 cmdk 的首项、方向键顺序与视觉顺序一致。
  * - cmdk 在 React commit 前就定下 selectedItemId，切换可见项后会指向旧 id；
  *   这里用只作用于本弹窗的短回调，把真实 [role=option][aria-selected=true] 的 id
- *   同步到输入框 aria-activedescendant（无结果则移除，值相同不写回），
- *   并用局部 MutationObserver 跟踪行选中态与 React 的回写，关闭即断开。
+ *   同步到输入框 aria-activedescendant（无结果则移除，值相同不写回）。
+ *   Radix Portal 延后挂载，因此观察器绑定在 body 的 ref 回调上，挂载即同步，
+ *   关闭/卸载由 ref 回调返回的清理函数断开。
  * - 头部按钮阻止 Enter 冒泡：Tab 聚焦清除/关闭后按 Enter 只触发按钮本身。
  * - 选择后先记入 pendingRef，等弹层关闭（onCloseAutoFocus）再跳转，
  *   避免焦点被弹层焦点陷阱抓回；未跳转时把焦点归还触发点。
@@ -72,7 +72,6 @@ function getRowHint(item, searching, query) {
 export default function DocSearch({ open, onOpenChange, onSelect, openerRef }) {
   const inputRef = useRef(null);
   const pendingRef = useRef(null);
-  const bodyRef = useRef(null);
   const [query, setQuery] = useState('');
 
   const items = useMemo(
@@ -96,33 +95,41 @@ export default function DocSearch({ open, onOpenChange, onSelect, openerRef }) {
 
   const hasResults = visibleGroups.length > 0;
 
-  /** 以真实选中行为准回填输入框 aria-activedescendant（值相同不回写）。 */
-  const syncActiveDescendant = useCallback(() => {
-    const input = inputRef.current;
-    const body = bodyRef.current;
-    if (!input || !body) return;
-    const nextId = body.querySelector('[role="option"][aria-selected="true"]')?.id ?? '';
-    if ((input.getAttribute('aria-activedescendant') ?? '') === nextId) return;
-    if (nextId) input.setAttribute('aria-activedescendant', nextId);
-    else input.removeAttribute('aria-activedescendant');
-  }, []);
+  /**
+   * body 真正挂载时才绑定：挂载、切换选中项、React 回写都用同一份“真实选中态”
+   * 回填输入框 aria-activedescendant（值相同不写回，无结果则移除）。
+   *
+   * @param {HTMLDivElement | null} node
+   * @returns {(() => void) | undefined} React 19 ref 清理函数
+   */
+  const attachBody = useCallback((node) => {
+    if (!node) return undefined;
 
-  useLayoutEffect(() => {
-    const body = bodyRef.current;
-    const input = inputRef.current;
-    if (!open || !body || !input) return undefined;
+    const sync = () => {
+      const input = inputRef.current;
+      if (!input) return;
+      const nextId = node.querySelector('[role="option"][aria-selected="true"]')?.id ?? '';
+      if ((input.getAttribute('aria-activedescendant') ?? '') === nextId) return;
+      if (nextId) input.setAttribute('aria-activedescendant', nextId);
+      else input.removeAttribute('aria-activedescendant');
+    };
 
-    syncActiveDescendant();
-    const observer = new MutationObserver(syncActiveDescendant);
-    observer.observe(body, {
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(node, {
       childList: true,
       subtree: true,
       attributes: true,
       attributeFilter: ['aria-selected'],
     });
-    observer.observe(input, { attributes: true, attributeFilter: ['aria-activedescendant'] });
+    if (inputRef.current) {
+      observer.observe(inputRef.current, {
+        attributes: true,
+        attributeFilter: ['aria-activedescendant'],
+      });
+    }
     return () => observer.disconnect();
-  }, [open, syncActiveDescendant]);
+  }, []);
 
   const handleSelect = (entry) => {
     pendingRef.current = entry;
@@ -148,16 +155,18 @@ export default function DocSearch({ open, onOpenChange, onSelect, openerRef }) {
         <span className="ds-docsearch-icon" aria-hidden="true">
           {Icon ? <Icon className="size-[var(--ds-space-4)]" /> : null}
         </span>
-        <span className="ds-docsearch-label">{item.label}</span>
-        {hint.text ? (
-          <span
-            className={
-              hint.kind === 'english' ? 'ds-docsearch-hint' : 'ds-docsearch-hint hidden sm:inline'
-            }
-          >
-            {hint.text}
-          </span>
-        ) : null}
+        <span className="ds-docsearch-text">
+          <span className="ds-docsearch-label">{item.label}</span>
+          {hint.text ? (
+            <span
+              className={
+                hint.kind === 'english' ? 'ds-docsearch-hint' : 'ds-docsearch-hint hidden sm:inline'
+              }
+            >
+              {hint.text}
+            </span>
+          ) : null}
+        </span>
         <CornerDownLeft aria-hidden="true" className="ds-docsearch-open size-[var(--ds-space-4)]" />
       </CommandItem>
     );
@@ -217,7 +226,7 @@ export default function DocSearch({ open, onOpenChange, onSelect, openerRef }) {
             </button>
           </div>
 
-          <div className="ds-docsearch-body" ref={bodyRef}>
+          <div className="ds-docsearch-body" ref={attachBody}>
             <CommandList
               label="搜索结果"
               className={hasResults ? 'ds-docsearch-list' : 'ds-docsearch-list ds-docsearch-list-empty'}

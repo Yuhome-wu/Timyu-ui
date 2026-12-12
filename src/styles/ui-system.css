@@ -358,10 +358,11 @@
 .ds-docsearch-row {
   position: relative;
   isolation: isolate;
-  display: flex;
-  flex-wrap: wrap;
+  /* 三列：图标 / 文字区（可独占一行）/ 箭头区；隐藏态箭头仍占列，不会挤出新空行。 */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--ds-space-2);
+  column-gap: var(--ds-space-2);
   padding: var(--ds-space-2) var(--ds-space-3);
   border-radius: var(--ds-radius-inner);
   color: var(--ds-text-primary);
@@ -438,7 +439,15 @@
   overflow-wrap: anywhere;
 }
 
-/* 窄屏放不下时自动换到下一行，命中英文名（Select 等）独立成行。 */
+.ds-docsearch-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-2);
+  min-width: 0;
+}
+
+/* 窄屏放不下时，命中英文名（Select 等）在文字区内独占下一行。 */
 .ds-docsearch-hint {
   flex: 0 1 auto;
   margin-inline-start: auto;

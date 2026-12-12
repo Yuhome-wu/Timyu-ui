@@ -78,10 +78,14 @@ export default function SpringDrawer({
                     aria-hidden="true"
                     onPointerDown={(event) => dragControls.start(event)}
                     className={`absolute grid touch-none select-none place-items-center cursor-grab active:cursor-grabbing ${bottom
-                      ? 'inset-x-[var(--ds-space-12)] top-0'
-                      : 'inset-y-[var(--ds-space-12)] left-0 w-7'}`}
+                      ? 'inset-x-[var(--ds-space-12)] top-0 h-[var(--ds-space-8)]'
+                      : 'inset-y-[var(--ds-space-12)] left-0 w-[var(--ds-space-7)]'}`}
                   >
-                    <span className={`rounded-[var(--ds-radius-pill)] bg-(--ds-text-muted)/50 ${bottom ? 'h-1 w-10' : 'h-10 w-1'}`} />
+                    <span
+                      className={`rounded-[var(--ds-radius-pill)] bg-(--ds-text-muted)/50 ${bottom
+                        ? 'h-[var(--ds-space-1)] w-[var(--ds-space-10)]'
+                        : 'h-[var(--ds-space-10)] w-[var(--ds-space-1)]'}`}
+                    />
                   </div>
                   <div className={`min-h-0 overflow-y-auto overscroll-contain px-[var(--ds-space-5)] pb-[var(--ds-space-6)] ${bottom ? 'mx-auto w-full max-w-lg' : 'pt-[var(--ds-space-6)]'}`}>
                     <Dialog.Title className="pr-[var(--ds-space-10)] text-[length:var(--ds-font-heading)] font-semibold">{title}</Dialog.Title>

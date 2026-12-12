@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowUpRight, Compass, Layers, Palette, RotateCcw, Settings, Sparkles, Wand2 } from 'lucide-react';
 import {
@@ -42,24 +42,14 @@ export default function MotionSection({ onNavigate }) {
   const [bounceSeed, setBounceSeed] = useState(0);
   // 卡组首次扇形入场不自动播放，由用户点击「开始演示」触发
   const [deckStarted, setDeckStarted] = useState(false);
-  const [isDarkTheme, setIsDarkTheme] = useState(() =>
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
-  );
 
-  useEffect(() => {
-    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return undefined;
-    const syncTheme = () => setIsDarkTheme(document.documentElement.classList.contains('dark'));
-    syncTheme();
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-
-  // 浅色渐变卡在两种主题下都要深色文字：浅色主题取主文字色，深色主题取反色文字（深色下为近黑）。
-  const pastelInk = isDarkTheme ? 'var(--ds-text-inverse)' : 'var(--ds-text-primary)';
+  // 浅色渐变卡在两种主题下都要深色文字：交给 dark: 变体切换，不再监听根节点 class。
   const cardSurfaceStyle = (card) =>
     card.pastel ? { backgroundImage: card.surface } : { backgroundColor: card.surface };
-  const cardInk = (card) => (card.pastel ? pastelInk : 'var(--ds-text-primary)');
+  const cardInkClass = (card) =>
+    card.pastel
+      ? 'text-[color:var(--ds-text-primary)] dark:text-[color:var(--ds-text-inverse)]'
+      : 'text-[color:var(--ds-text-primary)]';
 
   // 入场与循环动效默认静止：只有用户点「重播入场」或打开「流光边框」后才播放。
   const entranceOn = replaySeed > 0 && !reducedPreview;
@@ -73,8 +63,8 @@ export default function MotionSection({ onNavigate }) {
     alt: `${card.label} ${card.name}`,
     content: (
       <div
-        className="flex h-full w-full flex-col justify-between p-[var(--ds-space-4)]"
-        style={{ ...cardSurfaceStyle(card), color: cardInk(card) }}
+        className={`${cardInkClass(card)} flex h-full w-full flex-col justify-between p-[var(--ds-space-4)]`}
+        style={cardSurfaceStyle(card)}
       >
         <div className="flex items-center justify-between">
           <span
@@ -87,17 +77,13 @@ export default function MotionSection({ onNavigate }) {
           >
             0{index + 1}
           </span>
-          <Sparkles
-            className="size-[var(--ds-space-4)]"
-            aria-hidden="true"
-            style={{ color: cardInk(card) }}
-          />
+          <Sparkles className="size-[var(--ds-space-4)]" aria-hidden="true" />
         </div>
         <div>
           <p className="text-[length:var(--ds-font-sm)] font-bold tracking-tight">{card.label}</p>
           <p
             className="mt-[var(--ds-space-1)] text-[length:var(--ds-font-xs)]"
-            style={{ color: cardInk(card), opacity: card.pastel ? 0.72 : 1 }}
+            style={{ opacity: card.pastel ? 0.72 : 1 }}
           >
             点击翻转
           </p>
