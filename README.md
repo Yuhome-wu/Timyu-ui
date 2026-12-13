@@ -1,5 +1,7 @@
 # TimYu'ui — 个人设计系统与前端交互实验室
 
+[项目交接与阶段验收](docs/HANDOFF.md) · [设计规范](DESIGN.md)
+
 首页展示可交互的渐变色样和精选作品。进入设计系统查阅规范与组件，进入实验室调试背景和图标。顶部搜索或 Ctrl/Cmd + K 可以直达页面、组件与案例。默认浅色，可切换深色。复制示例需沿用本项目依赖和 `@` 指向 `src` 的别名。
 
 - **技术栈**：React 19 + Vite 6 + Tailwind CSS v4 + Shadcn UI + Magic UI + Motion + Iconify + ECharts (SVG)
