@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LayoutGroup,
   motion,
@@ -14,6 +14,7 @@ import { icons as LUCIDE_ICONS } from 'lucide';
 import { preloadRegion } from 'morphicons/dom';
 import heroiconsData from '@iconify-json/heroicons/icons.json';
 import {
+  JellyRadio,
   MorphIcon,
   Popover,
   PopoverContent,
@@ -40,6 +41,8 @@ import {
   useDocumentHidden,
   useStudioFullscreen,
 } from '../StudioFrame.jsx';
+
+const MemoMorphIconExamples = memo(MorphIconExamples);
 
 const toKebab = (name) =>
   name
@@ -250,6 +253,10 @@ const STROKE_SEGMENTS = MORPH_STROKE_OPTIONS.map((value) => ({
   label: String(value),
 }));
 const DEFAULT_VARIANT = 'outline';
+const VARIANT_OPTIONS = [
+  { value: 'outline', label: 'Outline' },
+  { value: 'fill', label: 'Fill' },
+];
 const INITIAL_VISIBLE_COUNT = 140;
 const LOAD_MORE_STEP = 180;
 const FULLSCREEN_DESKTOP_VISIBLE_COUNT = INITIAL_VISIBLE_COUNT + LOAD_MORE_STEP;
@@ -581,19 +588,25 @@ export default function MorphIconStudioSection() {
   const fromIcon = ICON_MAP[prevId] ?? OUTLINE_ICONS[0];
   const toIcon = ICON_MAP[activeId] ?? FILL_ICONS[0] ?? OUTLINE_ICONS[1];
 
-  const jumpToIcon = (id) => {
-    if (id === activeId || !ICON_MAP[id]) return;
-    setScrubbing(false);
-    setPrevId(activeId);
-    setActiveId(id);
-    setProgress(1);
-  };
+  const jumpToIcon = useCallback(
+    (id) => {
+      if (id === activeId || !ICON_MAP[id]) return;
+      setScrubbing(false);
+      setPrevId(activeId);
+      setActiveId(id);
+      setProgress(1);
+    },
+    [activeId]
+  );
 
-  const handleLibraryClick = (id) => {
-    setPlaying(false);
-    setQueue((current) => (current.includes(id) ? current : [...current, id]));
-    jumpToIcon(id);
-  };
+  const handleLibraryClick = useCallback(
+    (id) => {
+      setPlaying(false);
+      setQueue((current) => (current.includes(id) ? current : [...current, id]));
+      jumpToIcon(id);
+    },
+    [jumpToIcon]
+  );
 
   const handleRemoveFromQueue = (id) => {
     setQueue((current) => {
@@ -1105,38 +1118,18 @@ export default function MorphIconStudioSection() {
                   </Popover>
 
                   {/* Outline | Fill Segmented Toggle */}
-                  <div
-                    role="group"
-                    aria-label="图标库版本"
-                    className="inline-flex h-[var(--ds-space-8)] overflow-hidden rounded-[var(--ds-radius-control)] border border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] transition-colors motion-reduce:transition-none hover:border-[var(--ds-border-hover)]"
-                  >
-                    {[
-                      { id: 'outline', label: 'Outline' },
-                      { id: 'fill', label: 'Fill' },
-                    ].map((option) => {
-                      const active = variant === option.id;
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => {
-                            setVariant(option.id);
-                            setCategoryId('all');
-                            setVisibleCount(minVisibleCount);
-                          }}
-                          className={`cursor-pointer px-[var(--ds-space-2)] font-medium transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] ${
-                            active
-                              ? 'bg-[var(--ds-text-primary)] text-[var(--ds-text-inverse)] hover:opacity-90'
-                              : 'bg-transparent text-[var(--ds-text-subtle)] hover:bg-[var(--ds-surface-hover)] hover:text-[var(--ds-text-primary)] focus-visible:bg-[var(--ds-surface-hover)] focus-visible:text-[var(--ds-text-primary)]'
-                          }`}
-                          style={{ fontSize: 'var(--ds-font-xs)' }}
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <JellyRadio
+                    items={VARIANT_OPTIONS}
+                    value={variant}
+                    onChange={(nextVariant) => {
+                      setVariant(nextVariant);
+                      setCategoryId('all');
+                      setVisibleCount(minVisibleCount);
+                    }}
+                    ariaLabel="图标库版本"
+                    compact
+                    className="shrink-0"
+                  />
 
                   {/* Search Box */}
                   <div className="flex h-[var(--ds-space-8)] min-w-[calc(var(--ds-space-12)*3)] flex-1 items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] border border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] px-[var(--ds-space-2)] transition-colors motion-reduce:transition-none [&:not(:focus-within):hover]:border-[var(--ds-border-hover)] [&:not(:focus-within):hover]:bg-[var(--ds-surface-soft)] focus-within:border-[var(--ds-border-focus)] focus-within:bg-[var(--ds-surface-card)] focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-2 focus-within:outline-[var(--ds-border-focus)]">
@@ -1236,7 +1229,7 @@ export default function MorphIconStudioSection() {
         title="代码与配置导出"
       />
 
-      <MorphIconExamples
+      <MemoMorphIconExamples
         heartFill={ICON_MAP['fill:heart'].data}
         playFill={ICON_MAP['fill:play'].data}
         pauseFill={ICON_MAP['fill:pause'].data}

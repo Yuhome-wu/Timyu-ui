@@ -23,7 +23,7 @@ import {
   Table,
   X,
 } from 'lucide-react';
-import { Input } from '@/design-system/primitives';
+import { Input, JellyRadio } from '@/design-system/primitives';
 import {
   COMPONENT_CATALOG_GROUPS,
   COMPONENT_CATALOG_ITEMS,
@@ -133,6 +133,36 @@ export default function ComponentsSection({ value, onChange, onNavigate }) {
     return counts;
   }, [matched]);
 
+  const filterItems = useMemo(
+    () =>
+      FILTERS.map((filter) => {
+        const active = filter.id === filterId;
+        const count =
+          filter.id === 'all' ? matched.length : (countPerFilter.get(filter.id) ?? 0);
+        return {
+          value: filter.id,
+          ariaLabel: filter.label,
+          label: (
+            <>
+              <span className="sm:hidden">{filter.short}</span>
+              <span className="hidden sm:inline">{filter.label}</span>
+              <span
+                className="hidden sm:inline"
+                style={{
+                  fontFamily: 'var(--ds-font-mono)',
+                  fontSize: 'var(--ds-font-xs)',
+                  color: active ? 'var(--ds-text-inverse)' : 'var(--ds-text-muted)',
+                }}
+              >
+                {count}
+              </span>
+            </>
+          ),
+        };
+      }),
+    [filterId, matched.length, countPerFilter]
+  );
+
   const total = visibleGroups.reduce((sum, group) => sum + group.items.length, 0);
   const filtering = query.trim().length > 0 || filterId !== 'all';
 
@@ -194,50 +224,14 @@ export default function ComponentsSection({ value, onChange, onNavigate }) {
             ) : null}
           </div>
 
-          <div
-            role="group"
-            aria-label="按分类筛选"
-            className="flex min-w-0 flex-wrap gap-[var(--ds-space-1)] sm:gap-[var(--ds-space-2)]"
-          >
-            {FILTERS.map((filter) => {
-              const active = filter.id === filterId;
-              const count =
-                filter.id === 'all' ? matched.length : (countPerFilter.get(filter.id) ?? 0);
-              return (
-                <button
-                  key={filter.id}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={filter.label}
-                  onClick={() => onChange({ query, filterId: filter.id })}
-                  className={`inline-flex shrink-0 cursor-pointer items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-2)] transition-colors motion-reduce:transition-none sm:px-[var(--ds-space-3)] ${
-                    active
-                      ? 'border-[color:var(--ds-text-primary)] bg-[var(--ds-text-primary)]'
-                      : 'border-[color:var(--ds-border-default)] bg-[var(--ds-surface-card)] hover:bg-[var(--ds-surface-hover)]'
-                  } ${FOCUS_RING_CLASS}`}
-                  style={{
-                    height: 'var(--ds-space-8)',
-                    color: active ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
-                    fontSize: 'var(--ds-font-sm)',
-                    fontWeight: active ? 600 : 500,
-                  }}
-                >
-                  <span className="sm:hidden">{filter.short}</span>
-                  <span className="hidden sm:inline">{filter.label}</span>
-                  <span
-                    className="hidden sm:inline"
-                    style={{
-                      fontFamily: 'var(--ds-font-mono)',
-                      fontSize: 'var(--ds-font-xs)',
-                      color: active ? 'var(--ds-text-inverse)' : 'var(--ds-text-muted)',
-                    }}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <JellyRadio
+            items={filterItems}
+            value={filterId}
+            onChange={(nextFilterId) => onChange({ query, filterId: String(nextFilterId) })}
+            compact
+            ariaLabel="按分类筛选"
+            className="max-w-full flex-wrap sm:flex-nowrap"
+          />
         </div>
 
         {/* 常驻 live 区：未筛选时视觉隐藏不占位，筛选态出字并朗读 */}

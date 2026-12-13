@@ -29,6 +29,17 @@ import { getSectionTitle } from '../docSections.js';
 const SCROLL_BOX_CLASS =
   'max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
 
+const RING_VALUE_ITEMS = [25, 55, 72, 92].map((value) => ({
+  value,
+  label: `${value}%`,
+}));
+
+const JELLY_SIZE_ITEMS = [
+  { value: 'sm', label: '紧凑' },
+  { value: 'md', label: '标准' },
+  { value: 'lg', label: '宽松' },
+];
+
 export default function MotionSection({ detailId = '', onNavigate }) {
   // detailId 已由 UiPlayground 用 getDocTarget 确认过；这里只把它当作视图 key，切换详情时整组重挂载。
   return <MotionSectionView key={detailId || 'browse'} detailId={detailId} onNavigate={onNavigate} />;
@@ -334,18 +345,20 @@ export default function MagicCardExample() {
                   gaugeSecondaryColor="var(--ds-surface-pill)"
                   className="size-[calc(var(--ds-space-12)+var(--ds-space-8))] text-[length:var(--ds-font-body)] leading-[1.43]"
                 />
-                <div className="mt-[var(--ds-space-2)] flex items-center gap-[var(--ds-space-2)]">
-                  {[25, 55, 72, 92].map((v) => (
-                    <button
-                      key={v}
-                      type="button"
-                      onClick={() => setRingValue(v)}
-                      className="rounded-[var(--ds-radius-checkbox)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-[length:var(--ds-font-xs)] hover:bg-[var(--ds-surface-hover)] cursor-pointer"
-                      style={{ borderColor: 'var(--ds-border-default)' }}
-                    >
-                      {v}%
-                    </button>
-                  ))}
+                <div className="mt-[var(--ds-space-2)] flex max-w-full justify-center overflow-x-auto pt-[var(--ds-space-1)]">
+                  <JellyRadio
+                    items={RING_VALUE_ITEMS}
+                    value={ringValue}
+                    onChange={setRingValue}
+                    compact
+                    swell={reducedPreview ? 0 : undefined}
+                    barge={reducedPreview ? 0 : undefined}
+                    shrink={reducedPreview ? 0 : undefined}
+                    jelly={reducedPreview ? 0 : undefined}
+                    hoverLift={reducedPreview ? 0 : undefined}
+                    hoverScale={reducedPreview ? 1 : undefined}
+                    ariaLabel="进度环百分比"
+                  />
                 </div>
               </div>
             </BlurFade>
@@ -665,28 +678,19 @@ export default function TiltedCardExample() {
           controls={
             <div className="flex flex-wrap items-center gap-[var(--ds-space-3)] text-[length:var(--ds-font-xs)]">
               {detailId ? reducedControl : null}
-              <div
-                className="inline-flex rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)]"
-                style={{ backgroundColor: 'var(--ds-surface-pill)' }}
-              >
-                {[
-                  { id: 'sm', label: '紧凑' },
-                  { id: 'md', label: '标准' },
-                  { id: 'lg', label: '宽松' },
-                ].map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setJellySize(option.id)}
-                    aria-pressed={jellySize === option.id}
-                    className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium cursor-pointer ${
-                      jellySize === option.id ? 'bg-[var(--ds-surface-card)]' : ''
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
+              <JellyRadio
+                items={JELLY_SIZE_ITEMS}
+                value={jellySize}
+                onChange={setJellySize}
+                compact
+                swell={reducedPreview ? 0 : undefined}
+                barge={reducedPreview ? 0 : undefined}
+                shrink={reducedPreview ? 0 : undefined}
+                jelly={reducedPreview ? 0 : undefined}
+                hoverLift={reducedPreview ? 0 : undefined}
+                hoverScale={reducedPreview ? 1 : undefined}
+                ariaLabel="尺寸档位"
+              />
             </div>
           }
           usage={[

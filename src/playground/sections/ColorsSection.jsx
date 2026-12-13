@@ -183,15 +183,18 @@ function GradientSwatchTile({ gradient, copiedKey, onCopy }) {
           type="button"
           onClick={() => onCopy(`${gradient.name}:css`, gradient.css)}
           title="复制完整 CSS 渐变"
-          className="inline-flex shrink-0 items-center gap-1 rounded-[var(--ds-radius-item)] border px-2 py-1 text-[10px] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
-          style={{
-            borderColor: 'var(--ds-border-default)',
-            backgroundColor: 'var(--ds-surface-card)',
-            color: isCssCopied ? 'var(--ds-accent-teal)' : 'var(--ds-text-muted)',
-            fontFamily: 'var(--ds-font-mono)',
-          }}
+          className={`inline-flex shrink-0 cursor-pointer items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border border-[color:var(--ds-border-default)] bg-[var(--ds-surface-card)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-[length:var(--ds-font-ring)] font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--ds-duration-fast)] motion-reduce:transition-none hover:border-[color:var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] hover:shadow-[var(--ds-shadow-float)] motion-safe:active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] ${
+            isCssCopied
+              ? 'text-[color:var(--ds-accent-teal)]'
+              : 'text-[color:var(--ds-text-muted)] hover:text-[color:var(--ds-text-primary)]'
+          }`}
+          style={{ fontFamily: 'var(--ds-font-mono)' }}
         >
-          {isCssCopied ? <Check className="size-3" /> : <Copy className="size-3" />}
+          {isCssCopied ? (
+            <Check className="size-[var(--ds-space-3)]" aria-hidden="true" />
+          ) : (
+            <Copy className="size-[var(--ds-space-3)]" aria-hidden="true" />
+          )}
           <span>CSS</span>
         </button>
       </div>

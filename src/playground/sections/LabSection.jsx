@@ -8,6 +8,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  JellyRadio,
   MorphIcon,
 } from '../../design-system/primitives/index.js';
 import { MOTION_TOKENS } from '../../design-system/tokens/motion.js';
@@ -200,15 +201,13 @@ function FavoriteToggleButton({ collected, itemName, onToggle, buttonRef, showLa
       aria-label={label}
       title={label}
       onClick={onToggle}
-      className={`inline-flex min-h-[var(--ds-space-8)] shrink-0 cursor-pointer items-center justify-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-pill)] border transition-colors motion-reduce:transition-none hover:bg-[var(--ds-surface-hover)] ${
+      className={`inline-flex min-h-[var(--ds-space-8)] shrink-0 cursor-pointer items-center justify-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-pill)] border text-[length:var(--ds-font-sm)] transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--ds-duration-fast)] motion-reduce:transition-none hover:border-[color:var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] hover:text-[color:var(--ds-text-primary)] hover:shadow-[var(--ds-shadow-float)] motion-safe:active:scale-[0.97] ${
+        collected
+          ? 'border-[color:var(--ds-border-hover)] bg-[var(--ds-surface-option-active)] text-[color:var(--ds-text-primary)]'
+          : 'border-[color:var(--ds-border-default)] bg-[var(--ds-surface-card)] text-[color:var(--ds-text-muted)]'
+      } ${
         showLabel ? 'px-[var(--ds-space-3)]' : 'min-w-[var(--ds-space-8)] px-[var(--ds-space-2)]'
       } ${FOCUS_RING_CLASS}`}
-      style={{
-        borderColor: collected ? 'var(--ds-border-hover)' : 'var(--ds-border-default)',
-        backgroundColor: collected ? 'var(--ds-surface-option-active)' : 'var(--ds-surface-card)',
-        color: collected ? 'var(--ds-text-primary)' : 'var(--ds-text-muted)',
-        fontSize: 'var(--ds-font-sm)',
-      }}
     >
       <Star
         className="size-[var(--ds-space-4)] shrink-0"
@@ -241,13 +240,7 @@ function CopyCssButton({ copied, paletteName, onCopy, buttonRef }) {
       type="button"
       onClick={onCopy}
       aria-label={copied ? `已复制${paletteName}的 CSS 声明` : `复制${paletteName}的 CSS 声明`}
-      className={`inline-flex min-h-[var(--ds-space-8)] shrink-0 cursor-pointer items-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-3)] transition-colors motion-reduce:transition-none hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
-      style={{
-        borderColor: 'var(--ds-border-default)',
-        backgroundColor: 'var(--ds-surface-card)',
-        color: 'var(--ds-text-subtle)',
-        fontSize: 'var(--ds-font-sm)',
-      }}
+      className={`inline-flex min-h-[var(--ds-space-8)] shrink-0 cursor-pointer items-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-pill)] border border-[color:var(--ds-border-default)] bg-[var(--ds-surface-card)] px-[var(--ds-space-3)] text-[length:var(--ds-font-sm)] text-[color:var(--ds-text-subtle)] transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--ds-duration-fast)] motion-reduce:transition-none hover:border-[color:var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] hover:text-[color:var(--ds-text-primary)] hover:shadow-[var(--ds-shadow-float)] motion-safe:active:scale-[0.97] ${FOCUS_RING_CLASS}`}
     >
       {copied ? (
         <Check className="size-[var(--ds-space-3)] shrink-0" aria-hidden="true" />
@@ -516,7 +509,7 @@ export default function LabSection({ onNavigate }) {
   const itemFocusRefs = useRef(new Map());
   const palettePreviewRefs = useRef(new Map());
   const emptyResetBtnRef = useRef(null);
-  const allViewBtnRef = useRef(null);
+  const viewGroupRef = useRef(null);
   const pendingFocusRef = useRef(null);
   const copyTimersRef = useRef(new Map());
   const copyVersionsRef = useRef(new Map());
@@ -545,6 +538,25 @@ export default function LabSection({ onNavigate }) {
     () => LAB_PALETTES.find((item) => item.id === activePaletteId) ?? null,
     [activePaletteId]
   );
+
+  const viewItems = useMemo(
+    () => [
+      { value: 'all', label: '全部探索' },
+      { value: 'saved', label: `我的收藏 (${collectedIds.length})` },
+    ],
+    [collectedIds.length]
+  );
+
+  const focusViewRadio = () => {
+    const container = viewGroupRef.current;
+    if (!container) return;
+    const target =
+      container.querySelector('[role="radio"][aria-checked="true"]') ??
+      container.querySelector('[role="radio"]');
+    if (isElementFocusable(target)) {
+      target.focus();
+    }
+  };
 
   const isSavedEmpty = view === 'saved' && orderedVisibleIds.length === 0;
   // 读写异常始终提示；正常状态下仅在「我的收藏」视图提示本地保存范围
@@ -581,8 +593,8 @@ export default function LabSection({ onNavigate }) {
       emptyResetBtnRef.current.focus();
       return;
     }
-    if (pending.type === 'all-view' && isElementFocusable(allViewBtnRef.current)) {
-      allViewBtnRef.current.focus();
+    if (pending.type === 'all-view') {
+      focusViewRadio();
     }
   }, [collectedIds, view]);
 
@@ -646,7 +658,7 @@ export default function LabSection({ onNavigate }) {
       return;
     }
 
-    allViewBtnRef.current?.focus();
+    focusViewRadio();
   };
 
   const handleBackToAll = () => {
@@ -714,42 +726,15 @@ export default function LabSection({ onNavigate }) {
             实验室
           </h1>
 
-          <div
-            role="group"
-            aria-label="实验室内容筛选"
-            className="inline-flex max-w-full flex-wrap items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-pill)] border p-[var(--ds-space-1)]"
-            style={{
-              borderColor: 'var(--ds-border-default)',
-              backgroundColor: 'var(--ds-surface-soft)',
-            }}
-          >
-            <button
-              ref={allViewBtnRef}
-              type="button"
-              aria-pressed={view === 'all'}
-              onClick={() => setView('all')}
-              className={`min-h-[var(--ds-space-8)] cursor-pointer rounded-[var(--ds-radius-pill)] px-[var(--ds-space-3)] font-medium transition-colors motion-reduce:transition-none ${FOCUS_RING_CLASS}`}
-              style={{
-                fontSize: 'var(--ds-font-sm)',
-                backgroundColor: view === 'all' ? 'var(--ds-text-primary)' : 'transparent',
-                color: view === 'all' ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
-              }}
-            >
-              全部探索
-            </button>
-            <button
-              type="button"
-              aria-pressed={view === 'saved'}
-              onClick={() => setView('saved')}
-              className={`min-h-[var(--ds-space-8)] cursor-pointer rounded-[var(--ds-radius-pill)] px-[var(--ds-space-3)] font-medium transition-colors motion-reduce:transition-none ${FOCUS_RING_CLASS}`}
-              style={{
-                fontSize: 'var(--ds-font-sm)',
-                backgroundColor: view === 'saved' ? 'var(--ds-text-primary)' : 'transparent',
-                color: view === 'saved' ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
-              }}
-            >
-              {`我的收藏 (${collectedIds.length})`}
-            </button>
+          <div ref={viewGroupRef} className="max-w-full">
+            <JellyRadio
+              items={viewItems}
+              value={view}
+              onChange={(nextView) => setView(String(nextView))}
+              compact
+              ariaLabel="实验室内容筛选"
+              className="max-w-full flex-wrap"
+            />
           </div>
         </div>
 

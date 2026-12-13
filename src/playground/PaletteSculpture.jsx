@@ -33,8 +33,15 @@ const COPIED_LABEL = '已复制';
 
 const FOCUS_RING_CLASS =
   'focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
-const SWATCH_BUTTON_CLASS = `grid size-[var(--ds-space-8)] shrink-0 cursor-pointer place-items-center rounded-[var(--ds-radius-pill)] transition-colors hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`;
-const COPY_BUTTON_CLASS = `inline-flex min-h-[var(--ds-space-8)] shrink-0 cursor-pointer items-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-pill)] border border-[color:var(--ds-border-default)] bg-[var(--ds-surface-card)] px-[var(--ds-space-3)] text-[length:var(--ds-font-sm)] text-[color:var(--ds-text-subtle)] transition-colors hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`;
+const SWATCH_BUTTON_CLASS = `grid size-[var(--ds-space-8)] shrink-0 cursor-pointer place-items-center rounded-[var(--ds-radius-pill)] transition-colors motion-reduce:transition-none hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`;
+const COPY_BUTTON_CLASS = `inline-flex min-h-[var(--ds-space-8)] shrink-0 cursor-pointer items-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-pill)] border border-[color:var(--ds-border-default)] bg-[var(--ds-surface-card)] px-[var(--ds-space-3)] text-[length:var(--ds-font-sm)] text-[color:var(--ds-text-subtle)] transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--ds-duration-fast)] motion-reduce:transition-none hover:border-[color:var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] hover:text-[color:var(--ds-text-primary)] hover:shadow-[var(--ds-shadow-float)] motion-safe:active:scale-[0.97] ${FOCUS_RING_CLASS}`;
+
+/** 色样内层反馈：外层原生 button 热区固定，仅内层色点做小幅上提/放大与点按收缩。 */
+const SWATCH_DOT_VARIANTS = {
+  rest: { y: 0, scale: 1 },
+  hover: { y: -2, scale: 1.12 },
+  tap: { y: 0, scale: 0.92 },
+};
 
 /**
  * 首页互动作品「四色叠影」：四片等距悬浮的亚克力色样，点击 / Enter / 空格轮换顶片配色。
@@ -318,18 +325,24 @@ export default function PaletteSculpture() {
             {PALETTE_FIXTURES.map((palette, index) => {
               const isActive = index === activeIndex;
               return (
-                <button
+                <motion.button
                   key={palette.id}
                   type="button"
                   aria-pressed={isActive}
                   aria-label={`选择${palette.name}配色`}
                   title={palette.name}
                   onClick={() => selectPalette(index)}
+                  initial="rest"
+                  animate="rest"
+                  whileHover={reducedMotion ? undefined : 'hover'}
+                  whileTap={reducedMotion ? undefined : 'tap'}
                   className={SWATCH_BUTTON_CLASS}
                 >
-                  <span
+                  <motion.span
                     aria-hidden="true"
-                    className="block size-[var(--ds-space-5)] rounded-[var(--ds-radius-pill)]"
+                    variants={SWATCH_DOT_VARIANTS}
+                    transition={reducedMotion ? { duration: 0 } : MOTION_TOKENS.spring.pillSwitch}
+                    className="pointer-events-none block size-[var(--ds-space-5)] rounded-[var(--ds-radius-pill)]"
                     style={{
                       backgroundImage: `var(${palette.cssVar})`,
                       boxShadow: isActive
@@ -337,7 +350,7 @@ export default function PaletteSculpture() {
                         : 'inset 0 0 0 calc(var(--ds-space-1) / 4) var(--ds-border-default)',
                     }}
                   />
-                </button>
+                </motion.button>
               );
             })}
           </div>

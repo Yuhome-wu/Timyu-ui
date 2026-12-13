@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { ArrowUpRight, Code2, Info } from 'lucide-react';
 import { Check as CheckData, Copy as CopyData } from 'lucide';
 import MorphIcon from '@/components/MorphIcon';
+import { JellyRadio } from '@/design-system/primitives';
 import { dsFeedbackToast } from '../design-system/patterns/CursorFeedbackToast.jsx';
 import {
   getComponentGuide,
@@ -11,15 +12,16 @@ import { getDocTarget } from '../design-system/fixtures/docsSearch.fixtures.js';
 import { getRouteLabel } from './docSections.js';
 import { createDocLinkHandler } from './docLink.js';
 
-const TOGGLE_CLASS =
-  'inline-flex h-[var(--ds-space-7)] items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border border-[color:var(--ds-border-default)] bg-[var(--ds-surface-card)] px-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] font-medium text-[color:var(--ds-text-subtle)] transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer';
+const TOGGLE_BASE_CLASS =
+  'inline-flex h-[var(--ds-space-7)] items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border border-[color:var(--ds-border-default)] px-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] transition-[background-color,border-color,color,box-shadow,transform] duration-[var(--ds-duration-fast)] motion-reduce:transition-none hover:border-[color:var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] hover:text-[color:var(--ds-text-primary)] hover:shadow-[var(--ds-shadow-float)] motion-safe:active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer';
 
-/** 两个开关共用的选中态：中性实色填充 + 主文字色 + 加粗，不叠加任何渐变。 */
-const toggleStyle = (active) => ({
-  color: active ? 'var(--ds-text-primary)' : undefined,
-  fontWeight: active ? 600 : undefined,
-  ...(active ? { backgroundColor: 'var(--ds-surface-option-active)' } : null),
-});
+/** 独立开关与代码复制按钮共用类名：用 Tailwind 类切换背景色，避免行内底色挡住 hover。 */
+const getToggleClass = (active = false) =>
+  `${TOGGLE_BASE_CLASS} ${
+    active
+      ? 'bg-[var(--ds-surface-option-active)] font-semibold text-[color:var(--ds-text-primary)]'
+      : 'bg-[var(--ds-surface-card)] font-medium text-[color:var(--ds-text-subtle)]'
+  }`;
 
 /** 说明区折叠时的内边距，连续浏览模式专用。 */
 const INFO_PANEL_PADDING = 'px-[var(--ds-space-3)] py-[var(--ds-space-4)] sm:px-[var(--ds-space-5)]';
@@ -152,11 +154,15 @@ function CodePanel({ id, hidden, title, code, codeRef, copied, onCopy }) {
           type="button"
           onClick={onCopy}
           aria-label={`${copied ? '已复制' : '复制代码'}：${title}`}
-          className={TOGGLE_CLASS}
-          style={toggleStyle(false)}
+          className={getToggleClass(false)}
         >
           <MorphIcon icon={copied ? CheckData : CopyData} size={12} strokeWidth={1.9} />
-          <span>{copied ? '已复制' : '复制代码'}</span>
+          <span className="grid">
+            <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+              复制代码
+            </span>
+            <span className="col-start-1 row-start-1">{copied ? '已复制' : '复制代码'}</span>
+          </span>
         </button>
       </div>
       <pre
@@ -225,6 +231,10 @@ export default function ComponentPreviewBox({
   const guide = target ? getComponentGuide(docId) : null;
   const sectionLabel = section ? getRouteLabel(section) : '';
   const related = isDetailPage && section ? getComponentTargets(section).filter((entry) => entry.target !== docId) : [];
+  const detailViewItems = [
+    { value: 'preview', label: '预览', ariaControls: previewId },
+    { value: 'code', label: '代码', ariaControls: codeId },
+  ];
 
   const handleCopy = async () => {
     if (!code) return;
@@ -306,32 +316,15 @@ export default function ComponentPreviewBox({
             <div className="flex min-w-0 flex-wrap items-center gap-[var(--ds-space-3)]">{controls}</div>
           )}
           {code ? (
-            <div
-              role="group"
-              aria-label="查看方式"
-              className="ml-auto inline-flex shrink-0 rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)]"
-              style={{ backgroundColor: 'var(--ds-surface-pill)' }}
-            >
-              {[
-                { id: 'preview', label: '预览', active: !showCode, panelId: previewId },
-                { id: 'code', label: '代码', active: showCode, panelId: codeId },
-              ].map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-pressed={option.active}
-                  aria-controls={option.panelId}
-                  onClick={() => setShowCode(option.id === 'code')}
-                  className="inline-flex min-h-[var(--ds-space-8)] items-center rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] text-[length:var(--ds-font-menu)] font-medium cursor-pointer transition-colors hover:bg-[var(--ds-surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]"
-                  style={
-                    option.active
-                      ? { backgroundColor: 'var(--ds-text-primary)', color: 'var(--ds-text-inverse)' }
-                      : { color: 'var(--ds-text-subtle)' }
-                  }
-                >
-                  {option.label}
-                </button>
-              ))}
+            <div className="ml-auto max-w-full shrink-0">
+              <JellyRadio
+                items={detailViewItems}
+                value={showCode ? 'code' : 'preview'}
+                onChange={(nextMode) => setShowCode(nextMode === 'code')}
+                compact
+                ariaLabel="查看方式"
+                className="max-w-full"
+              />
             </div>
           ) : null}
         </div>
@@ -429,8 +422,7 @@ export default function ComponentPreviewBox({
               href={`#${section}/${docId}`}
               onClick={createDocLinkHandler(onNavigate, section, docId)}
               aria-label={`${title}：独立详情`}
-              className={TOGGLE_CLASS}
-              style={toggleStyle(false)}
+              className={getToggleClass(false)}
             >
               <ArrowUpRight className="size-[var(--ds-space-3)]" aria-hidden="true" />
               <span>详情</span>
@@ -443,8 +435,7 @@ export default function ComponentPreviewBox({
               aria-expanded={showInfo}
               aria-controls={infoId}
               aria-label={`${title}：说明`}
-              className={TOGGLE_CLASS}
-              style={toggleStyle(showInfo)}
+              className={getToggleClass(showInfo)}
             >
               <Info className="size-[var(--ds-space-3)]" aria-hidden="true" />
               <span>说明</span>
@@ -457,8 +448,7 @@ export default function ComponentPreviewBox({
               aria-expanded={showCode}
               aria-controls={codeId}
               aria-label={`${title}：代码`}
-              className={TOGGLE_CLASS}
-              style={toggleStyle(showCode)}
+              className={getToggleClass(showCode)}
             >
               <Code2 className="size-[var(--ds-space-3)]" aria-hidden="true" />
               <span>代码</span>

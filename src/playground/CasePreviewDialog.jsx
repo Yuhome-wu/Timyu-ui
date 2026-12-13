@@ -6,7 +6,32 @@ import {
   DialogClose,
   DialogContent,
   DialogTitle,
+  JellyRadio,
 } from '../design-system/primitives/index.js';
+
+/** 截图缩放单选：通过响应式图标容器在窄屏隐藏装饰图标，保留真实按钮名称。 */
+const ZOOM_MODE_ITEMS = [
+  {
+    value: 'fit',
+    label: '适应窗口',
+    ariaLabel: '适应窗口',
+    icon: (
+      <span aria-hidden="true" className="hidden sm:inline-flex">
+        <Minimize2 className="size-[var(--ds-space-3)]" />
+      </span>
+    ),
+  },
+  {
+    value: 'original',
+    label: '查看原图',
+    ariaLabel: '查看原图',
+    icon: (
+      <span aria-hidden="true" className="hidden sm:inline-flex">
+        <Maximize2 className="size-[var(--ds-space-3)]" />
+      </span>
+    ),
+  },
+];
 
 /**
  * 真实案例截图查看器（复用 primitives 的 Dialog）。
@@ -57,35 +82,15 @@ export default function CasePreviewDialog({ item, onClose, triggerRef }) {
           <DialogTitle className="min-w-0" style={{ fontSize: 'var(--ds-font-heading)' }}>
             {item ? `${item.date} · ${item.title}` : '案例截图'}
           </DialogTitle>
-          <div
-            role="group"
-            aria-label="截图缩放方式"
-            className="flex min-w-0 flex-wrap items-center gap-[var(--ds-space-1)]"
-          >
-            <Button
-              size="sm"
-              variant={fitToWindow ? 'secondary' : 'outline'}
-              aria-pressed={fitToWindow}
-              onClick={() => setFitToWindow(true)}
-            >
-              <Minimize2
-                className="hidden size-[var(--ds-space-3)] sm:block"
-                aria-hidden="true"
-              />
-              适应窗口
-            </Button>
-            <Button
-              size="sm"
-              variant={fitToWindow ? 'outline' : 'secondary'}
-              aria-pressed={!fitToWindow}
-              onClick={() => setFitToWindow(false)}
-            >
-              <Maximize2
-                className="hidden size-[var(--ds-space-3)] sm:block"
-                aria-hidden="true"
-              />
-              查看原图
-            </Button>
+          <div className="flex min-w-0 flex-wrap items-center gap-[var(--ds-space-1)]">
+            <JellyRadio
+              items={ZOOM_MODE_ITEMS}
+              value={fitToWindow ? 'fit' : 'original'}
+              onChange={(nextMode) => setFitToWindow(nextMode === 'fit')}
+              compact
+              ariaLabel="截图缩放方式"
+              className="max-w-full flex-wrap"
+            />
             <DialogClose asChild>
               <Button size="sm" variant="outline">
                 关闭

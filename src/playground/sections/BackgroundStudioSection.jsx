@@ -10,7 +10,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  Button,
   Grainient,
+  JellyRadio,
   ShapeGrid,
   Switch,
 } from '../../design-system/primitives/index.js';
@@ -55,6 +57,12 @@ const STUDIO_ITEMS = [
     icon: Sparkles,
   },
 ];
+
+const STUDIO_RADIO_ITEMS = STUDIO_ITEMS.map(({ id, name, icon: Icon }) => ({
+  value: id,
+  label: name,
+  icon: <Icon className="size-[var(--ds-space-3)]" aria-hidden="true" />,
+}));
 
 const SHAPE_SEGMENTS = SHAPE_OPTIONS.map((shape) => ({ id: shape, label: shape }));
 
@@ -209,41 +217,15 @@ export default function BackgroundStudioSection() {
               sticky={isFullscreen}
               title={currentItem.name}
               meta={
-                <div
-                  role="group"
-                  aria-label="选择背景实验"
-                  className="mr-[var(--ds-space-1)] inline-flex items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] border p-[var(--ds-space-1)]"
-                  style={{
-                    backgroundColor: 'var(--ds-surface-soft)',
-                    borderColor: 'var(--ds-border-default)',
-                  }}
-                >
-                  {STUDIO_ITEMS.map((item) => {
-                    const Icon = item.icon;
-                    const selected = item.id === activeBg;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => setActiveBg(item.id)}
-                        className={`inline-flex items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] ${STUDIO_FOCUS_CLASS}`}
-                        style={{
-                          fontSize: 'var(--ds-font-xs)',
-                          backgroundColor: selected ? 'var(--ds-surface-card)' : 'transparent',
-                          color: selected ? 'var(--ds-text-primary)' : 'var(--ds-text-muted)',
-                          boxShadow: selected ? 'var(--ds-shadow-float)' : 'none',
-                        }}
-                      >
-                        <Icon
-                          className="size-[var(--ds-space-3)]"
-                          style={{ color: selected ? 'var(--ds-accent-teal)' : 'var(--ds-text-muted)' }}
-                          aria-hidden="true"
-                        />
-                        {item.name}
-                      </button>
-                    );
-                  })}
+                <div className="mr-[var(--ds-space-1)] max-w-full overflow-x-auto pt-[var(--ds-space-1)]">
+                  <JellyRadio
+                    items={STUDIO_RADIO_ITEMS}
+                    value={activeBg}
+                    onChange={setActiveBg}
+                    compact
+                    ariaLabel="选择背景实验"
+                    className="shrink-0"
+                  />
                 </div>
               }
               actions={
@@ -355,41 +337,41 @@ export default function BackgroundStudioSection() {
                 >
                   Presets · 快捷预设
                 </p>
-                <div className="grid grid-cols-2 gap-[var(--ds-space-1)]">
+                <div
+                  role="group"
+                  aria-label="快捷预设"
+                  className="grid grid-cols-2 gap-[var(--ds-space-1)]"
+                >
                   {Object.entries(
                     activeBg === 'shape-grid' ? SHAPE_GRID_PRESETS : GRAINIENT_PRESETS
                   ).map(([key, item]) => {
-                      const selected =
-                        activeBg === 'shape-grid' ? key === shapePreset : key === grainPreset;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          aria-pressed={selected}
-                          onClick={() =>
-                            activeBg === 'shape-grid' ? applyShapePreset(key) : applyGrainPreset(key)
-                          }
-                          className={`flex min-w-0 items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-left font-medium transition-colors hover:bg-[var(--ds-surface-hover)] ${STUDIO_FOCUS_CLASS}`}
-                          style={{
-                            fontSize: 'var(--ds-font-xs)',
-                            borderColor: selected
-                              ? 'var(--ds-accent-teal)'
-                              : 'var(--ds-border-default)',
-                            backgroundColor: selected
-                              ? 'var(--ds-accent-teal-soft)'
-                              : 'var(--ds-surface-soft)',
-                            color: 'var(--ds-text-primary)',
-                          }}
-                        >
-                          <span
-                            className="size-[var(--ds-space-2)] shrink-0 rounded-[var(--ds-radius-pill)]"
-                            style={{ backgroundColor: item.dot }}
-                            aria-hidden="true"
-                          />
-                          <span className="truncate">{item.label}</span>
-                        </button>
-                      );
-                    })}
+                    const selected =
+                      activeBg === 'shape-grid' ? key === shapePreset : key === grainPreset;
+                    return (
+                      <Button
+                        key={key}
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        aria-pressed={selected}
+                        onClick={() =>
+                          activeBg === 'shape-grid' ? applyShapePreset(key) : applyGrainPreset(key)
+                        }
+                        className={`h-auto min-h-[var(--ds-space-7)] w-full min-w-0 justify-start gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-left text-[length:var(--ds-font-xs)] font-medium text-[color:var(--ds-text-primary)] shadow-none cursor-pointer transition-[background-color,border-color,box-shadow,transform] duration-[var(--ds-duration-fast)] active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:ring-0 ${STUDIO_FOCUS_CLASS} ${
+                          selected
+                            ? 'border-[var(--ds-accent-teal)] bg-[var(--ds-accent-teal-soft)] hover:border-[var(--ds-accent-teal)] hover:bg-[color-mix(in_srgb,var(--ds-accent-teal)_22%,var(--ds-surface-card))] hover:text-[color:var(--ds-text-primary)] hover:shadow-[var(--ds-shadow-float)] dark:border-[var(--ds-accent-teal)] dark:bg-[var(--ds-accent-teal-soft)] dark:hover:border-[var(--ds-accent-teal)] dark:hover:bg-[color-mix(in_srgb,var(--ds-accent-teal)_28%,var(--ds-surface-card))] dark:hover:text-[color:var(--ds-text-primary)]'
+                            : 'border-[var(--ds-border-default)] bg-[var(--ds-surface-soft)] hover:border-[var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] hover:text-[color:var(--ds-text-primary)] dark:border-[var(--ds-border-default)] dark:bg-[var(--ds-surface-soft)] dark:hover:border-[var(--ds-border-hover)] dark:hover:bg-[var(--ds-surface-hover)] dark:hover:text-[color:var(--ds-text-primary)]'
+                        }`}
+                      >
+                        <span
+                          className="size-[var(--ds-space-2)] shrink-0 rounded-[var(--ds-radius-pill)]"
+                          style={{ backgroundColor: item.dot }}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </Button>
+                    );
+                  })}
                 </div>
               </StudioCard>
 
@@ -457,26 +439,39 @@ export default function BackgroundStudioSection() {
                     />
                     <div>
                       <StudioFieldLabel label="Hover Color" hint="悬停高亮色" />
-                      <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
-                        {SHAPE_HOVER_SWATCHES.map((hex) => (
-                          <button
-                            key={hex}
-                            type="button"
-                            aria-label={`选择高亮色 ${hex}`}
-                            aria-pressed={!shapeCfg.rainbow && shapeCfg.hoverColor === hex}
-                            onClick={() =>
-                              setShapeCfg((prev) => ({ ...prev, hoverColor: hex, rainbow: false }))
-                            }
-                            className={`size-[var(--ds-space-6)] rounded-[var(--ds-radius-pill)] border-2 transition-transform motion-reduce:transition-none hover:scale-110 motion-reduce:hover:scale-100 ${STUDIO_FOCUS_CLASS}`}
-                            style={{
-                              backgroundColor: hex,
-                              borderColor:
-                                !shapeCfg.rainbow && shapeCfg.hoverColor === hex
-                                  ? 'var(--ds-text-primary)'
-                                  : 'transparent',
-                            }}
-                          />
-                        ))}
+                      <div
+                        role="group"
+                        aria-label="悬停高亮色"
+                        className="flex flex-wrap items-center gap-[var(--ds-space-1)]"
+                      >
+                        {SHAPE_HOVER_SWATCHES.map((hex) => {
+                          const selected = !shapeCfg.rainbow && shapeCfg.hoverColor === hex;
+                          return (
+                            <Button
+                              key={hex}
+                              type="button"
+                              variant="ghost"
+                              size="icon-xs"
+                              aria-label={`选择高亮色 ${hex}`}
+                              aria-pressed={selected}
+                              onClick={() =>
+                                setShapeCfg((prev) => ({ ...prev, hoverColor: hex, rainbow: false }))
+                              }
+                              className={`group size-[var(--ds-space-7)] rounded-[var(--ds-radius-pill)] p-[var(--ds-space-1)] cursor-pointer hover:bg-[var(--ds-surface-hover)] dark:hover:bg-[var(--ds-surface-hover)] focus-visible:ring-0 ${STUDIO_FOCUS_CLASS}`}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="block size-full rounded-[var(--ds-radius-pill)] border-2 transition-transform duration-[var(--ds-duration-fast)] group-hover:scale-110 group-active:scale-[0.9] motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-active:scale-100"
+                                style={{
+                                  backgroundColor: hex,
+                                  borderColor: selected
+                                    ? 'var(--ds-text-primary)'
+                                    : 'transparent',
+                                }}
+                              />
+                            </Button>
+                          );
+                        })}
                       </div>
                     </div>
                     <label className="flex items-center justify-between gap-[var(--ds-space-2)]">

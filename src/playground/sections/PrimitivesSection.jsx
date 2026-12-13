@@ -30,6 +30,7 @@ import {
   DropdownMenuTrigger,
   IconifyIcon,
   Input,
+  JellyRadio,
   Progress,
   ScrollArea,
   Select,
@@ -792,6 +793,10 @@ export default function IconGalleryExample() {
 
 const overlaySceneClass = 'flex min-h-[calc(var(--ds-space-12)*3)] min-w-0 flex-col justify-between gap-[var(--ds-space-4)] rounded-(--ds-radius-card) border border-(--ds-border-default) bg-(--ds-surface-soft) p-[var(--ds-space-4)]';
 const overlayLabelClass = 'text-[length:var(--ds-font-body)] leading-[1.43] font-semibold text-(--ds-text-primary)';
+const DRAWER_DIRECTION_ITEMS = OVERLAY_FIXTURES.drawer.entries.map(({ direction, label }) => ({
+  value: direction,
+  label,
+}));
 
 function OverlayScenarios() {
   const [noteOpen, setNoteOpen] = useState(false);
@@ -872,26 +877,14 @@ function OverlayScenarios() {
       <div className={overlaySceneClass}>
         <h4 className={overlayLabelClass}>手势抽屉</h4>
         <div className="flex flex-wrap items-center gap-[var(--ds-space-2)]">
-          <div
-            className="inline-flex rounded-[var(--ds-radius-control)] border border-(--ds-border-default) bg-(--ds-surface-card) p-[var(--ds-space-1)]"
-            role="group"
-            aria-label="抽屉方向"
-          >
-            {drawer.entries.map(({ direction, label }) => (
-              <button
-                key={direction}
-                type="button"
-                aria-pressed={drawerDirection === direction}
-                onClick={() => setDrawerDirection(direction)}
-                className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-[length:var(--ds-font-sm)] leading-[1.33] font-medium cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ds-border-focus) ${
-                  drawerDirection === direction
-                    ? 'bg-(--ds-surface-pill) text-(--ds-text-primary)'
-                    : 'text-(--ds-text-muted)'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="max-w-full overflow-x-auto pt-[var(--ds-space-1)]">
+            <JellyRadio
+              items={DRAWER_DIRECTION_ITEMS}
+              value={drawerDirection}
+              onChange={setDrawerDirection}
+              compact
+              ariaLabel="抽屉方向"
+            />
           </div>
           <SpringDrawer
             key={drawerDirection}

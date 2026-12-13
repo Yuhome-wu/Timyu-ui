@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronRight, Copy, Maximize2, Minimize2 } from 'lucide-react';
-import { Button, Slider } from '../design-system/primitives/index.js';
+import usePrefersReducedMotion from '../lib/usePrefersReducedMotion.js';
+import { Button, JellyRadio, Slider } from '../design-system/primitives/index.js';
 import { dsFeedbackToast } from '../design-system/patterns/index.js';
 
 /** 工坊内统一焦点环：键盘进入时的可见边界。 */
@@ -327,6 +328,7 @@ export function StudioToolbar({ title, subtitle, meta, actions, sticky = false }
 
 /**
  * 工坊操作按钮：统一高度、字号、圆角与焦点环，复用 primitives 的 Button。
+ * 不以内联背景覆盖 hover，支持微上浮/阴影、按下缩小复位，并实时尊重减少动态与禁用态。
  *
  * @param {Object} props
  * @param {import('react').ComponentType<any>} [props.icon]
@@ -334,20 +336,24 @@ export function StudioToolbar({ title, subtitle, meta, actions, sticky = false }
  * @param {string} [props.className]
  * @param {import('react').ReactNode} [props.children]
  */
-export function StudioButton({ icon: Icon, pressed, className = '', children, ...rest }) {
+export function StudioButton({ icon: Icon, pressed, className = '', style, children, ...rest }) {
   const active = pressed === true;
+  const reducedMotion = usePrefersReducedMotion();
+  const stateClass = active
+    ? 'border border-[var(--ds-border-hover)] bg-[var(--ds-surface-option-active)] text-[var(--ds-text-primary)] hover:bg-[var(--ds-surface-hover)] hover:shadow-[var(--ds-shadow-float)]'
+    : 'border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] text-[var(--ds-text-subtle)] hover:border-[var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] hover:text-[var(--ds-text-primary)] hover:shadow-[var(--ds-shadow-float)]';
+  const motionClass = reducedMotion
+    ? 'transition-none'
+    : 'transition-[transform,box-shadow,background-color,border-color,color] duration-[var(--ds-duration-fast)] ease-out [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-[calc(var(--ds-space-1)/4)] active:translate-y-0 active:scale-[0.97] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100';
+
   return (
     <Button
       size="sm"
       variant={active ? 'secondary' : 'outline'}
       aria-pressed={pressed}
       {...rest}
-      className={`h-[var(--ds-space-8)] gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] px-[var(--ds-space-3)] font-medium whitespace-nowrap ${STUDIO_FOCUS_CLASS} ${className}`}
-      style={{
-        fontSize: 'var(--ds-font-sm)',
-        backgroundColor: active ? 'var(--ds-surface-pill)' : 'var(--ds-surface-card)',
-        color: active ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
-      }}
+      className={`h-[var(--ds-space-8)] cursor-pointer gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] px-[var(--ds-space-3)] font-medium whitespace-nowrap disabled:hover:translate-y-0 disabled:hover:shadow-none disabled:active:scale-100 ${stateClass} ${motionClass} ${STUDIO_FOCUS_CLASS} ${className}`}
+      style={{ fontSize: 'var(--ds-font-sm)', ...style }}
     >
       {Icon ? <Icon className="size-[var(--ds-space-3)]" aria-hidden="true" /> : null}
       {children}
@@ -400,20 +406,14 @@ export function StudioFieldLabel({ label, hint, value }) {
   );
 }
 
-const SEGMENTED_COLUMNS = {
-  2: 'grid-cols-2',
-  3: 'grid-cols-3',
-  4: 'grid-cols-4',
-};
-
 /**
- * 分段选择器：图形、方向、渐变类型、弹簧、速度与描边共用同一套外观与键盘行为。
+ * 分段选择器：图形、方向、渐变类型、弹簧、速度与描边共用 JellyRadio 单选组与键盘行为。
  *
  * @param {Object} props
  * @param {string} props.label 英文参数名
  * @param {string} [props.hint] 中文说明
  * @param {string} props.ariaLabel 分组可访问名称
- * @param {Array<{ id: string | number, label: string }>} props.options
+ * @param {Array<{ id: string | number, label: string, disabled?: boolean }>} props.options
  * @param {string | number} props.value
  * @param {(id: string | number) => void} props.onChange
  * @param {2 | 3 | 4} [props.columns]
@@ -429,36 +429,24 @@ export function StudioSegmented({
   columns = 3,
   mono = false,
 }) {
+  const items = options.map((option) => ({
+    value: option.id,
+    label: option.label,
+    disabled: option.disabled,
+  }));
+
   return (
-    <div>
+    <div className="min-w-0">
       <StudioFieldLabel label={label} hint={hint} />
-      <div
-        role="group"
-        aria-label={ariaLabel}
-        className={`grid gap-[var(--ds-space-1)] ${SEGMENTED_COLUMNS[columns] ?? SEGMENTED_COLUMNS[3]}`}
-      >
-        {options.map((option) => {
-          const active = option.id === value;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => onChange(option.id)}
-              className={`truncate rounded-[var(--ds-radius-item)] border px-[var(--ds-space-1)] py-[var(--ds-space-1)] transition-colors hover:bg-[var(--ds-surface-hover)] ${STUDIO_FOCUS_CLASS}`}
-              style={{
-                fontSize: 'var(--ds-font-xs)',
-                fontFamily: mono ? 'var(--ds-font-mono)' : undefined,
-                borderColor: active ? 'var(--ds-accent-teal)' : 'var(--ds-border-default)',
-                backgroundColor: active ? 'var(--ds-accent-teal-soft)' : 'var(--ds-surface-soft)',
-                color: 'var(--ds-text-primary)',
-              }}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+      <JellyRadio
+        items={items}
+        value={value}
+        onChange={(nextValue) => onChange(nextValue)}
+        columns={columns}
+        compact
+        ariaLabel={ariaLabel}
+        className={mono ? 'jelly-radio--mono' : ''}
+      />
     </div>
   );
 }
@@ -513,6 +501,7 @@ export function StudioSliderField({
  * @param {string} [props.title='代码导出']
  */
 export function StudioExport({ code, config, meta, title = '代码导出' }) {
+  const exportPanelId = useId();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState('code');
   const [copied, setCopied] = useState('');
@@ -618,32 +607,20 @@ export function StudioExport({ code, config, meta, title = '代码导出' }) {
       {open ? (
         <div className="border-t" style={{ borderColor: 'var(--ds-border-default)' }}>
           <div className="flex flex-wrap items-center gap-[var(--ds-space-1)] px-[var(--ds-space-4)] py-[var(--ds-space-2)]">
-            <div role="group" aria-label="导出内容" className="flex items-center gap-[var(--ds-space-1)]">
-              {views.map((item) => {
-                const active = item.id === activeView.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setView(item.id)}
-                    className={`rounded-[var(--ds-radius-item)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] transition-colors hover:bg-[var(--ds-surface-hover)] ${STUDIO_FOCUS_CLASS}`}
-                    style={{
-                      fontSize: 'var(--ds-font-xs)',
-                      borderColor: active ? 'var(--ds-accent-teal)' : 'var(--ds-border-default)',
-                      backgroundColor: active
-                        ? 'var(--ds-accent-teal-soft)'
-                        : 'var(--ds-surface-soft)',
-                      color: 'var(--ds-text-primary)',
-                    }}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
+            <JellyRadio
+              items={views.map((item) => ({
+                value: item.id,
+                label: item.label,
+                ariaControls: exportPanelId,
+              }))}
+              value={activeView.id}
+              onChange={(nextView) => setView(String(nextView))}
+              compact
+              ariaLabel="导出内容"
+            />
           </div>
           <pre
+            id={exportPanelId}
             ref={codeRef}
             tabIndex={0}
             aria-label={`${title} · ${activeView.label}`}

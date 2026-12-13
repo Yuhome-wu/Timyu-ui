@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { JellyRadio } from '../../design-system/primitives/index.js';
 import { LAYOUT_TOKENS, SURFACE_TOKENS } from '../../design-system/tokens/index.js';
 import { getSectionTitle } from '../docSections.js';
 
@@ -42,6 +43,11 @@ const BREAKPOINT_PRESETS = [
   },
 ];
 
+const BREAKPOINT_ITEMS = BREAKPOINT_PRESETS.map((bp) => ({
+  value: bp.id,
+  label: bp.label,
+}));
+
 export default function LayoutSection() {
   const [bpId, setBpId] = useState('desktop');
   const activeBp = BREAKPOINT_PRESETS.find((b) => b.id === bpId) || BREAKPOINT_PRESETS[0];
@@ -59,28 +65,18 @@ export default function LayoutSection() {
           borderColor: 'var(--ds-border-default)',
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-[var(--ds-space-3)]">
           <h2 className="text-sm font-semibold">响应式栅格拓扑预览</h2>
-          <div
-            className="inline-flex flex-wrap gap-1 rounded-[var(--ds-radius-control)] p-1"
-            style={{ backgroundColor: 'var(--ds-surface-pill)' }}
-          >
-            {BREAKPOINT_PRESETS.map((bp) => (
-              <button
-                key={bp.id}
-                type="button"
-                onClick={() => setBpId(bp.id)}
-                className={`rounded-[var(--ds-radius-item)] px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                  bp.id === bpId ? 'bg-[var(--ds-surface-card)] shadow-2xs' : ''
-                }`}
-                style={{
-                  color: bp.id === bpId ? 'var(--ds-text-primary)' : 'var(--ds-text-muted)',
-                }}
-              >
-                {bp.label}
-              </button>
-            ))}
-          </div>
+          <JellyRadio
+            items={BREAKPOINT_ITEMS}
+            value={bpId}
+            onChange={(nextId) => setBpId(String(nextId))}
+            compact
+            swell={0.05}
+            barge={2}
+            ariaLabel="响应式断点预览"
+            className="max-w-full flex-wrap"
+          />
         </div>
 
         <div

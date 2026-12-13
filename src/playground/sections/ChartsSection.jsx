@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Switch } from '../../design-system/primitives/index.js';
+import { JellyRadio, Switch } from '../../design-system/primitives/index.js';
 import { EChartCard } from '../../design-system/patterns/index.js';
 import {
   NORM_A_AREA_OPTION,
@@ -30,6 +30,11 @@ const CHART_VARIANTS = [
     option: NORM_A_RING_OPTION,
   },
 ];
+
+const CHART_VARIANT_ITEMS = CHART_VARIANTS.map(({ id, label }) => ({
+  value: id,
+  label,
+}));
 
 export default function ChartsSection({ detailId = '', onNavigate }) {
   // detailId 已由 UiPlayground 用 getDocTarget 确认过；这里只把它当作视图 key，切换详情时整组重挂载。
@@ -105,22 +110,14 @@ export default function EChartCardExample() {
 }`}
       >
         <div className="flex flex-col gap-[var(--ds-space-4)]">
-          <div
-            role="group"
-            aria-label="图表类型"
-            className="flex flex-wrap items-center gap-[var(--ds-space-2)]"
-          >
-            {CHART_VARIANTS.map((variant) => (
-              <Button
-                key={variant.id}
-                size="sm"
-                variant={variant.id === variantId ? 'secondary' : 'outline'}
-                aria-pressed={variant.id === variantId}
-                onClick={() => setVariantId(variant.id)}
-              >
-                {variant.label}
-              </Button>
-            ))}
+          <div className="max-w-full overflow-x-auto pt-[var(--ds-space-1)]">
+            <JellyRadio
+              items={CHART_VARIANT_ITEMS}
+              value={variantId}
+              onChange={setVariantId}
+              compact
+              ariaLabel="图表类型"
+            />
           </div>
           <EChartCard
             key={`${activeVariant.id}-${simulateReducedMotion}`}

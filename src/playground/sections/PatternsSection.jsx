@@ -3,6 +3,7 @@ import { BarChart3, Boxes, Compass, Layers, Settings } from 'lucide-react';
 import {
   Button,
   IconifyIcon,
+  JellyRadio,
   Switch,
 } from '../../design-system/primitives/index.js';
 import {
@@ -24,6 +25,11 @@ import {
 } from '../../design-system/fixtures/components.fixtures.js';
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
 import { getSectionTitle } from '../docSections.js';
+
+const ROW_DENSITY_ITEMS = [
+  { value: 'compact', label: '紧凑' },
+  { value: 'comfortable', label: '宽松' },
+];
 
 export default function PatternsSection({ detailId = '', onNavigate }) {
   // detailId 已由 UiPlayground 用 getDocTarget 确认过；这里只把它当作视图 key，切换详情时整组重挂载。
@@ -179,17 +185,18 @@ export default function StatKpiCardExample() {
             {KPI_FIXTURES.map((kpi, index) => {
               const selected = index === kpiIndex;
               return (
-                <button
+                <Button
                   key={kpi.id}
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   aria-pressed={selected}
                   onClick={() => setKpiIndex(index)}
-                  className="flex w-full min-w-0 items-center justify-between gap-[var(--ds-space-3)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-left text-[length:var(--ds-font-sm)] leading-[1.33] transition-colors hover:bg-[var(--ds-surface-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] cursor-pointer"
-                  style={{
-                    color: selected ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
-                    fontWeight: selected ? 600 : 500,
-                    ...(selected ? { backgroundColor: 'var(--ds-surface-card)' } : null),
-                  }}
+                  className={`h-auto w-full min-w-0 justify-between gap-[var(--ds-space-3)] rounded-[var(--ds-radius-item)] border px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-left text-[length:var(--ds-font-sm)] leading-[1.33] cursor-pointer transition-[background-color,border-color,box-shadow,color,transform] duration-[var(--ds-duration-fast)] active:scale-[0.985] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] ${
+                    selected
+                      ? 'border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] font-semibold text-[color:var(--ds-text-primary)] shadow-[var(--ds-shadow-float)] hover:border-[var(--ds-border-hover)] hover:bg-[var(--ds-surface-card)] hover:text-[color:var(--ds-text-primary)] dark:hover:bg-[var(--ds-surface-card)] dark:hover:text-[color:var(--ds-text-primary)]'
+                      : 'border-transparent bg-transparent font-medium text-[color:var(--ds-text-subtle)] shadow-none hover:bg-[var(--ds-surface-card)] hover:text-[color:var(--ds-text-primary)] dark:hover:bg-[var(--ds-surface-card)] dark:hover:text-[color:var(--ds-text-primary)]'
+                  }`}
                 >
                   <span className="flex min-w-0 items-center gap-[var(--ds-space-2)]">
                     <IconifyIcon icon={kpi.iconName} width={16} height={16} aria-hidden="true" />
@@ -201,7 +208,7 @@ export default function StatKpiCardExample() {
                   >
                     {kpi.period}
                   </span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -234,27 +241,13 @@ export default function StatKpiCardExample() {
           docId="MetricListRow"
           title="SectionCardHeading + MetricListRow"
           controls={
-            <div
-              className="inline-flex rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)] text-[length:var(--ds-font-xs)]"
-              style={{ backgroundColor: 'var(--ds-surface-pill)' }}
-            >
-              {[
-                { id: 'compact', label: '紧凑' },
-                { id: 'comfortable', label: '宽松' },
-              ].map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setRowDensity(option.id)}
-                  aria-pressed={rowDensity === option.id}
-                  className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium cursor-pointer ${
-                    rowDensity === option.id ? 'bg-[var(--ds-surface-card)]' : ''
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+            <JellyRadio
+              items={ROW_DENSITY_ITEMS}
+              value={rowDensity}
+              onChange={setRowDensity}
+              compact
+              ariaLabel="列表密度"
+            />
           }
           usage={[
             '用标题栏配合多行指标展示明细，行距支持紧凑与宽松两档。',
