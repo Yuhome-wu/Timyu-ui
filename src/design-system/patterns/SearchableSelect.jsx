@@ -168,7 +168,7 @@ export default function SearchableSelect({
                 if (!open) openPanel();
               }}
               onKeyDown={handleKeyDown}
-              className="h-[36px] w-full rounded-[var(--ds-radius-card)] border border-[color:var(--ds-border-default)] bg-[color:var(--ds-surface-card)] pl-4 pr-10 text-[16px] text-[color:var(--ds-text-primary)] outline-none transition-colors placeholder:text-[color:var(--ds-text-placeholder)] hover:border-[color:var(--ds-border-hover)] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
+              className="h-[36px] w-full rounded-[var(--ds-radius-card)] border border-[color:var(--ds-border-default)] bg-[color:var(--ds-surface-card)] pl-4 pr-10 text-[16px] text-[color:var(--ds-text-primary)] outline-none transition-colors placeholder:text-[color:var(--ds-text-muted)] hover:border-[color:var(--ds-border-hover)] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
               style={{
                 borderColor: isActive ? 'var(--ds-border-focus)' : undefined,
                 outline: isActive ? '2px solid var(--ds-border-focus)' : undefined,
@@ -188,7 +188,7 @@ export default function SearchableSelect({
                 inputRef.current?.focus();
               }}
               className="absolute right-4 flex size-4 items-center justify-center"
-              style={{ color: 'var(--ds-icon-muted)' }}
+              style={{ color: 'var(--ds-text-muted)' }}
             >
               <ChevronDown
                 className={`size-4 transition-transform motion-reduce:transition-none ${

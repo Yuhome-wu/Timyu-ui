@@ -152,7 +152,7 @@ export default function ComponentsSection({ value, onChange, onNavigate }) {
     <div className="min-w-0 space-y-[var(--ds-space-6)]">
       <header className="space-y-[var(--ds-space-2)]">
         <h1
-          className="w-fit max-w-full font-bold tracking-tight break-words"
+          className={`w-fit max-w-full rounded-[var(--ds-radius-item)] font-bold tracking-tight break-words ${FOCUS_RING_CLASS}`}
           style={{ fontSize: 'var(--ds-font-large)' }}
         >
           组件总览
@@ -335,7 +335,7 @@ export default function ComponentsSection({ value, onChange, onNavigate }) {
                               className="mt-[var(--ds-space-1)] block break-words"
                               style={{
                                 fontSize: 'var(--ds-font-xs)',
-                                color: 'var(--ds-text-placeholder)',
+                                color: 'var(--ds-text-muted)',
                                 overflowWrap: 'anywhere',
                               }}
                             >

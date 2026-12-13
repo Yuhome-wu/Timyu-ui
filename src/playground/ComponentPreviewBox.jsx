@@ -29,7 +29,7 @@ const INFO_HEADING_CLASS = 'text-[length:var(--ds-font-body)] font-semibold';
 
 /** 参数三列：名称 / 类型 / 描述；窄屏堆叠时自动换行，不截断。 */
 const PARAM_GRID_CLASS =
-  'min-w-0 gap-x-[var(--ds-space-3)] gap-y-[var(--ds-space-1)] sm:grid-cols-[minmax(0,calc(var(--ds-space-12)*3))_minmax(0,calc(var(--ds-space-12)*4))_minmax(0,1fr)]';
+  'min-w-0 gap-x-[var(--ds-space-3)] gap-y-[var(--ds-space-1)] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)_minmax(0,2fr)]';
 
 /**
  * 说明区：连续浏览时折叠在「说明」抽屉里，详情页常驻可读。
