@@ -250,6 +250,9 @@ const STROKE_SEGMENTS = MORPH_STROKE_OPTIONS.map((value) => ({
   label: String(value),
 }));
 const DEFAULT_VARIANT = 'outline';
+const INITIAL_VISIBLE_COUNT = 140;
+const LOAD_MORE_STEP = 180;
+const FULLSCREEN_DESKTOP_VISIBLE_COUNT = INITIAL_VISIBLE_COUNT + LOAD_MORE_STEP;
 const WAVE_SPRING = { stiffness: 300, damping: 24, mass: 0.25 };
 
 /** Ultra-fast static SVG renderer supporting both Outline (stroke) & Fill (solid) IconNodes */
@@ -494,7 +497,10 @@ export default function MorphIconStudioSection() {
   const [categoryId, setCategoryId] = useState('all');
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [search, setSearch] = useState('');
-  const [visibleCount, setVisibleCount] = useState(140);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window === 'undefined' || window.matchMedia('(min-width: 1024px)').matches
+  );
   const [panelOpen, setPanelOpen] = useState(
     () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches
   );
@@ -511,6 +517,24 @@ export default function MorphIconStudioSection() {
   useEffect(() => {
     preloadRegion().catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const media = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  const minVisibleCount =
+    isFullscreen && isDesktop ? FULLSCREEN_DESKTOP_VISIBLE_COUNT : INITIAL_VISIBLE_COUNT;
+
+  useEffect(() => {
+    if (isFullscreen && isDesktop) {
+      setVisibleCount((count) => Math.max(count, FULLSCREEN_DESKTOP_VISIBLE_COUNT));
+    }
+  }, [isFullscreen, isDesktop]);
   const [scrubbing, setScrubbing] = useState(false);
   const [progress, setProgress] = useState(1);
 
@@ -537,9 +561,11 @@ export default function MorphIconStudioSection() {
     });
   }, [activePool, categoryId, search]);
 
+  const effectiveVisibleCount = Math.max(visibleCount, minVisibleCount);
+
   const visibleIcons = useMemo(
-    () => filteredIcons.slice(0, visibleCount),
-    [filteredIcons, visibleCount]
+    () => filteredIcons.slice(0, effectiveVisibleCount),
+    [filteredIcons, effectiveVisibleCount]
   );
 
   const springParams = useMemo(() => {
@@ -608,7 +634,7 @@ export default function MorphIconStudioSection() {
     setSearch('');
     setCategoryId('all');
     setVariant(DEFAULT_VARIANT);
-    setVisibleCount(140);
+    setVisibleCount(minVisibleCount);
     dsFeedbackToast.info('已恢复默认队列、参数与筛选，循环保持暂停');
   };
 
@@ -697,7 +723,7 @@ export default function MorphIconStudioSection() {
         label="动态图标工作台全屏预览"
       >
         <StudioCard
-          className="flex-1"
+          className={`flex-1 ${isFullscreen ? 'lg:min-h-0' : ''}`}
           overflow={isFullscreen ? 'visible' : 'hidden'}
         >
           <StudioToolbar
@@ -746,7 +772,7 @@ export default function MorphIconStudioSection() {
 
           {panelOpen ? (
             <div
-              className="flex flex-wrap items-start gap-x-[var(--ds-space-4)] gap-y-[var(--ds-space-2)] border-b px-[var(--ds-space-4)] py-[var(--ds-space-3)]"
+              className="flex shrink-0 flex-wrap items-start gap-x-[var(--ds-space-4)] gap-y-[var(--ds-space-2)] border-b px-[var(--ds-space-4)] py-[var(--ds-space-3)]"
               style={{
                 backgroundColor:
                   'color-mix(in srgb, var(--ds-surface-soft) 55%, var(--ds-surface-card))',
@@ -789,7 +815,7 @@ export default function MorphIconStudioSection() {
           <div
             className={`grid flex-1 grid-cols-1 ${
               panelOpen ? 'lg:grid-cols-[43%_57%]' : ''
-            }`}
+            } ${isFullscreen ? 'lg:min-h-0 lg:grid-rows-[minmax(0,1fr)]' : ''}`}
           >
             {/* Left Stage: Interactive Aurora Aura + Giant Icon + Hairline Scrubber + Magnetic Filmstrip */}
             <div
@@ -799,9 +825,17 @@ export default function MorphIconStudioSection() {
                 stageX.set(event.clientX - rect.left);
                 stageY.set(event.clientY - rect.top);
               }}
-              className={`relative flex min-w-0 flex-col justify-between overflow-hidden border-b px-[var(--ds-space-6)] pt-[var(--ds-space-6)] pb-[var(--ds-space-5)] lg:border-r lg:border-b-0 ${
+              className={`relative flex min-w-0 flex-col justify-between overflow-x-hidden border-b px-[var(--ds-space-6)] pt-[var(--ds-space-6)] pb-[var(--ds-space-5)] lg:border-r lg:border-b-0 ${
                 panelOpen ? 'min-h-[60vh]' : 'min-h-[68vh]'
-              } ${isFullscreen ? 'rounded-b-[var(--ds-radius-card)] lg:rounded-b-none' : ''}`}
+              } ${
+                isFullscreen
+                  ? `ds-sidebar-scroll overflow-y-hidden lg:min-h-0 lg:overflow-y-auto ${
+                      panelOpen
+                        ? 'lg:rounded-bl-[var(--ds-radius-card)]'
+                        : 'rounded-b-[var(--ds-radius-card)]'
+                    }`
+                  : 'overflow-y-hidden'
+              }`}
               style={{ borderColor: 'var(--ds-border-default)' }}
             >
               {/* Base Pastel Aurora Bloom */}
@@ -971,21 +1005,20 @@ export default function MorphIconStudioSection() {
 
             {/* Right Panel: Full Lucide + Heroicons Fill Browser */}
             {panelOpen ? (
-              <div className="flex min-w-0 flex-col p-[var(--ds-space-5)]">
-                <div className="mb-[var(--ds-space-3)] flex flex-wrap items-center gap-[var(--ds-space-2)]">
+              <div
+                className={`flex min-w-0 flex-col p-[var(--ds-space-5)] ${
+                  isFullscreen ? 'lg:min-h-0' : ''
+                }`}
+              >
+                <div className="mb-[var(--ds-space-3)] flex shrink-0 flex-wrap items-center gap-[var(--ds-space-2)]">
                   {/* Icon Category Picker */}
                   <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
                     <PopoverTrigger asChild>
                       <button
                         type="button"
                         aria-label="筛选图标分类"
-                        className={`inline-flex h-[var(--ds-space-8)] min-w-[var(--ds-space-12)] items-center justify-between gap-[var(--ds-space-2)] rounded-[var(--ds-radius-control)] border px-[var(--ds-space-2)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] ${STUDIO_FOCUS_CLASS}`}
-                        style={{
-                          fontSize: 'var(--ds-font-xs)',
-                          backgroundColor: 'var(--ds-surface-card)',
-                          borderColor: 'var(--ds-border-default)',
-                          color: 'var(--ds-text-primary)',
-                        }}
+                        className={`inline-flex h-[var(--ds-space-8)] min-w-[var(--ds-space-12)] cursor-pointer items-center justify-between gap-[var(--ds-space-2)] rounded-[var(--ds-radius-control)] border border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] px-[var(--ds-space-2)] font-medium text-[var(--ds-text-primary)] transition-colors motion-reduce:transition-none aria-expanded:border-[var(--ds-border-hover)] aria-expanded:bg-[var(--ds-surface-hover)] hover:border-[var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] focus-visible:border-[var(--ds-border-focus)] ${STUDIO_FOCUS_CLASS}`}
+                        style={{ fontSize: 'var(--ds-font-xs)' }}
                       >
                         <span className="inline-flex items-center gap-[var(--ds-space-1)]">
                           <IconPreviewSvg data={activeCategory.icon} size={15} strokeWidth={1.85} />
@@ -1013,11 +1046,9 @@ export default function MorphIconStudioSection() {
                     <PopoverContent
                       align="start"
                       sideOffset={6}
-                      className="overflow-hidden rounded-[var(--ds-radius-inner)] border p-[var(--ds-space-1)]"
+                      className="z-[var(--ds-z-modal)] overflow-hidden rounded-[var(--ds-radius-inner)] border border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] p-[var(--ds-space-1)]"
                       style={{
                         width: 'var(--ds-layout-sidebar-width)',
-                        backgroundColor: 'var(--ds-surface-card)',
-                        borderColor: 'var(--ds-border-default)',
                         boxShadow: 'var(--ds-shadow-popover)',
                       }}
                     >
@@ -1031,18 +1062,15 @@ export default function MorphIconStudioSection() {
                               aria-pressed={selected}
                               onClick={() => {
                                 setCategoryId(category.id);
-                                setVisibleCount(140);
+                                setVisibleCount(minVisibleCount);
                                 setCategoryOpen(false);
                               }}
-                              className={`flex w-full items-center justify-between gap-[var(--ds-space-2)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] transition-colors hover:bg-[var(--ds-surface-hover)] ${STUDIO_FOCUS_CLASS}`}
-                              style={{
-                                fontSize: 'var(--ds-font-xs)',
-                                backgroundColor: selected
-                                  ? 'var(--ds-surface-pill)'
-                                  : 'transparent',
-                                color: selected ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
-                                fontWeight: selected ? 600 : 500,
-                              }}
+                              className={`flex w-full cursor-pointer items-center justify-between gap-[var(--ds-space-2)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] ${
+                                selected
+                                  ? 'bg-[var(--ds-surface-option-active)] font-semibold text-[var(--ds-text-primary)] hover:bg-[color-mix(in_srgb,var(--ds-surface-option-active)_92%,var(--ds-text-primary))] focus-visible:bg-[color-mix(in_srgb,var(--ds-surface-option-active)_92%,var(--ds-text-primary))]'
+                                  : 'bg-transparent font-medium text-[var(--ds-text-subtle)] hover:bg-[var(--ds-surface-hover)] hover:text-[var(--ds-text-primary)] focus-visible:bg-[var(--ds-surface-hover)] focus-visible:text-[var(--ds-text-primary)]'
+                              }`}
+                              style={{ fontSize: 'var(--ds-font-xs)' }}
                             >
                               <span className="inline-flex min-w-0 items-center gap-[var(--ds-space-2)]">
                                 <IconPreviewSvg data={category.icon} size={15} strokeWidth={1.8} />
@@ -1080,11 +1108,7 @@ export default function MorphIconStudioSection() {
                   <div
                     role="group"
                     aria-label="图标库版本"
-                    className="inline-flex h-[var(--ds-space-8)] overflow-hidden rounded-[var(--ds-radius-control)] border"
-                    style={{
-                      borderColor: 'var(--ds-border-default)',
-                      backgroundColor: 'var(--ds-surface-card)',
-                    }}
+                    className="inline-flex h-[var(--ds-space-8)] overflow-hidden rounded-[var(--ds-radius-control)] border border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] transition-colors motion-reduce:transition-none hover:border-[var(--ds-border-hover)]"
                   >
                     {[
                       { id: 'outline', label: 'Outline' },
@@ -1099,14 +1123,14 @@ export default function MorphIconStudioSection() {
                           onClick={() => {
                             setVariant(option.id);
                             setCategoryId('all');
-                            setVisibleCount(140);
+                            setVisibleCount(minVisibleCount);
                           }}
-                          className={`px-[var(--ds-space-2)] font-medium transition-colors ${STUDIO_FOCUS_CLASS}`}
-                          style={{
-                            fontSize: 'var(--ds-font-xs)',
-                            backgroundColor: active ? 'var(--ds-text-primary)' : 'transparent',
-                            color: active ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
-                          }}
+                          className={`cursor-pointer px-[var(--ds-space-2)] font-medium transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-[var(--ds-border-focus)] ${
+                            active
+                              ? 'bg-[var(--ds-text-primary)] text-[var(--ds-text-inverse)] hover:opacity-90'
+                              : 'bg-transparent text-[var(--ds-text-subtle)] hover:bg-[var(--ds-surface-hover)] hover:text-[var(--ds-text-primary)] focus-visible:bg-[var(--ds-surface-hover)] focus-visible:text-[var(--ds-text-primary)]'
+                          }`}
+                          style={{ fontSize: 'var(--ds-font-xs)' }}
                         >
                           {option.label}
                         </button>
@@ -1115,13 +1139,7 @@ export default function MorphIconStudioSection() {
                   </div>
 
                   {/* Search Box */}
-                  <div
-                    className="flex h-[var(--ds-space-8)] min-w-[var(--ds-space-12)] flex-1 items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] border px-[var(--ds-space-2)] transition-colors focus-within:border-[var(--ds-border-focus)]"
-                    style={{
-                      backgroundColor: 'var(--ds-surface-card)',
-                      borderColor: 'var(--ds-border-default)',
-                    }}
-                  >
+                  <div className="flex h-[var(--ds-space-8)] min-w-[calc(var(--ds-space-12)*3)] flex-1 items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] border border-[var(--ds-border-default)] bg-[var(--ds-surface-card)] px-[var(--ds-space-2)] transition-colors motion-reduce:transition-none [&:not(:focus-within):hover]:border-[var(--ds-border-hover)] [&:not(:focus-within):hover]:bg-[var(--ds-surface-soft)] focus-within:border-[var(--ds-border-focus)] focus-within:bg-[var(--ds-surface-card)] focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-2 focus-within:outline-[var(--ds-border-focus)]">
                     <MorphIcon
                       icon={LUCIDE_ICONS.Search}
                       size={14}
@@ -1135,21 +1153,20 @@ export default function MorphIconStudioSection() {
                       aria-label="搜索图标"
                       onChange={(event) => {
                         setSearch(event.target.value);
-                        setVisibleCount(140);
+                        setVisibleCount(minVisibleCount);
                       }}
                       placeholder={`Search ${filteredIcons.length} icons...`}
-                      className="min-w-0 flex-1 bg-transparent outline-none"
-                      style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-primary)' }}
+                      className="min-w-0 flex-1 bg-transparent text-[var(--ds-text-primary)] placeholder:text-[var(--ds-text-muted)] outline-none"
+                      style={{ fontSize: 'var(--ds-font-xs)' }}
                     />
                     <button
                       type="button"
                       onClick={() => setSearch('')}
                       aria-label="清空搜索"
-                      className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-1)] ${STUDIO_FOCUS_CLASS}`}
+                      className={`cursor-pointer rounded-[var(--ds-radius-item)] px-[var(--ds-space-1)] text-[var(--ds-text-muted)] transition-colors motion-reduce:transition-none hover:bg-[var(--ds-surface-hover)] hover:text-[var(--ds-text-primary)] focus-visible:bg-[var(--ds-surface-hover)] focus-visible:text-[var(--ds-text-primary)] ${STUDIO_FOCUS_CLASS}`}
                       style={{
                         fontSize: 'var(--ds-font-xs)',
                         fontFamily: 'var(--ds-font-mono)',
-                        color: 'var(--ds-text-muted)',
                         visibility: search ? 'visible' : 'hidden',
                       }}
                     >
@@ -1159,7 +1176,11 @@ export default function MorphIconStudioSection() {
                 </div>
 
                 {/* Airy Borderless Icon Matrix with Magnetic Gliding Pill */}
-                <div className="ds-sidebar-scroll relative z-10 -mr-[var(--ds-space-5)] max-h-[42vh] overflow-y-auto pr-[var(--ds-space-5)]">
+                <div
+                  className={`ds-sidebar-scroll relative z-10 -mr-[var(--ds-space-5)] max-h-[42vh] overflow-y-auto overscroll-contain pr-[var(--ds-space-5)] ${
+                    isFullscreen ? 'lg:min-h-0 lg:max-h-none lg:flex-1' : ''
+                  }`}
+                >
                   {filteredIcons.length === 0 ? (
                     <div className="flex flex-col items-start gap-[var(--ds-space-2)] py-[var(--ds-space-4)]">
                       <p
@@ -1171,7 +1192,7 @@ export default function MorphIconStudioSection() {
                         onClick={() => {
                           setSearch('');
                           setCategoryId('all');
-                          setVisibleCount(140);
+                          setVisibleCount(minVisibleCount);
                           searchInputRef.current?.focus();
                         }}
                       >
@@ -1188,10 +1209,16 @@ export default function MorphIconStudioSection() {
                     />
                   )}
 
-                  {visibleCount < filteredIcons.length ? (
+                  {visibleIcons.length < filteredIcons.length ? (
                     <div className="mt-[var(--ds-space-2)] flex justify-center pb-[var(--ds-space-1)]">
-                      <StudioButton onClick={() => setVisibleCount((count) => count + 180)}>
-                        加载更多（剩余 {filteredIcons.length - visibleCount} 项）
+                      <StudioButton
+                        onClick={() =>
+                          setVisibleCount(
+                            (count) => Math.max(count, minVisibleCount) + LOAD_MORE_STEP
+                          )
+                        }
+                      >
+                        加载更多（剩余 {filteredIcons.length - visibleIcons.length} 项）
                       </StudioButton>
                     </div>
                   ) : null}
