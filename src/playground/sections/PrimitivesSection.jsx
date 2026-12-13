@@ -64,7 +64,13 @@ import { MorphingDialog, MorphingPopover, SpringDrawer, dsFeedbackToast } from '
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
 import { getSectionTitle } from '../docSections.js';
 
-export default function PrimitivesSection() {
+export default function PrimitivesSection({ detailId = '', onNavigate }) {
+  // detailId 已由 UiPlayground 用 getDocTarget 确认过；这里只把它当作视图 key，切换详情时整组重挂载。
+  return <PrimitivesSectionView key={detailId || 'browse'} detailId={detailId} onNavigate={onNavigate} />;
+}
+
+function PrimitivesSectionView({ detailId, onNavigate }) {
+  const detailLinks = { section: 'primitives', detailId, onNavigate };
   const [disabled, setDisabled] = useState(false);
   const [checked, setChecked] = useState(true);
   const [notifyOn, setNotifyOn] = useState(false);
@@ -81,12 +87,15 @@ export default function PrimitivesSection() {
 
   return (
     <div className="space-y-[var(--ds-space-5)]">
-      <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
-        {getSectionTitle('primitives')}
-      </h1>
+      {detailId ? null : (
+        <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
+          {getSectionTitle('primitives')}
+        </h1>
+      )}
 
       {/* 1. Buttons & Form Controls */}
       <ComponentPreviewBox
+        {...detailLinks}
         docId="Button"
         title="按钮与表单控件"
         controls={
@@ -268,6 +277,7 @@ export default function ButtonFormExample() {
       </ComponentPreviewBox>
 
       <ComponentPreviewBox
+        {...detailLinks}
         docId="MorphingDialog"
         title="浮层与弹出交互"
         usage={[
@@ -359,6 +369,7 @@ export default function OverlayExample() {
 
       {/* 3. Feedback, Tabs, Card, Skeleton & Sonner */}
       <ComponentPreviewBox
+        {...detailLinks}
         docId="Slider"
         title="反馈、进度与卡片容器"
         usage={[
@@ -510,6 +521,7 @@ export default function FeedbackExample() {
 
       {/* 4. Full-Width Data Table + ScrollArea (No Clipping!) */}
       <ComponentPreviewBox
+        {...detailLinks}
         docId="Table"
         title="数据表格与滚动容器"
         usage={[
@@ -613,14 +625,15 @@ export default function TableExample() {
 
       {/* 5. Command Palette + Calendar (Balanced 2-Column Split) */}
       <ComponentPreviewBox
+        {...detailLinks}
         docId="Command"
         title="命令检索与日期选择"
         usage={[
-          'Command 适合「搜索并跳转」，不要在命令面板里承载表单校验或提交。',
+          'Command 适合在页面内就地过滤候选项，不承载表单校验或提交。',
           '全局弹层搜索由应用壳统一实现，本演示的 Command 不绑定任何全局快捷键。',
         ]}
         a11y={[
-          'Command 的 label 会生成输入框的可访问名称；↑↓ 移动候选、Enter 选中、Esc 退出。',
+          'Command 的 label 会生成输入框的可访问名称；↑↓ 移动候选高亮，Enter 更新选中项，选中不会执行命令。',
           'Calendar 用 ←→ 切换日期、PageUp / PageDown 切换月份、Enter 选中。',
         ]}
         params={[
@@ -738,6 +751,7 @@ export default function CommandCalendarExample() {
 
       {/* 6. Iconify Multi-Set Gallery */}
       <ComponentPreviewBox
+        {...detailLinks}
         docId="IconifyIcon"
         title="图标体系（Lucide + Iconify）"
         usage={[
@@ -770,17 +784,16 @@ export default function IconGalleryExample() {
       >
         <div className="grid grid-cols-2 gap-[var(--ds-space-3)] sm:grid-cols-5">
           {ICONIFY_GALLERY_FIXTURES.map((item) => (
-            <button
+            <div
               key={item.name}
-              type="button"
-              className="flex flex-col items-center justify-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-3)] text-center transition-colors duration-150 hover:border-[var(--ds-border-hover)] hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+              className="flex flex-col items-center justify-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-control)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-3)] text-center"
               style={{ borderColor: 'var(--ds-border-default)' }}
             >
-              <IconifyIcon icon={item.name} width={20} height={20} />
+              <IconifyIcon icon={item.name} width={20} height={20} aria-hidden="true" />
               <span className="text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
                 {item.label}
               </span>
-            </button>
+            </div>
           ))}
         </div>
       </ComponentPreviewBox>

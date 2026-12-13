@@ -7,9 +7,11 @@ import { CursorFeedbackToast } from '../design-system/patterns/index.js';
 import DocsLayout from './DocsLayout.jsx';
 import DocSearch from './DocSearch.jsx';
 import { DEFAULT_ROUTE_ID, getRouteLabel, isKnownHash, isKnownRoute, readRouteFromHash } from './docSections.js';
+import { getDocTarget } from '../design-system/fixtures/docsSearch.fixtures.js';
 import HomeSection from './sections/HomeSection.jsx';
 import LabSection from './sections/LabSection.jsx';
 import PrinciplesSection from './sections/PrinciplesSection.jsx';
+import ComponentsSection from './sections/ComponentsSection.jsx';
 import ColorsSection from './sections/ColorsSection.jsx';
 import TypographySection from './sections/TypographySection.jsx';
 import SpacingSection from './sections/SpacingSection.jsx';
@@ -25,11 +27,16 @@ import TemplatesSection from './sections/TemplatesSection.jsx';
 export default function UiPlayground() {
   const [route, setRoute] = useState(readRouteFromHash);
   const [searchOpen, setSearchOpen] = useState(false);
+  // 组件总览的检索词与分类：进详情再返回 / 浏览器后退时保留本轮筛选，刷新自然清空，不落存储。
+  const [catalogView, setCatalogView] = useState({ query: '', filterId: 'all' });
   const searchOpenerRef = useRef(null);
   const searchOpenRef = useRef(false);
   // 首访首页不抢标题焦点；深链接与后续跳转/前进后退仍由标题接收焦点。
   const shouldFocusHeadingRef = useRef(isKnownHash());
   const { section, target } = route;
+  // 只有搜索索引里真实存在的「板块 + 示例」组合才算独立详情；未知与跨组目标一律回落连续浏览。
+  const detailEntry = getDocTarget(section, target);
+  const detailId = detailEntry ? detailEntry.target : '';
 
   // 搜索入口统一记录触发点，关闭时把焦点还给它（DocsLayout 负责渲染按钮）。
   // 已打开时直接忽略重复触发，保证 Ctrl/Cmd+K 连按不会把触发点覆盖成弹层输入框。
@@ -81,11 +88,13 @@ export default function UiPlayground() {
 
   useEffect(() => {
     const label = getRouteLabel(section);
+    const detailTitle = detailEntry ? `${detailEntry.label} · ${label}` : label;
     document.title =
-      !label || section === DEFAULT_ROUTE_ID ? "TimYu'ui" : `${label} · TimYu'ui`;
-  }, [section]);
+      !label || section === DEFAULT_ROUTE_ID ? "TimYu'ui" : `${detailTitle} · TimYu'ui`;
+  }, [section, detailEntry]);
 
-  // 切换板块后把焦点交给标题；带子目标时定位并聚焦对应示例标题。普通切换不做平滑滚动。
+  // 切换板块后把焦点交给标题；独立详情滚动到页面顶部，让返回入口与概览导航在位；
+  // 连续浏览页内的子目标仍定位到对应示例卡标题。普通切换不做平滑滚动。
   // 依赖整个 route 对象：每次导航都生成新对象，同板块重复点击也能重新定位。
   // 首访首页（无 hash、无子目标）不滚动也不抢焦点，避免开站即出现整行标题焦点框。
   useLayoutEffect(() => {
@@ -100,18 +109,20 @@ export default function UiPlayground() {
     if (!shouldFocus) return;
     shouldFocusHeadingRef.current = false;
 
-    if (targetBox) {
-      // 移动端 sticky header 会盖住锚点标题：用实际 header 高度 + token 间隔撑开 scroll-margin
+    if (targetBox && !detailId) {
+      // 连续浏览页内的子目标：移动端 sticky header 会盖住锚点标题，
+      // 用实际 header 高度 + token 间隔撑开 scroll-margin
       const headerHeight = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
       heading.style.scrollMarginTop = `calc(${Math.round(headerHeight)}px + var(--ds-space-5))`;
       heading.scrollIntoView({ block: 'start' });
     } else {
+      // 独立详情与板块顶部都滚到 0，页面上方的概览 / 原板块入口才不会被顶楼遮住
       window.scrollTo(0, 0);
     }
 
     if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
     heading.focus({ preventScroll: true });
-  }, [route]);
+  }, [route, detailId]);
 
   const navigateToSection = (nextSection, nextTarget = '') => {
     if (!isKnownRoute(nextSection)) return;
@@ -131,6 +142,14 @@ export default function UiPlayground() {
         return <LabSection onNavigate={navigateToSection} />;
       case 'principles':
         return <PrinciplesSection onNavigate={navigateToSection} />;
+      case 'components':
+        return (
+          <ComponentsSection
+            value={catalogView}
+            onChange={setCatalogView}
+            onNavigate={navigateToSection}
+          />
+        );
       case 'colors':
         return <ColorsSection />;
       case 'typography':
@@ -140,13 +159,13 @@ export default function UiPlayground() {
       case 'layout':
         return <LayoutSection />;
       case 'primitives':
-        return <PrimitivesSection />;
+        return <PrimitivesSection detailId={detailId} onNavigate={navigateToSection} />;
       case 'patterns':
-        return <PatternsSection onNavigate={navigateToSection} />;
+        return <PatternsSection detailId={detailId} onNavigate={navigateToSection} />;
       case 'charts':
-        return <ChartsSection />;
+        return <ChartsSection detailId={detailId} onNavigate={navigateToSection} />;
       case 'motion':
-        return <MotionSection onNavigate={navigateToSection} />;
+        return <MotionSection detailId={detailId} onNavigate={navigateToSection} />;
       case 'backgrounds':
         return <BackgroundStudioSection />;
       case 'morphicons':

@@ -29,7 +29,13 @@ import { getSectionTitle } from '../docSections.js';
 const SCROLL_BOX_CLASS =
   'max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ds-border-focus)]';
 
-export default function MotionSection({ onNavigate }) {
+export default function MotionSection({ detailId = '', onNavigate }) {
+  // detailId 已由 UiPlayground 用 getDocTarget 确认过；这里只把它当作视图 key，切换详情时整组重挂载。
+  return <MotionSectionView key={detailId || 'browse'} detailId={detailId} onNavigate={onNavigate} />;
+}
+
+function MotionSectionView({ detailId, onNavigate }) {
+  const detailLinks = { section: 'motion', detailId, onNavigate };
   const [replaySeed, setReplaySeed] = useState(0);
   const [reducedPreview, setReducedPreview] = useState(false);
   const [beamOn, setBeamOn] = useState(false);
@@ -134,6 +140,20 @@ export default function MotionSection({ onNavigate }) {
     { value: 'settings', label: '设置', icon: Settings },
   ];
 
+  const reducedControl = (
+    <label className="inline-flex items-center gap-[var(--ds-space-2)] text-[length:var(--ds-font-xs)] cursor-pointer">
+      <Switch checked={reducedPreview} onCheckedChange={setReducedPreview} />
+      <span style={{ color: 'var(--ds-text-muted)' }}>减少动态预览</span>
+    </label>
+  );
+
+  const replayControl = (
+    <Button size="sm" variant="outline" onClick={() => setReplaySeed((n) => n + 1)}>
+      <RotateCcw className="size-[var(--ds-space-3)]" aria-hidden="true" />
+      重播入场
+    </Button>
+  );
+
   const feedRows = MOTION_FEED_FIXTURES.map((ev) => (
     <div
       key={ev.id}
@@ -155,11 +175,14 @@ export default function MotionSection({ onNavigate }) {
 
   return (
     <div className="space-y-[var(--ds-space-5)]">
-      <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
-        {getSectionTitle('motion')}
-      </h1>
+      {detailId ? null : (
+        <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
+          {getSectionTitle('motion')}
+        </h1>
+      )}
 
       <ComponentPreviewBox
+        {...detailLinks}
         docId="MagicCard"
         title="Magic UI 动效套件"
         controls={
@@ -368,11 +391,13 @@ export default function MagicCardExample() {
         </div>
       </ComponentPreviewBox>
 
-      <div className="grid gap-[var(--ds-space-5)] lg:grid-cols-2">
+      <div className={`grid gap-[var(--ds-space-5)] empty:hidden${detailId ? '' : ' lg:grid-cols-2'}`}>
         {/* AnimatedList */}
         <ComponentPreviewBox
+          {...detailLinks}
           docId="AnimatedList"
           title="AnimatedList · 弹性序列入场"
+          controls={detailId ? <div className="flex flex-wrap items-center gap-[var(--ds-space-3)]">{replayControl}{reducedControl}</div> : null}
           usage={[
             '用于消息流、日志与实时事件的新增入场；已存在的条目不要重复入场。',
             '入场节奏由 delay 控制，同屏列表条目不宜超过一屏半。',
@@ -427,8 +452,10 @@ export default function AnimatedListExample() {
 
         {/* Motion Micro-Interactions */}
         <ComponentPreviewBox
+          {...detailLinks}
           docId="LayoutMotion"
           title="Motion 共享布局与微交互"
+          controls={detailId ? reducedControl : null}
           usage={[
             'layoutId 只用于同屏互斥的指示元素，切换时复用同一 id 才能平滑滑行。',
             '悬停与按压位移控制在 2–3px，避免列表内出现跳动手感。',
@@ -538,10 +565,12 @@ export default function LayoutMotionExample() {
         </ComponentPreviewBox>
       </div>
 
-      <div className="grid gap-[var(--ds-space-5)] xl:grid-cols-2">
+      <div className={`grid gap-[var(--ds-space-5)] empty:hidden${detailId ? '' : ' xl:grid-cols-2'}`}>
         <ComponentPreviewBox
+          {...detailLinks}
           docId="TiltedCard"
           title="TiltedCard · 3D 视差倾斜卡片"
+          controls={detailId ? reducedControl : null}
           usage={[
             '只用于封面、作品卡片与参考案例预览，不要包裹表单或需要精确指针定位的控件。',
             'rotateAmplitude 建议 6–10，scaleOnHover 建议 1.02–1.04，保持克制。',
@@ -646,30 +675,34 @@ export default function TiltedCardExample() {
         </ComponentPreviewBox>
 
         <ComponentPreviewBox
+          {...detailLinks}
           docId="JellyRadio"
           title="JellyRadio · 果冻弹性单选组"
           controls={
-            <div
-              className="inline-flex rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)] text-[length:var(--ds-font-xs)]"
-              style={{ backgroundColor: 'var(--ds-surface-pill)' }}
-            >
-              {[
-                { id: 'sm', label: '紧凑' },
-                { id: 'md', label: '标准' },
-                { id: 'lg', label: '宽松' },
-              ].map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setJellySize(option.id)}
-                  aria-pressed={jellySize === option.id}
-                  className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium cursor-pointer ${
-                    jellySize === option.id ? 'bg-[var(--ds-surface-card)]' : ''
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
+            <div className="flex flex-wrap items-center gap-[var(--ds-space-3)] text-[length:var(--ds-font-xs)]">
+              {detailId ? reducedControl : null}
+              <div
+                className="inline-flex rounded-[var(--ds-radius-control)] p-[var(--ds-space-1)]"
+                style={{ backgroundColor: 'var(--ds-surface-pill)' }}
+              >
+                {[
+                  { id: 'sm', label: '紧凑' },
+                  { id: 'md', label: '标准' },
+                  { id: 'lg', label: '宽松' },
+                ].map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setJellySize(option.id)}
+                    aria-pressed={jellySize === option.id}
+                    className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium cursor-pointer ${
+                      jellySize === option.id ? 'bg-[var(--ds-surface-card)]' : ''
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
             </div>
           }
           usage={[
@@ -730,8 +763,10 @@ export default function JellyRadioExample() {
       </div>
 
       <ComponentPreviewBox
+        {...detailLinks}
         docId="JellyDock"
         title="JellyDock · 果冻程序坞"
+        controls={detailId ? reducedControl : null}
         usage={[
           '用于底部主导航，一次最多 5–7 个入口，超出时改成分组菜单。',
           '指针放大与果冻形变只做反馈，不改变点击热区位置。',
@@ -794,19 +829,23 @@ export default function JellyDockExample() {
       </ComponentPreviewBox>
 
       <ComponentPreviewBox
+        {...detailLinks}
         docId="BounceCards"
         title="BounceCards · 弹性扇形翻转卡组"
         controls={
-          deckStarted ? (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setBounceSeed((n) => n + 1)}
-            >
-              <RotateCcw className="size-[var(--ds-space-3)]" aria-hidden="true" />
-              重播弹入
-            </Button>
-          ) : null
+          <div className="flex flex-wrap items-center gap-[var(--ds-space-3)]">
+            {detailId ? reducedControl : null}
+            {deckStarted ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setBounceSeed((n) => n + 1)}
+              >
+                <RotateCcw className="size-[var(--ds-space-3)]" aria-hidden="true" />
+                重播弹入
+              </Button>
+            ) : null}
+          </div>
         }
         usage={[
           '用于展示少量可翻阅卡片；翻转要求正反面都有实际内容。',
@@ -912,6 +951,7 @@ export default function BounceCardsExample() {
         </div>
       </ComponentPreviewBox>
 
+      {detailId ? null : (
       <nav
         aria-label="前往专项工坊"
         className="flex flex-wrap items-center gap-[var(--ds-space-5)] rounded-[var(--ds-radius-card)] border p-[var(--ds-space-4)]"
@@ -945,6 +985,7 @@ export default function BounceCardsExample() {
           <ArrowUpRight className="size-[var(--ds-space-3)]" aria-hidden="true" />
         </a>
       </nav>
+      )}
     </div>
   );
 }

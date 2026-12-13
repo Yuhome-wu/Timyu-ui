@@ -33,19 +33,28 @@ const CHART_VARIANTS = [
   },
 ];
 
-export default function ChartsSection() {
+export default function ChartsSection({ detailId = '', onNavigate }) {
+  // detailId 已由 UiPlayground 用 getDocTarget 确认过；这里只把它当作视图 key，切换详情时整组重挂载。
+  return <ChartsSectionView key={detailId || 'browse'} detailId={detailId} onNavigate={onNavigate} />;
+}
+
+function ChartsSectionView({ detailId, onNavigate }) {
+  const detailLinks = { section: 'charts', detailId, onNavigate };
   const [simulateReducedMotion, setSimulateReducedMotion] = useState(false);
   const [variantId, setVariantId] = useState('area');
   const activeVariant = CHART_VARIANTS.find((item) => item.id === variantId) ?? CHART_VARIANTS[0];
 
   return (
     <div className="space-y-[var(--ds-space-5)]">
-      <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
-        {getSectionTitle('charts')}
-      </h1>
+      {detailId ? null : (
+        <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
+          {getSectionTitle('charts')}
+        </h1>
+      )}
       {/* 双轨隔离：通用图表走 EChartCard + createBaseChartOption（renderer 固定 svg）；规范 B 手绘内联 SVG 只归档在 charts.fixtures.js 与 docs/cases/。 */}
 
       <ComponentPreviewBox
+        {...detailLinks}
         docId="EChartCard"
         title="ECharts (SVG) 图表套件"
         controls={

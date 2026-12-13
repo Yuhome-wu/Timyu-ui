@@ -201,6 +201,80 @@ export const DOC_SEARCH_TARGETS = [
 ];
 
 /**
+ * 组件总览的分类：顺序即总览网格的分区顺序，标题全部由 DOC_SEARCH_TARGETS 的板块派生。
+ *
+ * @type {Array<{ section: string, label: string }>}
+ */
+export const COMPONENT_CATALOG_GROUPS = [
+  { section: 'primitives', label: '基础组件' },
+  { section: 'patterns', label: '组合组件' },
+  { section: 'charts', label: '图表' },
+  { section: 'motion', label: '动效' },
+];
+
+const CATALOG_GROUP_LABEL = new Map(
+  COMPONENT_CATALOG_GROUPS.map((group) => [group.section, group.label])
+);
+
+/**
+ * 组件总览条目：名称、英文名、别名与目标 id 全部取自 DOC_SEARCH_TARGETS，这里只补分类标签。
+ * 一条即一组示例（一组可含多个控件），所以数量是「组」而不是独立控件数。
+ *
+ * @typedef {DocSearchTarget & { group: string }} ComponentCatalogItem
+ * @type {ComponentCatalogItem[]}
+ */
+export const COMPONENT_CATALOG_ITEMS = DOC_SEARCH_TARGETS.filter((entry) =>
+  CATALOG_GROUP_LABEL.has(entry.section)
+).map((entry) => ({ ...entry, group: CATALOG_GROUP_LABEL.get(entry.section) }));
+
+const DOC_TARGET_INDEX = new Map(
+  DOC_SEARCH_TARGETS.map((entry) => [`${entry.section}/${entry.target}`, entry])
+);
+
+/**
+ * 取板块与目标 id 精确对应的那一条索引，跨组、未知或不完整一律返回 null。
+ *
+ * @param {string} section 板块 id
+ * @param {string} target 示例卡 docId
+ * @returns {DocSearchTarget | null}
+ */
+export function getDocTarget(section, target) {
+  if (!section || !target) return null;
+  return DOC_TARGET_INDEX.get(`${section}/${target}`) ?? null;
+}
+
+/**
+ * 组件总览的文本检索：沿用命令面板的分层打分（名称与英文名优先、别名次之），
+ * 空输入原样返回，方便分类过滤直接接在后面。
+ *
+ * @param {ComponentCatalogItem[]} [items]
+ * @param {string} [query]
+ * @returns {ComponentCatalogItem[]}
+ */
+export function filterComponentCatalogItems(items = COMPONENT_CATALOG_ITEMS, query = '') {
+  const text = toLower(query);
+  if (!text) return items;
+  return items
+    .map((item, index) => ({
+      item,
+      index,
+      score: scoreDocSearchEntry(
+        item.target,
+        text,
+        buildDocSearchKeywords({
+          id: item.target,
+          label: item.label,
+          meta: item.meta,
+          aliases: item.keywords ?? [],
+        })
+      ),
+    }))
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((entry) => entry.item);
+}
+
+/**
  * 站点入口与实验室直达项：不挂示例卡 `data-doc-id`，点击进入板块顶部。
  * 只参与命令检索与路由，不进 DOC_SECTIONS 的侧栏目录。
  * 背景与图标工坊不在这里重复建条目：它们属于文档板块，别名写在 DOC_SECTIONS.keywords 里。
@@ -231,6 +305,15 @@ export const DOC_SEARCH_SITE_TARGETS = [
     meta: 'Lab',
     category: '站点',
     aliases: ['实验室', 'lab', '实验', '工坊入口'],
+  },
+  {
+    // 组件总览是独立站内路由（#components），不属于 12 个原有板块，也不带示例卡目标。
+    id: 'site-components',
+    section: 'components',
+    label: '组件总览',
+    meta: 'Components',
+    category: '站点',
+    aliases: ['组件总览', '全部组件', '组件库', '组件目录', 'components'],
   },
 ];
 

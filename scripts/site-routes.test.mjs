@@ -23,6 +23,7 @@ import {
   buildDocSearchGroups,
   buildDocSearchQuickAccess,
   filterDocSearchItems,
+  getDocTarget,
 } from '../src/design-system/fixtures/docsSearch.fixtures.js';
 
 const SITE_IDS = SITE_ROUTES.map((route) => route.id);
@@ -93,10 +94,10 @@ test('路由标签与板块标题保持同源', () => {
   assert.equal(getRouteLabel('nope'), '');
 });
 
-test('站点入口只有首页与实验室，工坊不再重复建条目', () => {
+test('过滤后的站点入口只有首页、实验室与组件总览，工坊不再重复建条目', () => {
   assert.deepEqual(
     DOC_SEARCH_SITE_TARGETS.map((entry) => entry.section),
-    ['home', 'lab']
+    ['home', 'lab', 'components']
   );
   // 背景与图标工坊各只有一条入口（板块条目本身）
   for (const section of ['backgrounds', 'morphicons']) {
@@ -143,4 +144,53 @@ test('空输入的精选 6 行不被站点入口占据', () => {
   for (const item of quick.flatMap((group) => group.items)) {
     assert.ok(!item.id.startsWith('site-'), `精选里出现站点入口：${item.id}`);
   }
+});
+
+test('组件总览是独立路由：不改变 DOC_SECTIONS 的 12 项与顺序', () => {
+  assert.equal(DOC_SECTIONS.length, 12);
+  assert.deepEqual(
+    DOC_SECTIONS.map((section) => section.id),
+    [
+      'principles',
+      'colors',
+      'typography',
+      'spacing',
+      'layout',
+      'primitives',
+      'patterns',
+      'charts',
+      'motion',
+      'backgrounds',
+      'morphicons',
+      'templates',
+    ]
+  );
+  assert.deepEqual(readRouteFromHash('#components'), { section: 'components', target: '' });
+  assert.equal(isKnownRoute('components'), true);
+  assert.equal(isKnownHash('#components'), true);
+  assert.equal(getRouteLabel('components'), '组件总览');
+  // 总览没有章节序号，标题仍取自自己的入口文案
+  assert.equal(getSectionTitle('components'), '');
+});
+
+test('组件总览不接受示例子目标：跨组或未知目标都不进详情', () => {
+  // 原样保留的 Hash 由集成方判定，合法配对只认搜索索引里的「板块 + 目标」
+  assert.deepEqual(readRouteFromHash('#components/Button'), {
+    section: 'components',
+    target: 'Button',
+  });
+  assert.equal(getDocTarget('components', 'Button'), null);
+  assert.equal(getDocTarget('primitives', 'Button')?.target, 'Button');
+  assert.equal(getDocTarget('motion', 'Button'), null);
+  assert.equal(getDocTarget('primitives', 'Nope'), null);
+  assert.equal(getDocTarget('primitives', ''), null);
+});
+
+test('Ctrl K 能搜到组件总览，且首条直达 #components', () => {
+  const ids = topIds('组件总览');
+  assert.equal(ids[0], 'site-components');
+  const entry = ITEMS.find((item) => item.id === 'site-components');
+  assert.equal(entry.section, 'components');
+  assert.equal(entry.target, '');
+  assert.equal(topIds('components')[0], 'site-components');
 });

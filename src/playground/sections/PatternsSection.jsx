@@ -25,7 +25,13 @@ import {
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
 import { getSectionTitle } from '../docSections.js';
 
-export default function PatternsSection({ onNavigate }) {
+export default function PatternsSection({ detailId = '', onNavigate }) {
+  // detailId 已由 UiPlayground 用 getDocTarget 确认过；这里只把它当作视图 key，切换详情时整组重挂载。
+  return <PatternsSectionView key={detailId || 'browse'} detailId={detailId} onNavigate={onNavigate} />;
+}
+
+function PatternsSectionView({ detailId, onNavigate }) {
+  const detailLinks = { section: 'patterns', detailId, onNavigate };
   const [useSpotlight, setUseSpotlight] = useState(false);
   const [useTicker, setUseTicker] = useState(false);
   const [kpiIndex, setKpiIndex] = useState(0);
@@ -55,12 +61,15 @@ export default function PatternsSection({ onNavigate }) {
 
   return (
     <div className="space-y-[var(--ds-space-5)]">
-      <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
-        {getSectionTitle('patterns')}
-      </h1>
+      {detailId ? null : (
+        <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
+          {getSectionTitle('patterns')}
+        </h1>
+      )}
 
       {/* 1. StatKpiCard */}
       <ComponentPreviewBox
+        {...detailLinks}
         docId="StatKpiCard"
         title="StatKpiCard · KPI 摘要卡片"
         controls={
@@ -216,9 +225,10 @@ export default function StatKpiCardExample() {
       </ComponentPreviewBox>
 
       {/* Row 2: 2-Column Bento (MetricListRow + NotificationPopover/Toast) */}
-      <div className="grid gap-[var(--ds-space-5)] xl:grid-cols-2">
+      <div className={`grid gap-[var(--ds-space-5)] empty:hidden${detailId ? '' : ' xl:grid-cols-2'}`}>
         {/* 2. SectionCardHeading & MetricListRow */}
         <ComponentPreviewBox
+          {...detailLinks}
           docId="MetricListRow"
           title="SectionCardHeading + MetricListRow"
           controls={
@@ -341,6 +351,7 @@ export default function MetricListExample() {
 
         {/* 3. NotificationPopover + CursorFeedbackToast */}
         <ComponentPreviewBox
+          {...detailLinks}
           docId="NotificationPopover"
           title="NotificationPopover + CursorFeedbackToast"
           controls={
@@ -434,9 +445,10 @@ export default function NotificationExample() {
       </div>
 
       {/* Row 3: 2-Column Bento (SearchableSelect + CommandCombobox) */}
-      <div className="grid gap-[var(--ds-space-5)] xl:grid-cols-2">
+      <div className={`grid gap-[var(--ds-space-5)] empty:hidden${detailId ? '' : ' xl:grid-cols-2'}`}>
         {/* 4. SearchableSelect */}
         <ComponentPreviewBox
+          {...detailLinks}
           docId="SearchableSelect"
           title="SearchableSelect · 可搜索选择框"
           usage={[
@@ -491,6 +503,7 @@ export default function SearchableSelectExample() {
 
         {/* 5. CommandCombobox */}
         <ComponentPreviewBox
+          {...detailLinks}
           docId="CommandCombobox"
           title="CommandCombobox · 就地输入命令搜索"
           usage={[
@@ -541,6 +554,7 @@ export default function CommandComboboxExample() {
 
       {/* 6. FloatingSidebar */}
       <ComponentPreviewBox
+        {...detailLinks}
         docId="FloatingSidebar"
         title="FloatingSidebar · 浮动侧边栏"
         controls={
@@ -643,7 +657,7 @@ export default function FloatingSidebarExample() {
           >
             <p className="text-[length:var(--ds-font-body)] leading-[1.43] font-semibold">当前激活视图：{demoNavId}</p>
             <p className="mt-[var(--ds-space-2)] text-[length:var(--ds-font-sm)] leading-[1.33]" style={{ color: 'var(--ds-text-muted)' }}>
-              把鼠标在左侧嵌入式 FloatingSidebar 上下划动，体验高对比滑行浮标、整栏浮起追光与一键折叠效果。
+              把鼠标在左侧嵌入式 FloatingSidebar 上下划动，体验高对比滑行浮标、内部高光与一键折叠效果。
             </p>
           </div>
         </div>

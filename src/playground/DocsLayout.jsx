@@ -18,11 +18,14 @@ import {
 import { FloatingSidebar } from '@/design-system/patterns';
 import useJellyDockMotion from '@/design-system/patterns/useJellyDockMotion';
 import usePrefersReducedMotion from '@/lib/usePrefersReducedMotion';
-import { DOC_SECTIONS } from './docSections.js';
+import { DOC_SECTIONS, COMPONENTS_ROUTE } from './docSections.js';
 
 export { DOC_SECTIONS };
 
 const NAV_GROUPS = ['基础规范', '组件资产', '专项工坊'];
+
+/** 组件总览是独立路由，但归入「组件资产」分组并固定排在该组首项。 */
+const COMPONENT_GROUP = '组件资产';
 
 /** 实验室子页：与实验室入口共用高亮，并提供「返回实验室」入口；站点分区判定只认这一份列表。 */
 const LAB_CHILD_IDS = ['backgrounds', 'morphicons'];
@@ -307,17 +310,31 @@ export default function DocsLayout({
 
   const sidebarGroups = useMemo(
     () =>
-      NAV_GROUPS.map((label) => ({
-        label,
-        items: DOC_SECTIONS.filter(
+      NAV_GROUPS.map((label) => {
+        const items = DOC_SECTIONS.filter(
           (section) => section.group === label && getActiveArea(section.id) === 'principles'
         ).map((section) => ({
           id: section.id,
           label: section.label,
           badge: section.index,
           icon: section.icon,
-        })),
-      })).filter((group) => group.items.length > 0),
+        }));
+        return {
+          label,
+          // 组件总览没有章节序号，用图标 + 名称作为首项，不挤占 12 个板块的编号。
+          items:
+            label === COMPONENT_GROUP
+              ? [
+                  {
+                    id: COMPONENTS_ROUTE.id,
+                    label: COMPONENTS_ROUTE.label,
+                    icon: COMPONENTS_ROUTE.icon,
+                  },
+                  ...items,
+                ]
+              : items,
+        };
+      }).filter((group) => group.items.length > 0),
     []
   );
 

@@ -1,4 +1,8 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import {
+  COMPONENT_CATALOG_GROUPS,
+  COMPONENT_CATALOG_ITEMS,
+} from '@/design-system/fixtures/docsSearch.fixtures.js';
 import { getSectionTitle } from '../docSections.js';
 import { createDocLinkHandler } from '../docLink.js';
 
@@ -64,6 +68,33 @@ export default function PrinciplesSection({ onNavigate }) {
           查阅设计规范，预览组件并复制示例代码。
         </p>
       </header>
+
+      {/* 组件总览入口：数量全部由搜索索引派生，不在这里写死 */}
+      <a
+        href="#components"
+        onClick={createDocLinkHandler(onNavigate, 'components')}
+        className={`flex min-w-0 flex-wrap items-center justify-between gap-[var(--ds-space-3)] rounded-[var(--ds-radius-card)] border px-[var(--ds-space-4)] py-[var(--ds-space-4)] transition-colors motion-reduce:transition-none hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
+        style={{
+          borderColor: 'var(--ds-border-default)',
+          backgroundColor: 'var(--ds-surface-soft)',
+        }}
+      >
+        <span className="flex min-w-0 flex-col gap-[var(--ds-space-1)]">
+          <span className="font-semibold" style={{ fontSize: 'var(--ds-font-heading)' }}>
+            组件总览
+          </span>
+          <span style={{ fontSize: 'var(--ds-font-body)', color: 'var(--ds-text-muted)' }}>
+            按用途查找示例，查看用法和代码。
+          </span>
+        </span>
+        <span
+          className="flex shrink-0 items-center gap-[var(--ds-space-2)]"
+          style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-subtle)' }}
+        >
+          {COMPONENT_CATALOG_ITEMS.length} 组示例 · {COMPONENT_CATALOG_GROUPS.length} 个分类
+          <ArrowRight className="size-[var(--ds-space-4)] shrink-0" aria-hidden="true" />
+        </span>
+      </a>
 
       <div>
         {ENTRY_GROUPS.map((group) => (

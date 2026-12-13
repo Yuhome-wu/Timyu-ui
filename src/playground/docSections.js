@@ -5,6 +5,7 @@ import {
   Compass,
   Grid2x2,
   Layers,
+  LayoutGrid,
   Palette,
   Ruler,
   Shapes,
@@ -43,6 +44,19 @@ export const DOC_SECTIONS = [
 ];
 
 /**
+ * 组件总览：独立站内路由（`#components`），不占 12 个原有板块的序号与顺序。
+ * 侧栏「组件资产」分组的首项由 DocsLayout 注入，其余板块元数据保持原样。
+ *
+ * @typedef {Object} DocExtraRoute
+ * @property {string} id Hash 路由标识
+ * @property {string} label 页面与侧栏文案
+ * @property {import('react').ComponentType<any>} icon 侧栏图标
+ */
+
+/** @type {DocExtraRoute} */
+export const COMPONENTS_ROUTE = { id: 'components', label: '组件总览', icon: LayoutGrid };
+
+/**
  * 生成板块标题 `"NN. 名称"`，供各板块 h1 与搜索索引共用，避免出现与 DOC_SECTIONS 不一致的旧标题。
  *
  * @param {string} id 板块 id（对应 DOC_SECTIONS）
@@ -72,11 +86,12 @@ export const DEFAULT_ROUTE_ID = 'home';
 const KNOWN_ROUTE_IDS = new Set([
   ...SITE_ROUTES.map((route) => route.id),
   ...DOC_SECTIONS.map((section) => section.id),
+  COMPONENTS_ROUTE.id,
 ]);
 
 /**
  * @param {string} id Hash 路由标识
- * @returns {boolean} 是否为可路由入口（2 个站点入口 + 12 个文档板块）
+ * @returns {boolean} 是否为可路由入口（2 个站点入口 + 12 个文档板块 + 组件总览）
  */
 export function isKnownRoute(id) {
   return KNOWN_ROUTE_IDS.has(id);
@@ -102,7 +117,7 @@ export function isKnownHash(rawHash = typeof window === 'undefined' ? '' : windo
 }
 
 /**
- * 路由标签：文档板块取侧栏 label，站点入口取 SITE_ROUTES。
+ * 路由标签：文档板块取侧栏 label，站点入口取 SITE_ROUTES，组件总览取 COMPONENTS_ROUTE。
  *
  * @param {string} id Hash 路由标识
  * @returns {string} 未知 id 返回空字符串
@@ -110,5 +125,6 @@ export function isKnownHash(rawHash = typeof window === 'undefined' ? '' : windo
 export function getRouteLabel(id) {
   const section = DOC_SECTIONS.find((entry) => entry.id === id);
   if (section) return section.label;
+  if (id === COMPONENTS_ROUTE.id) return COMPONENTS_ROUTE.label;
   return SITE_ROUTES.find((route) => route.id === id)?.label ?? '';
 }

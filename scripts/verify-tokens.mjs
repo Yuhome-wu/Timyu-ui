@@ -88,6 +88,7 @@ export const CONSUMER_STYLE_FILES = [
   'src/playground/ComponentPreviewBox.jsx',
   'src/playground/DocSearch.jsx',
   'src/playground/sections/PrinciplesSection.jsx',
+  'src/playground/sections/ComponentsSection.jsx',
   'src/playground/sections/HomeSection.jsx',
   'src/playground/sections/LabSection.jsx',
   'src/playground/PaletteSculpture.jsx',

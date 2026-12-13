@@ -11,13 +11,14 @@ import {
 } from '@/design-system/fixtures/docsSearch.fixtures.js';
 import { CASE_SHOWCASE_LIST } from '@/design-system/fixtures/template.fixtures.js';
 import usePrefersReducedMotion from '@/lib/usePrefersReducedMotion';
-import { DOC_SECTIONS } from './docSections.js';
+import { DOC_SECTIONS, COMPONENTS_ROUTE } from './docSections.js';
 
 const SECTION_ICONS = new Map([
   ...DOC_SECTIONS.map((section) => [section.id, section.icon]),
   // 站点入口不在 DOC_SECTIONS 里，图标在此补齐，避免搜索结果出现空图标槽。
   ['home', Home],
   ['lab', FlaskConical],
+  [COMPONENTS_ROUTE.id, COMPONENTS_ROUTE.icon],
 ]);
 const ENGLISH_NAME_RE = /^[\x20-\x7e]+$/;
 
