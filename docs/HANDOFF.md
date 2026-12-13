@@ -2,9 +2,9 @@
 
 ## 当前完成情况 · 2026-12-13
 
-**Phase 03 技术验收完成，联合视觉复核有条件通过，待用户评审，未发布。** [4 项待处理发现](#phase-03-visual)包含两处对比度问题、标题焦点样式和参数列宽。Phase 00 审计已完成，Phase 01 导航已集成，Phase 02 首页已获用户验收。Phase 04–06 尚未启动。
+**Phase 03 技术验收与联合视觉复核均已通过，待用户评审，未发布。** [4 项返工与复验结果](#phase-03-visual)已记录。Phase 00 审计已完成，Phase 01 导航已集成，Phase 02 首页已获用户验收。Phase 04–06 尚未启动。
 
-[组件总览](phase-03/catalog.jpg) · [详情](phase-03/detail.jpg) · [手机总览](phase-03/catalog-mobile.jpg) · [暗色筛选](phase-03/filtered-dark.jpg) · [暗色手机详情](phase-03/detail-mobile.jpg)
+[组件总览](phase-03/catalog.jpg) · [详情](phase-03/detail.jpg) · [手机总览](phase-03/catalog-mobile.jpg) · [暗色筛选](phase-03/filtered-dark.jpg) · [暗色手机详情](phase-03/detail-mobile.jpg) · [暗色别名](phase-03/alias-dark.jpg)
 
 [桌面浅色](phase-02/desktop.jpg) · [桌面深色](phase-02/dark.jpg) · [手机浅色](phase-02/mobile.jpg) · [手机深色](phase-02/mobile-dark.jpg) · [逐项验收与返工记录](#phase-02-review)
 
@@ -16,7 +16,7 @@
 | 本地站点结构 | 首页、设计系统、实验室、作品四区可互相跳转。搜索移到顶栏，保留 Ctrl/Cmd + K。仅文档常驻灵动岛，折叠选择刷新后保留，窄屏通过抽屉导航 | `a0b684f` · `476b9a4` |
 | 本地交互 | 顶栏复用 JellyDock 的悬停放大、回弹与邻项轻推，原生链接命中区固定。移动菜单保持静态，减少动态偏好即时生效 | `5717fe8` · `#motion/JellyDock` |
 | 本地首页 | 品牌首屏与双入口、四色叠片及独立 CSS 复制、仪表盘大图与成品、三个关联组件、三条真实更新、GitHub 和回顶操作均已接通 | `2e0bfce` · `/` |
-| 本地组件文档 | 总览可按名称、别名、分类查找。原 12 个板块可访问，20 组示例的旧地址直接打开独立详情。返回总览保留筛选 | `bd72537` · `#components` · `#patterns/SearchableSelect` |
+| 本地组件文档 | 总览可按名称、别名、分类查找。原 12 个板块可访问，20 组示例的旧地址直接打开独立详情。返回总览保留筛选 | `bd72537` → `4ef1110` · `#components` · `#patterns/SearchableSelect` |
 | 本地实验与作品 | 已有动态背景和动态图标两个工坊，作品页可查看独立数据仪表盘 | `#lab` · `#templates` |
 
 ### 已经验证到哪一步
@@ -37,7 +37,7 @@
 
 ## 接手与复核
 
-- 工作分支为 `integration/timyu-studio`。先运行 `git status -sb` 和 `git log -5 --oneline`。用 `git diff cfefa20..bd72537 --stat` 查看相对线上基线的累计改动，用 `git diff 2501a60..bd72537 --stat` 单看组件文档。文档提交与页面代码提交分开核对。
+- 工作分支为 `integration/timyu-studio`。先运行 `git status -sb` 和 `git log -5 --oneline`。用 `git diff cfefa20..4ef1110 --stat` 查看相对线上基线的累计改动，用 `git diff 2501a60..4ef1110 --stat` 单看组件文档。文档提交与页面代码提交分开核对。
 - 真实仓库为 `my-design-system`。相邻的 `1ui-TimYu/2026.12.7` 属于冻结参考案例，勿在该目录开发。保留 `public/cases/2026.12.7/`、备份、已有作品与用户改动。
 - 从 Phase 03 起，项目默认派遣 **AGY（Antigravity）与 Pi**，使用各自配置的默认模型。负责人负责设计、委派、文档、审查、返工、整合与最终验收。两位执行者按文件边界实现代码，AGY 也可协助视觉复核。负责人用 Chrome DevTools MCP 独立验证。问题退回原执行者，复测后再标记完成。每完成一步简要汇报。旧阶段保留当时实际执行者。
 - 文档兼容 `/playground`。独立仪表盘位于 `/cases/2026.12.7/index.html`。仓库早期 V1.0 文件提及单主题、10 个板块与根路由仪表盘，验收按现行实现覆盖浅深主题与全部入口。
@@ -53,22 +53,22 @@
 
 ## Phase 03 · 组件文档
 
-**2026-12-13 · 页面代码 `bd72537`，已本地集成。** AGY 在开发时额度耗尽，两个 Pi 会话分别实现目录路由与详情。额度恢复后，AGY 独立审阅本页所列的 5 张截图，负责人用 Chrome DevTools MCP 复验交互与计算样式。
+**2026-12-13 · 组件文档 `bd72537`，视觉修正 `4ef1110`。** 初版由两个 Pi 会话实现。AGY 额度恢复后参与首轮视觉审查。本次 Pi 修复两项对比度问题，AGY 修正焦点和参数列宽，并对照新旧截图。负责人通过 Chrome DevTools MCP 独立实测。
 
 <a id="phase-03-visual"></a>
 
-### 联合视觉复核 · 有条件通过
+### 联合视觉复核 · 4 项通过
 
-未发现 P0 或 P1 阻断项。以下 4 项均为复核发现，尚未修改界面。AGY 提出标题和参数两项，负责人补充了两项对比度实测。
+AGY 已查看 6 张返工后截图并对照旧版。复用 ComponentsSection、SearchableSelect、ComponentPreviewBox，保留路由焦点与窄屏单列。未新增组件或全局令牌。
 
-| 级别 | 复现位置与影响 | 修复方向与复验标准 |
+| 原级别 | 首轮发现 | 修正与复验结果 |
 | --- | --- | --- |
-| P2 | [总览第 338 行](../src/playground/sections/ComponentsSection.jsx#L338)与[选择框第 171 行](../src/design-system/patterns/SearchableSelect.jsx#L171)。深色下搜索 `btn` 的别名提示和空选择框的占位文字复用 `--ds-text-placeholder`，在卡片表面均为 3.87∶1，细小文字偏暗 | 优先局部使用 `--ds-text-muted`，在浅深主题和悬停时复测，普通文字目标至少 4.5∶1 |
-| P2 | [选择框第 191 行](../src/design-system/patterns/SearchableSelect.jsx#L191)。浅色展开箭头沿用 `--ds-icon-muted`，相对实际输入框底色为 2.57∶1，难以辨识可展开操作。深色为 3.87∶1。该共享组件在本轮重构前已有此样式 | 使用对比度更高的现有图标或文字令牌，复验展开与收起状态，图标目标至少 3∶1 |
-| P3 | [总览第 155 行](../src/playground/sections/ComponentsSection.jsx#L155)与[详情第 283 行](../src/playground/ComponentPreviewBox.jsx#L283)。用键盘在总览与详情之间跳转时，标题分别呈现默认直角灰框和圆角蓝框。鼠标点击后两页标题均获得焦点且不显示外框 | 保留路由焦点和键盘可见性，统一使用详情页的 `--ds-border-focus` 和 `--ds-radius-item`。避免直接隐藏焦点 |
-| P3 | [参数布局第 31 行](../src/playground/ComponentPreviewBox.jsx#L31)。1340 宽的 SearchableSelect 详情中，三列实测为 144、192、604 像素。前两列受宽度上限限制，两处名称及一处类型换行，描述列仍有余量 | 宽屏按可用空间调配列宽，兼测长参数和长描述。保留 320 宽时的单列堆叠 |
+| P2 | [别名提示](../src/playground/sections/ComponentsSection.jsx#L338)与[选择框占位文字](../src/design-system/patterns/SearchableSelect.jsx#L171)暗色下原为 3.87∶1 | 局部使用 `--ds-text-muted` 后浅色 5.53∶1、深色 7.30∶1。别名提示悬停时分别为 5.03∶1、5.81∶1 |
+| P2 | [选择框箭头](../src/design-system/patterns/SearchableSelect.jsx#L191)浅色下原为 2.57∶1 | 复用 `--ds-text-muted`，相对输入框底色，展开和收起均为浅色 5.53∶1、深色 7.30∶1 |
+| P3 | [总览标题](../src/playground/sections/ComponentsSection.jsx#L155)和[详情标题](../src/playground/ComponentPreviewBox.jsx#L283)焦点框不同 | 复用 `--ds-border-focus` 和 `--ds-radius-item`。键盘进入时两页均有圆角焦点环，鼠标点击后标题获得焦点且不显示外框 |
+| P3 | [参数表](../src/playground/ComponentPreviewBox.jsx#L31)前两列宽度上限使名称与类型换行 | 宽屏改用比例列，1340 宽下 SearchableSelect 三列由 144 / 192 / 604 调整到约 221 / 276 / 442 像素，三行参数均单行。320 宽保留单列，连续浏览的半栏说明也未溢出 |
 
-复核时，检索 `jelly` 返回两组结果。320 宽的详情页没有页面级横向溢出。无匹配提示、Esc 收起、预览与代码切换、Ctrl + K 打开搜索及关闭回焦均正常。本轮检查限于截图和浏览器模拟，未做实体手机或外部读屏器测试。
+复验涵盖 20 组详情和 15 个页面的桌面与窄屏布局、选择框展开、无结果、Esc 回焦和键盘选择。连续浏览下的 6 个组合组件在 4 种宽度展开说明后，未见参数文字横向溢出。61 项测试、令牌校验和构建通过，冻结仪表盘前后截图一致。未使用实体手机或外部读屏器。
 
 ### 交付与取舍
 
