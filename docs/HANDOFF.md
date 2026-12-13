@@ -1,8 +1,10 @@
 # TimYu'ui 项目交接与验收
 
-## 当前完成情况 · 2026-12-13
+## 当前完成情况 · 2026-12-14
 
-**Phase 05 和 Phase 06 本地验收通过，待用户复核，未发布。** Phase 00 审计完成，01 导航已集成，02 首页、03 组件文档和 04 实验室均获用户确认。最新本地代码 `56a50d4`，远端 `main` 仍为 `cfefa20`。
+**全站提示精简与 Phase 05–06 已通过本地技术验收，待用户复核，未发布。** Phase 00 审计完成，01 导航已集成，02 首页、03 组件文档和 04 实验室均获用户确认。最新本地代码 `81c8b95`，上次核对的远端 `main` 为 `cfefa20`。
+
+[精简前](copy-review/before-MagicCard.jpg) · [精简后](copy-review/after-MagicCard.jpg) · [手机详情](copy-review/mobile-SearchableSelect.jpg) · [设计概览](copy-review/after-principles.jpg) · [实验室](copy-review/lab.jpg) · [色样弹窗](copy-review/palette.jpg) · [图标工坊](copy-review/after-morphicons.jpg) · [复核结果](#copy-review)
 
 [作品索引](phase-05/works.jpg) · [暗色](phase-05/works-dark.jpg) · [手机索引](phase-05/works-mobile.jpg) · [仪表盘复盘](phase-05/dashboard.jpg) · [手机复盘](phase-05/dashboard-mobile.jpg) · [晶球暂停](phase-05/crystal-paused.jpg) · [手机晶球](phase-05/crystal-mobile.jpg) · [资产筛选](CASE-REVIEW.md) · [全局验收](#phase-06)
 
@@ -23,12 +25,14 @@
 | 本地组件文档 | 总览可按名称、别名、分类查找。原 12 个板块可访问，20 组示例的旧地址直接打开独立详情。返回总览保留筛选 | `bd72537` → `4ef1110` · `#components` · `#patterns/SearchableSelect` |
 | 本地实验与收藏 | 可收藏两间工坊和四种配色，预览渐变、复制 CSS。两工坊统一了播放、重置、参数收放、页内全屏、JSX 与 JSON 导出 | `9fdd194` · `#lab` · `#backgrounds` · `#morphicons` |
 | 本地作品 | 两件作品可由搜索直达复盘、成品与资产去向。晶球按需启动，仪表盘有原图与五个关联链接 | `94bc944` · `#templates` |
+| 文案精简 | 清理重复提示和维护说明，保留参数、键盘操作和异常反馈，补充后续文案规则 | `81c8b95` · [界面提示](../DESIGN.md) |
 | 本地全站回归 | 解决存储被拒时整站白屏的问题，复核主题、导航、组件、搜索、实验和作品，完成本地生产包验收 | `56a50d4` · 发布待授权 |
 
 ### 已经验证到哪一步
 
 | 复验范围 | 最近一次对应阶段的记录 |
 | --- | --- |
+| 全站提示 | 20 组详情四个说明区正文精简约 57%，57 行参数名称保留。85 项测试通过。见[文案复核](#copy-review) |
 | Phase 05–06 | 85 项测试、两种视口各 17 个页面与 20 个组件详情、8 种尺寸下 48 组布局检查通过。详见[回归结果](#phase-06) |
 | Phase 04 实验室 | 72 项测试通过。两个端各 15 个页面、实验室三页五种尺寸、动态偏好切换、配置与收藏异常路径均已复核。冻结截图和 14 个静态文件一致 |
 | Phase 03 组件文档 | 61 项自动化测试通过。桌面和手机各测 15 个页面及 20 个详情，20 组预览和代码均可切换。完整记录见下方 Phase 03 |
@@ -39,17 +43,43 @@
 
 ### 待确认与下一步
 
-1. **用户复核本地站。** 从 `#templates` 打开两件作品，按 W1–W5 检查复盘内容、晶球体验和资产判断。遇到问题记录入口、主题、窗口大小和触发步骤，返工后重验相关路径。
+1. **用户复核本地站。** 先看 `#lab` 和 `#motion/MagicCard` 的信息量，再从 `#templates` 打开两件作品，按 W1–W5 检查复盘内容、晶球体验和资产判断。遇到问题记录入口、主题、窗口大小和触发步骤，返工后重验相关路径。
 2. **保留当前分支。** 用户明确要求先留本地，等看完再发布。此前各阶段的确认不代表本轮发布授权。
 3. **收到明确发布指令后**，重新核查工作区、远端与全部待发布差异。复跑门禁，确认能够快进后只推送 `main`，跟进 Pages 构建与部署。核对生产站资源和关键路径，再更新本页状态。
 
 ## 接手与复核
 
-- 工作分支为 `integration/timyu-studio`。先运行 `git status -sb` 和 `git log -5 --oneline`。用 `git diff cfefa20..56a50d4 --stat` 查看相对上次发布基线的累计改动，用 `git diff 45326f4..56a50d4 --stat` 单看作品和全站修复。文档提交与页面代码提交分开核对。
+- 工作分支为 `integration/timyu-studio`。先运行 `git status -sb` 和 `git log -5 --oneline`。用 `git diff cfefa20..81c8b95 --stat` 查看相对上次发布基线的累计改动，用 `git diff 45326f4..56a50d4 --stat` 单看作品和全站修复。文档提交与页面代码提交分开核对。
 - 真实仓库为 `my-design-system`。相邻的 `1ui-TimYu/2026.12.7` 属于冻结参考案例，勿在该目录开发。保留 `public/cases/2026.12.7/`、备份、已有作品与用户改动。
 - 从 Phase 03 起，项目默认派遣 **AGY（Antigravity）与 Pi**，使用各自配置的默认模型。负责人负责设计、委派、文档、审查、返工、整合与最终验收。执行者按文件边界实现代码，AGY 也可协助视觉复核。负责人用 Chrome DevTools MCP 独立验证。问题退回原执行者，复测后再标记完成。每完成一步简要汇报。本次 Phase 05–06 按用户指定增加 Qoder，旧阶段保留当时实际执行者。
 - 文档兼容 `/playground`。独立仪表盘位于 `/cases/2026.12.7/index.html`。仓库早期 V1.0 文件提及单主题、10 个板块与根路由仪表盘，验收按现行实现覆盖浅深主题与全部入口。
 - 常用命令为 `npm run dev`（默认 5174），验收环境用 `node node_modules/vite/bin/vite.js --port 5173 --host 127.0.0.1`。启动前先查已有服务。
+
+<a id="copy-review"></a>
+
+## 2026-12-14 · 全站提示与说明复核
+
+**基线 `dd43619`，本地代码 `81c8b95`。** 两个 AGY 会话分别实现站点和组件文档的修改，负责人逐项审查、退回重写并用 Chrome DevTools MCP 复验。此次未发布。后续按[设计规范 §2.3](../DESIGN.md)区分操作提示、技术文档和维护注释。
+
+- 概览与作品页去掉复述标题的引导语。实验室默认展示色样、名称和操作，放大后可查来源、色值、CSS 与令牌。正常保存范围只在「我的收藏」显示，异常仍在当前视图提示。
+- 工坊去掉重复图标名称、渲染方式与原始配置串。保留不易发现的操作、暂停与减少动态状态。组件示例用中文显示选中的导航名，图表继续标注演示数据。通知和列表改用日常示例，维护细节留在源码注释中。
+- 20 组组件详情的「适用与用法、使用边界、交互状态、无障碍与键盘」正文合计从 **4,993 减至 2,134 个非空白字符**，减少约 57%。同一桌面视口统计实际可见正文，计入英文与标点，排除标题、摘要、参数表和代码。逐组核对 57 行参数名称一致。
+- 放弃统一缩小字号、隐藏所有说明和用工具提示收纳维护备注的方案。保留组件选用依据、键盘帮助与错误恢复入口，不引入公共组件或令牌。
+
+| 组件与复用 | 元素 → 令牌 |
+| --- | --- |
+| 复用 PrinciplesSection、ComponentsSection、TemplatesSection 与 CasePreviewDialog | 标题 → `--ds-font-metric`、`--ds-font-large`。说明 → `--ds-font-body`、`--ds-text-muted` |
+| 复用 LabSection、Dialog、StudioHeading、StudioToolbar | 色样信息区 → `--ds-space-3`、`--ds-font-heading`。画布状态 → `--ds-font-xs`、`--ds-radius-pill` |
+| 复用 ComponentPreviewBox、FloatingSidebar、SearchableSelect、EChartCard 和 CursorFeedbackToast | 详情说明 → `--ds-font-menu`、`--ds-text-subtle`。键盘焦点 → `--ds-border-focus` |
+
+| 状态 | 复核结果 |
+| --- | --- |
+| default / hover | 四个色样均可预览、复制、收藏。悬停仍有放大提示，图标工坊主画面保留来源与目标 |
+| focus-visible | 实测方向键、Home / End、翻面、选择回填和 Esc 回焦。原图切换仍有可读的选中态 |
+| disabled / loading | 禁用示例有 10 个禁用控件。选择加载示例显示 4 个骨架占位，未修改异步流程 |
+| empty / error | 空收藏仍可返回全部探索。模拟存储写入失败和剪贴板拒绝，保留临时收藏提示与手动复制入口 |
+
+令牌校验、生产构建、85 项自动化测试和差异检查通过。桌面和手机模拟各测试 17 个页面及 20 组详情预览与代码切换，未见页面横向溢出或控制台错误。冻结案例 14 个静态文件、1340 × 1200 截图与基线一致，运行时 46 项变量和 4 项样式通过。当前本地构建主脚本 `index-WL88H6w4.js`、样式 `index-r_xwYYNO.css`。主包 gzip 约 996 KB，仍有体积提示。未使用实体手机或外部读屏器。
 
 ## Phase 05 · 作品与沉淀
 
