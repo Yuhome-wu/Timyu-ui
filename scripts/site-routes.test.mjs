@@ -25,18 +25,12 @@ import {
   filterDocSearchItems,
   getDocTarget,
 } from '../src/design-system/fixtures/docsSearch.fixtures.js';
+import { CASE_SHOWCASE_DATA } from '../src/design-system/fixtures/caseShowcase.fixtures.js';
 
 const SITE_IDS = SITE_ROUTES.map((route) => route.id);
 
-/** 与 CASE_SHOWCASE_LIST 同构的案例数据（不引入 PNG 资源）。 */
-const CASES = [
-  {
-    id: '2026.12.7',
-    title: '数据仪表盘（简体中文高保真复现）',
-    status: '已验收 · 冻结基线',
-    tags: ['Light Canonical', 'MagicCard'],
-  },
-];
+/** 案例直接用真实数据（纯数据模块，不引入封面资源）。 */
+const CASES = CASE_SHOWCASE_DATA;
 
 const ITEMS = buildDocSearchGroups({ sections: DOC_SECTIONS, cases: CASES }).flatMap(
   (group) => group.items

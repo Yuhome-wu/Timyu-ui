@@ -16,27 +16,13 @@ import {
   scoreDocSearchEntry,
 } from '../src/design-system/fixtures/docsSearch.fixtures.js';
 import { DOC_SECTIONS } from '../src/playground/docSections.js';
+import { CASE_SHOWCASE_DATA } from '../src/design-system/fixtures/caseShowcase.fixtures.js';
 
 /** 板块元数据直接取自 docSections.js，避免标题改名后测试与实现脱节。 */
 const SECTIONS = DOC_SECTIONS.map(({ id, index, label }) => ({ id, index, label }));
 
-/** 与 CASE_SHOWCASE_LIST 同构的案例数据（不引入 PNG 资源）。 */
-const CASES = [
-  {
-    id: '2026.12.7',
-    title: '数据仪表盘（简体中文高保真复现）',
-    status: '已验收 · 冻结基线',
-    tags: [
-      'Light Canonical',
-      'MagicCard',
-      'BorderBeam',
-      'SearchableSelect',
-      'CommandCombobox',
-      'ECharts SVG',
-      'CursorFeedbackToast',
-    ],
-  },
-];
+/** 案例直接用真实数据（纯数据模块，不引入封面资源）。 */
+const CASES = CASE_SHOWCASE_DATA;
 
 const GROUPS = buildDocSearchGroups({ sections: SECTIONS, targets: DOC_SEARCH_TARGETS, cases: CASES });
 const ITEMS = GROUPS.flatMap((group) => group.items);

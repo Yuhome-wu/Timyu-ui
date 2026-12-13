@@ -12,7 +12,8 @@
  * @property {string} meta 英文组件名 / 补充说明
  * @property {string[]} [keywords] 组件别名（中文俗称、缩写、相关英文）
  *
- * 注意：参考案例不写在这里，由 DocSearch 直接读取 CASE_SHOWCASE_LIST 生成。
+ * 注意：参考案例不写在这里，由 DocSearch 直接读取 CASE_SHOWCASE_LIST 生成；
+ * 案例条目的 target 就是作品 id（进入 `#templates/<id>` 单件复盘），别名按作品各自声明。
  */
 
 /** @type {DocSearchTarget[]} */
@@ -335,7 +336,7 @@ export const DOC_SEARCH_SECTION_TRAITS = {
   motion: { category: '工坊与案例' },
   backgrounds: { category: '工坊与案例' },
   morphicons: { category: '工坊与案例' },
-  templates: { category: '参考案例' },
+  templates: { category: '站点' },
 };
 
 /** 空输入展示的精选入口 id（顺序即展示顺序），其余条目只在输入后检索。 */
@@ -447,16 +448,20 @@ export function scoreDocSearchEntry(_value, search, keywords) {
   return best;
 }
 
+/** 所有作品共用的搜索别名；作品专属别名写在 caseShowcase.fixtures.js 的 aliases 里。 */
+const CASE_COMMON_ALIASES = ['参考案例', '案例', 'cases'];
+
 /**
  * 组装搜索分组。`sections` 只需 `{ id, index, label, group?, keywords? }`，`cases` 只需
- * `{ id, title, status, tags }`；案例不索引目录路径或启动命令。
+ * `{ id, title, kind, aliases, tags }`；案例不索引目录路径或启动命令。
+ * 每个案例的 target 是它自己的 id，所以两件作品不会共用同一个落点。
  * 每条 item 额外带 `category`（行右侧的简短语义分类，也是唯一的分类信息）；
  * 分组额外带 `title`（不含编号），供面板标题使用。
  *
  * @param {Object} [options]
  * @param {Array<{ id: string, index: string, label: string, group?: string, keywords?: string[] }>} [options.sections]
  * @param {DocSearchTarget[]} [options.targets]
- * @param {Array<{ id: string, title: string, status?: string, tags?: string[] }>} [options.cases]
+ * @param {Array<{ id: string, title: string, kind?: string, aliases?: string[], tags?: string[] }>} [options.cases]
  * @param {DocSearchSiteTarget[]} [options.sites] 站点入口（首页 / 实验室 / 实验室直达项）
  * @returns {Array<{ heading: string, title: string, items: Array<{ id: string, section: string, target: string, label: string, meta: string, category: string, keywords: string[] }> }>}
  */
@@ -484,18 +489,19 @@ export function buildDocSearchGroups({
     };
   });
 
-  // 参考案例直接来自 CASE_SHOWCASE_LIST；英文名显式声明，tags 仅作低优先级补充。
+  // 参考案例直接来自 CASE_SHOWCASE_LIST；专属别名写在作品数据里，这里只补所有作品共用的叫法，
+  // tags 仅作低优先级补充。
   const caseItems = cases.map((item) => ({
     id: `case-${item.id}`,
     section: 'templates',
-    target: '',
+    target: item.id,
     label: item.title,
-    meta: [item.id, item.status, '参考案例'].filter(Boolean).join(' · '),
-    category: '参考案例',
+    meta: [item.id, item.kind].filter(Boolean).join(' · '),
+    category: item.kind ?? '参考案例',
     keywords: buildDocSearchKeywords({
       id: item.id,
       label: item.title,
-      aliases: ['Dashboard', 'dashboard', '仪表盘', '参考案例', '案例', 'cases'],
+      aliases: [...(item.aliases ?? []), ...CASE_COMMON_ALIASES],
       tags: item.tags ?? [],
     }),
   }));

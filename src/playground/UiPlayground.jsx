@@ -8,6 +8,7 @@ import DocsLayout from './DocsLayout.jsx';
 import DocSearch from './DocSearch.jsx';
 import { DEFAULT_ROUTE_ID, getRouteLabel, isKnownHash, isKnownRoute, readRouteFromHash } from './docSections.js';
 import { getDocTarget } from '../design-system/fixtures/docsSearch.fixtures.js';
+import { getCaseShowcaseData } from '../design-system/fixtures/caseShowcase.fixtures.js';
 import HomeSection from './sections/HomeSection.jsx';
 import LabSection from './sections/LabSection.jsx';
 import PrinciplesSection from './sections/PrinciplesSection.jsx';
@@ -36,7 +37,9 @@ export default function UiPlayground() {
   const { section, target } = route;
   // 只有搜索索引里真实存在的「板块 + 示例」组合才算独立详情；未知与跨组目标一律回落连续浏览。
   const detailEntry = getDocTarget(section, target);
-  const detailId = detailEntry ? detailEntry.target : '';
+  // 作品页的 target 是作品 id：空或未知 id 一律回落到列表，由 TemplatesSection 自己判定。
+  const caseEntry = section === 'templates' ? getCaseShowcaseData(target) : null;
+  const detailId = detailEntry ? detailEntry.target : caseEntry?.id ?? '';
 
   // 搜索入口统一记录触发点，关闭时把焦点还给它（DocsLayout 负责渲染按钮）。
   // 已打开时直接忽略重复触发，保证 Ctrl/Cmd+K 连按不会把触发点覆盖成弹层输入框。
@@ -88,10 +91,11 @@ export default function UiPlayground() {
 
   useEffect(() => {
     const label = getRouteLabel(section);
-    const detailTitle = detailEntry ? `${detailEntry.label} · ${label}` : label;
+    const detailName = detailEntry ? detailEntry.label : caseEntry?.title;
+    const detailTitle = detailName ? `${detailName} · ${label}` : label;
     document.title =
       !label || section === DEFAULT_ROUTE_ID ? "TimYu'ui" : `${detailTitle} · TimYu'ui`;
-  }, [section, detailEntry]);
+  }, [section, detailEntry, caseEntry]);
 
   // 切换板块后把焦点交给标题；独立详情滚动到页面顶部，让返回入口与概览导航在位；
   // 连续浏览页内的子目标仍定位到对应示例卡标题。普通切换不做平滑滚动。
@@ -171,7 +175,7 @@ export default function UiPlayground() {
       case 'morphicons':
         return <MorphIconStudioSection />;
       case 'templates':
-        return <TemplatesSection onNavigate={navigateToSection} />;
+        return <TemplatesSection target={target} onNavigate={navigateToSection} />;
       default:
         return <HomeSection onNavigate={navigateToSection} />;
     }

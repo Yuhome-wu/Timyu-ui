@@ -40,7 +40,7 @@ export const DOC_SECTIONS = [
   { id: 'motion', group: '专项工坊', index: '09', label: '交互与动画', icon: Sparkles, keywords: ['动效', '动画'] },
   { id: 'backgrounds', group: '专项工坊', index: '10', label: 'Background Studio', icon: Wand2, keywords: ['动态背景', '背景', '画布'] },
   { id: 'morphicons', group: '专项工坊', index: '11', label: 'MorphIcon Studio', icon: Shapes, keywords: ['动态图标', '图标变形', '图标动画'] },
-  { id: 'templates', group: '专项工坊', index: '12', label: '参考案例', icon: BookOpen, keywords: ['作品', '案例'] },
+  { id: 'templates', group: '站点', index: '12', label: '作品', icon: BookOpen, keywords: ['参考案例', '案例'] },
 ];
 
 /**

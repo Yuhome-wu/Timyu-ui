@@ -93,6 +93,7 @@ export const CONSUMER_STYLE_FILES = [
   'src/playground/sections/HomeSection.jsx',
   'src/playground/sections/LabSection.jsx',
   'src/playground/PaletteSculpture.jsx',
+  'src/playground/CrystalStage.jsx',
   'src/playground/sections/TemplatesSection.jsx',
   'src/playground/sections/TypographySection.jsx',
   'src/playground/sections/PrimitivesSection.jsx',
