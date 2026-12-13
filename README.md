@@ -1,6 +1,6 @@
-# TimYu'ui V1.2 — 个人通用前端模板
+# TimYu'ui — 个人设计系统与前端交互实验室
 
-默认浅色，可切换深色。12 个板块，20 组可运行示例。Ctrl/Cmd + K 搜索板块、组件与案例。复制示例需沿用本项目依赖和 @ 指向 src 的别名。
+首页展示可交互的渐变色样和精选作品。进入设计系统查阅规范与组件，进入实验室调试背景和图标。顶部搜索或 Ctrl/Cmd + K 可以直达页面、组件与案例。默认浅色，可切换深色。复制示例需沿用本项目依赖和 `@` 指向 `src` 的别名。
 
 - **技术栈**：React 19 + Vite 6 + Tailwind CSS v4 + Shadcn UI + Magic UI + Motion + Iconify + ECharts (SVG)
 - **自托管字体**：本地 `src/assets/fonts/maple-medium.woff2` + `Inter` / `Noto Sans SC` 回退 + `tabular-nums`
@@ -9,7 +9,7 @@
   - `src/design-system/primitives/`：Shadcn UI + Magic UI + Iconify 统一出口
   - `src/design-system/patterns/`：零业务文案耦合的通用组合组件
   - `src/design-system/fixtures/`：独立演示数据与文档搜索索引
-  - `src/playground/`：文档站（12 个板块，Hash 路由，支持 `#<板块>/<docId>` 子目标深链接）
+  - `src/playground/`：全站导航与 Hash 路由，保留原有 12 个板块及 20 组示例的深链接
 - **工程门禁**：`DESIGN.md`、`AGENTS.md` 与 `npm run verify:tokens`
 
 ## 快速开始
@@ -28,10 +28,16 @@ node scripts/verify-tokens.mjs --runtime <runtime.json>
 node scripts/verify-tokens.test.mjs   # 校验脚本自身的聚焦测试
 ```
 
-## 真实入口
+## 页面入口
 
-- 文档站首页：`/`（Hash 路由，例如 `#patterns/SearchableSelect`）
-- 参考案例静态页：`public/cases/2026.12.7/index.html`
+| 页面 | 站内地址 |
+| --- | --- |
+| 首页 | `/` 或 `#home` |
+| 设计系统 | `#principles`，示例直达 `#patterns/SearchableSelect` |
+| 实验室 | `#lab`，工坊直达 `#backgrounds` 和 `#morphicons` |
+| 作品 | `#templates`，独立仪表盘位于 `./cases/2026.12.7/index.html` |
+
+在首页点击色片，或聚焦后按 Enter、空格轮换配色。桌面版设计系统可手动收起侧栏，浏览器会记住选择。窄屏通过顶部菜单切换页面。
 
 ## 优先级红线
 
