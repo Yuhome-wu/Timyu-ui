@@ -4,11 +4,11 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
 } from 'motion/react';
-import { getSectionTitle } from '../docSections.js';
+import usePrefersReducedMotion from '@/lib/usePrefersReducedMotion';
+import { Pause, PanelRightClose, PanelRightOpen, Play, RotateCcw } from 'lucide-react';
 import MorphIconExamples from './MorphIconExamples.jsx';
 import { icons as LUCIDE_ICONS } from 'lucide';
 import { preloadRegion } from 'morphicons/dom';
@@ -20,6 +20,26 @@ import {
   PopoverTrigger,
 } from '../../design-system/primitives/index.js';
 import { dsFeedbackToast } from '../../design-system/patterns/CursorFeedbackToast.jsx';
+import {
+  MORPH_SPEED_OPTIONS,
+  MORPH_SPRINGS,
+  MORPH_STROKE_OPTIONS,
+  MORPH_STUDIO_DEFAULTS,
+  toConfigJson,
+} from '../../design-system/fixtures/studio.fixtures.js';
+import {
+  STUDIO_FOCUS_CLASS,
+  StudioButton,
+  StudioCard,
+  StudioExport,
+  StudioFrame,
+  StudioFullscreenButton,
+  StudioHeading,
+  StudioSegmented,
+  StudioToolbar,
+  useDocumentHidden,
+  useStudioFullscreen,
+} from '../StudioFrame.jsx';
 
 const toKebab = (name) =>
   name
@@ -219,32 +239,17 @@ function buildCategoryList(iconPool) {
 const OUTLINE_CATEGORIES = buildCategoryList(OUTLINE_ICONS);
 const FILL_CATEGORIES = buildCategoryList(FILL_ICONS);
 
-// Showcase queue mixing Outline (Lucide) & Fill (Heroicons Solid) for live stroke <-> fill region morphs
-const DEFAULT_SET = [
-  'outline:Moon',
-  'fill:moon',
-  'outline:Sun',
-  'fill:play',
-  'outline:Copy',
-  'fill:check-circle',
-  'outline:Heart',
-  'fill:heart',
-].filter((id) => Boolean(ICON_MAP[id]));
-
-const SPRING_CONFIGS = {
-  smooth: { stiffness: 180, damping: 24 },
-  snappy: { stiffness: 360, damping: 28 },
-  bouncy: { stiffness: 320, damping: 16 },
-};
-
-const SPEED_OPTIONS = [
-  { label: '0.25×', factor: 0.25 },
-  { label: '0.5×', factor: 0.5 },
-  { label: '1×', factor: 1 },
-  { label: '2×', factor: 2 },
-];
-
-const STROKE_OPTIONS = [1, 1.5, 2, 2.5];
+const DEFAULT_QUEUE = MORPH_STUDIO_DEFAULTS.queue.filter((id) => Boolean(ICON_MAP[id]));
+const SPRING_OPTIONS = Object.keys(MORPH_SPRINGS).map((name) => ({ id: name, label: name }));
+const SPEED_SEGMENTS = MORPH_SPEED_OPTIONS.map((option) => ({
+  id: option.factor,
+  label: option.label,
+}));
+const STROKE_SEGMENTS = MORPH_STROKE_OPTIONS.map((value) => ({
+  id: value,
+  label: String(value),
+}));
+const DEFAULT_VARIANT = 'outline';
 const WAVE_SPRING = { stiffness: 300, damping: 24, mass: 0.25 };
 
 /** Ultra-fast static SVG renderer supporting both Outline (stroke) & Fill (solid) IconNodes */
@@ -297,22 +302,24 @@ function FilmstripTile({ item, isCurrent, mouseX, reducedMotion, onSelect, onRem
   return (
     <motion.div
       ref={tileRef}
+      data-queue-id={item.id}
       style={{ transform, transformOrigin: 'center bottom' }}
       className="group/tile relative shrink-0"
     >
       <button
         type="button"
-        title={item.name}
+        title={`${item.name} · ${item.library} ${item.variant === 'fill' ? 'solid' : 'outline'}`}
+        aria-label={`${item.name} · ${item.library} ${item.variant === 'fill' ? 'solid' : 'outline'}`}
+        aria-pressed={isCurrent}
         onClick={() => onSelect(item.id)}
-        className="relative grid size-10 place-items-center overflow-hidden rounded-[11px] outline-none transition-all duration-150 cursor-pointer"
+        className={`relative grid size-[var(--ds-space-10)] place-items-center overflow-hidden rounded-[var(--ds-radius-inner)] border transition-colors ${STUDIO_FOCUS_CLASS}`}
         style={{
+          borderColor: isCurrent ? 'var(--ds-border-hover)' : 'var(--ds-border-default)',
           backgroundColor: isCurrent
             ? 'var(--ds-surface-card)'
             : 'color-mix(in srgb, var(--ds-surface-card) 68%, transparent)',
           color: isCurrent ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
-          boxShadow: isCurrent
-            ? '0 8px 20px -6px rgba(24, 24, 27, 0.16), 0 2px 6px -2px rgba(120, 185, 180, 0.22)'
-            : '0 2px 6px -2px rgba(24, 24, 27, 0.06)',
+          boxShadow: isCurrent ? 'var(--ds-shadow-float)' : 'none',
         }}
       >
         <span
@@ -325,27 +332,25 @@ function FilmstripTile({ item, isCurrent, mouseX, reducedMotion, onSelect, onRem
           style={{ backgroundImage: 'var(--ds-gradient-mint-sky)' }}
         />
         <span className="relative z-10">
-          <IconPreviewSvg
-            data={item.data}
-            variant={item.variant}
-            size={16}
-            strokeWidth={1.75}
-          />
+          <IconPreviewSvg data={item.data} variant={item.variant} size={16} strokeWidth={1.75} />
         </span>
       </button>
 
       {canRemove ? (
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
+          onClick={(event) => {
+            event.stopPropagation();
             onRemove(item.id);
           }}
-          aria-label={`移除 ${item.name}`}
-          className="absolute -top-1.5 -right-1.5 z-20 grid size-4 place-items-center rounded-full text-[10px] leading-none opacity-0 shadow-sm transition-opacity duration-150 group-hover/tile:opacity-100 cursor-pointer"
+          aria-label={`移除 ${item.name} · ${item.library} ${item.variant === 'fill' ? 'solid' : 'outline'}`}
+          className={`absolute -top-[var(--ds-space-2)] -right-[var(--ds-space-2)] z-20 grid size-[var(--ds-space-6)] place-items-center rounded-[var(--ds-radius-pill)] border opacity-0 shadow-sm transition-opacity duration-150 group-hover/tile:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 ${STUDIO_FOCUS_CLASS}`}
           style={{
             backgroundColor: 'var(--ds-surface-card)',
+            borderColor: 'var(--ds-border-default)',
             color: 'var(--ds-text-muted)',
+            fontSize: 'var(--ds-font-body)',
+            lineHeight: 1,
           }}
         >
           ×
@@ -370,7 +375,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
       <div
         onPointerLeave={() => setHoveredId(null)}
         onMouseLeave={() => setHoveredId(null)}
-        className="grid grid-cols-8 gap-0.5 py-1 sm:grid-cols-10 lg:grid-cols-[repeat(13,minmax(0,1fr))]"
+        className="grid grid-cols-8 gap-[var(--ds-space-1)] py-[var(--ds-space-1)] sm:grid-cols-10 lg:grid-cols-[repeat(13,minmax(0,1fr))]"
       >
         {visibleIcons.map((item) => {
           const inQueue = queue.includes(item.id);
@@ -381,24 +386,24 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
               key={item.id}
               type="button"
               title={item.name}
+              aria-pressed={isCurrent}
               onPointerEnter={() => setHoveredId(item.id)}
               onMouseEnter={() => setHoveredId(item.id)}
               onClick={() => onSelect(item.id)}
-              className="group/icon relative grid aspect-square place-items-center rounded-[9px] outline-none transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-95 cursor-pointer"
+              className="group/icon relative grid aspect-square place-items-center rounded-[var(--ds-radius-item)] transition-transform duration-150 ease-out motion-reduce:transition-none hover:-translate-y-0.5 active:scale-95 motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+              aria-label={`${item.name} · ${item.library} ${item.variant === 'fill' ? 'solid' : 'outline'}`}
               style={{
                 color:
-                  isCurrent || isHovered
+                  isCurrent || isHovered || inQueue
                     ? 'var(--ds-text-primary)'
-                    : inQueue
-                      ? 'var(--ds-text-primary)'
-                      : 'var(--ds-text-subtle)',
+                    : 'var(--ds-text-subtle)',
               }}
             >
               {/* Queued Soft Neutral Tint (non-active) */}
               {inQueue && !isCurrent ? (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-[9px]"
+                  className="pointer-events-none absolute inset-0 rounded-[var(--ds-radius-item)]"
                   style={{
                     backgroundColor: 'color-mix(in srgb, var(--ds-surface-pill) 75%, transparent)',
                   }}
@@ -410,7 +415,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
                 <motion.span
                   aria-hidden="true"
                   layoutId="morph-grid-hover-pill"
-                  className="pointer-events-none absolute inset-0 rounded-[9px]"
+                  className="pointer-events-none absolute inset-0 rounded-[var(--ds-radius-item)]"
                   style={{ backgroundColor: 'var(--ds-surface-pill)' }}
                   transition={
                     reducedMotion
@@ -426,7 +431,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
                   aria-hidden="true"
                   layoutId="morph-grid-active-pill"
                   initial={false}
-                  className="pointer-events-none absolute inset-0 rounded-[9px]"
+                  className="pointer-events-none absolute inset-0 rounded-[var(--ds-radius-item)]"
                   style={{ backgroundColor: 'var(--ds-text-primary)' }}
                   transition={
                     reducedMotion
@@ -456,7 +461,7 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
               {inQueue && !isCurrent ? (
                 <span
                   aria-hidden="true"
-                  className="absolute top-1 right-1 z-10 size-1 rounded-full"
+                  className="absolute top-[var(--ds-space-1)] right-[var(--ds-space-1)] z-10 size-[var(--ds-space-1)] rounded-[var(--ds-radius-pill)]"
                   style={{
                     backgroundColor: 'var(--ds-text-muted)',
                     opacity: 0.45,
@@ -471,22 +476,36 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
   );
 });
 
+/**
+ * 动态图标工坊：Lucide 与 Heroicons 两套图标之间的形变实验台。
+ *
+ * 工具栏、参数区、全屏与导出与动态背景共用 StudioFrame 的实现；
+ * 参数面板收起后画布占满整行，初始与重置后都保持暂停，页面隐藏时停用循环。
+ */
 export default function MorphIconStudioSection() {
-  const reducedMotion = useReducedMotion() === true;
-  const [springName, setSpringName] = useState('smooth');
-  const [speed, setSpeed] = useState(1);
-  const [stroke, setStroke] = useState(2);
+  const { frameRef, isFullscreen, toggleFullscreen } = useStudioFullscreen();
+  const hidden = useDocumentHidden();
+  const reducedMotion = usePrefersReducedMotion();
+
+  const [springName, setSpringName] = useState(MORPH_STUDIO_DEFAULTS.springName);
+  const [speed, setSpeed] = useState(MORPH_STUDIO_DEFAULTS.speed);
+  const [stroke, setStroke] = useState(MORPH_STUDIO_DEFAULTS.stroke);
   const [variant, setVariant] = useState('outline'); // 'outline' | 'fill'
   const [categoryId, setCategoryId] = useState('all');
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [visibleCount, setVisibleCount] = useState(140);
+  const [panelOpen, setPanelOpen] = useState(
+    () => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches
+  );
 
-  const [queue, setQueue] = useState(DEFAULT_SET);
-  const [prevId, setPrevId] = useState('outline:Moon');
-  const [activeId, setActiveId] = useState('fill:moon');
+  const [queue, setQueue] = useState(DEFAULT_QUEUE);
+  const [prevId, setPrevId] = useState(MORPH_STUDIO_DEFAULTS.from);
+  const [activeId, setActiveId] = useState(MORPH_STUDIO_DEFAULTS.to);
   // 图标循环默认暂停，由用户主动播放
   const [playing, setPlaying] = useState(false);
+  const filmstripRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   // Preload morphicons Region engine so the first Outline <-> Fill morph is instant
   useEffect(() => {
@@ -494,28 +513,27 @@ export default function MorphIconStudioSection() {
   }, []);
   const [scrubbing, setScrubbing] = useState(false);
   const [progress, setProgress] = useState(1);
-  const [copied, setCopied] = useState(false);
 
   // Pointer-tracking aurora on left stage + magnetic wave on filmstrip
   const stageX = useMotionValue(190);
   const stageY = useMotionValue(170);
   const smoothStageX = useSpring(stageX, { stiffness: 120, damping: 24 });
   const smoothStageY = useSpring(stageY, { stiffness: 120, damping: 24 });
-  const stageAura = useMotionTemplate`radial-gradient(240px circle at ${smoothStageX}px ${smoothStageY}px, rgba(185, 223, 255, 0.55), rgba(172, 255, 241, 0.34) 45%, rgba(255, 208, 208, 0.24) 72%, transparent 88%)`;
+  const stageAura = useMotionTemplate`radial-gradient(240px circle at ${smoothStageX}px ${smoothStageY}px, color-mix(in srgb, var(--ds-chart-area) 26%, transparent), color-mix(in srgb, var(--ds-accent-teal) 18%, transparent) 45%, color-mix(in srgb, var(--ds-accent-coral) 12%, transparent) 72%, transparent 88%)`;
 
   const filmstripMouseX = useMotionValue(null);
 
   const currentCategories = variant === 'fill' ? FILL_CATEGORIES : OUTLINE_CATEGORIES;
   const activePool = variant === 'fill' ? FILL_ICONS : OUTLINE_ICONS;
   const activeCategory =
-    currentCategories.find((c) => c.id === categoryId) ?? currentCategories[0];
+    currentCategories.find((entry) => entry.id === categoryId) ?? currentCategories[0];
 
   const filteredIcons = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return activePool.filter((it) => {
-      if (categoryId !== 'all' && it.category !== categoryId) return false;
-      if (!q) return true;
-      return it.name.includes(q) || it.exportName.toLowerCase().includes(q);
+    const query = search.trim().toLowerCase();
+    return activePool.filter((item) => {
+      if (categoryId !== 'all' && item.category !== categoryId) return false;
+      if (!query) return true;
+      return item.name.includes(query) || item.exportName.toLowerCase().includes(query);
     });
   }, [activePool, categoryId, search]);
 
@@ -524,14 +542,15 @@ export default function MorphIconStudioSection() {
     [filteredIcons, visibleCount]
   );
 
-  const activeSpring = useMemo(() => {
-    const base = SPRING_CONFIGS[springName] ?? SPRING_CONFIGS.smooth;
-    if (speed === 1) return springName;
+  const springParams = useMemo(() => {
+    const base = MORPH_SPRINGS[springName] ?? MORPH_SPRINGS.smooth;
+    if (speed === 1) return { ...base };
     return {
       stiffness: Math.round(base.stiffness * speed * speed),
       damping: Math.round(base.damping * speed),
     };
   }, [springName, speed]);
+  const activeSpring = speed === 1 ? springName : springParams;
 
   const fromIcon = ICON_MAP[prevId] ?? OUTLINE_ICONS[0];
   const toIcon = ICON_MAP[activeId] ?? FILL_ICONS[0] ?? OUTLINE_ICONS[1];
@@ -547,38 +566,79 @@ export default function MorphIconStudioSection() {
 
   const handleLibraryClick = (id) => {
     setPlaying(false);
-    setQueue((curr) => (curr.includes(id) ? curr : [...curr, id]));
+    setQueue((current) => (current.includes(id) ? current : [...current, id]));
     jumpToIcon(id);
   };
 
   const handleRemoveFromQueue = (id) => {
-    setQueue((curr) => {
-      if (curr.length <= 2) return curr;
-      const next = curr.filter((x) => x !== id);
+    setQueue((current) => {
+      if (current.length <= 2) return current;
+      const next = current.filter((item) => item !== id);
       if (id === activeId) setActiveId(next[0]);
       return next;
     });
   };
 
+  // 队列横向滚动：只在队列内跟到当前图标，不连带滚动整页
   useEffect(() => {
-    if (!playing || scrubbing || queue.length < 2) return undefined;
+    const container = filmstripRef.current;
+    const tile = container?.querySelector(`[data-queue-id="${CSS.escape(activeId)}"]`);
+    if (!container || !tile) return;
+    const tileBox = tile.getBoundingClientRect();
+    const area = container.getBoundingClientRect();
+    const margin = 8;
+    let left = container.scrollLeft;
+    if (tileBox.left < area.left + margin) left -= area.left + margin - tileBox.left;
+    else if (tileBox.right > area.right - margin) left += tileBox.right - area.right + margin;
+    else return;
+    container.scrollTo({ left, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [activeId, queue.length, reducedMotion]);
+
+  // 重置还原默认队列与参数并停回暂停，不自动播放
+  const handleReset = () => {
+    setPlaying(false);
+    setQueue(DEFAULT_QUEUE);
+    setPrevId(MORPH_STUDIO_DEFAULTS.from);
+    setActiveId(MORPH_STUDIO_DEFAULTS.to);
+    setSpringName(MORPH_STUDIO_DEFAULTS.springName);
+    setSpeed(MORPH_STUDIO_DEFAULTS.speed);
+    setStroke(MORPH_STUDIO_DEFAULTS.stroke);
+    setScrubbing(false);
+    setProgress(1);
+    // 搜索、分类与图标库也回到默认可选状态，避免重置后还停在空结果里
+    setSearch('');
+    setCategoryId('all');
+    setVariant(DEFAULT_VARIANT);
+    setVisibleCount(140);
+    dsFeedbackToast.info('已恢复默认队列、参数与筛选，循环保持暂停');
+  };
+
+  // 循环：暂停、拖动时间轴或页面隐藏时都不继续推进
+  useEffect(() => {
+    if (!playing || hidden || scrubbing || queue.length < 2) return undefined;
     const intervalMs = Math.max(650, Math.round(1450 / speed));
     const timer = window.setInterval(() => {
-      setActiveId((curr) => {
-        const idx = queue.indexOf(curr);
+      setActiveId((current) => {
+        const idx = queue.indexOf(current);
         const next = queue[(idx + 1) % queue.length];
-        setPrevId(curr);
+        setPrevId(current);
         return next;
       });
       setProgress(1);
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [playing, scrubbing, queue, speed]);
+  }, [playing, hidden, scrubbing, queue, speed]);
 
   const codeSnippet = useMemo(() => {
-    const imports = ["import { useState } from 'react';", "import { MorphIcon } from '@/design-system/primitives';"];
+    const imports = [
+      "import { useState } from 'react';",
+      "import { MorphIcon } from '@/design-system/primitives';",
+    ];
     const definitions = [];
-    for (const [name, icon] of [['fromIcon', fromIcon], ['toIcon', toIcon]]) {
+    for (const [name, icon] of [
+      ['fromIcon', fromIcon],
+      ['toIcon', toIcon],
+    ]) {
       if (icon.variant === 'outline') {
         imports.push(`import { ${icon.exportName} as ${name} } from 'lucide';`);
       } else {
@@ -586,7 +646,8 @@ export default function MorphIconStudioSection() {
       }
     }
 
-    const component = scrubbing ? `export default function MorphDemo() {
+    const component = scrubbing
+      ? `export default function MorphDemo() {
   const [progress, setProgress] = useState(${progress.toFixed(2)});
   return (
     <div>
@@ -595,7 +656,8 @@ export default function MorphIconStudioSection() {
         value={progress} onChange={(event) => setProgress(Number(event.target.value))} />
     </div>
   );
-}` : `export default function MorphDemo() {
+}`
+      : `export default function MorphDemo() {
   const [active, setActive] = useState(false);
   return (
     <button type="button" aria-label="切换图标" aria-pressed={active} onClick={() => setActive(!active)}>
@@ -608,599 +670,557 @@ export default function MorphIconStudioSection() {
     return [imports.join('\n'), definitions.join('\n'), component].filter(Boolean).join('\n\n');
   }, [fromIcon, toIcon, scrubbing, progress, stroke, activeSpring]);
 
-  const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(codeSnippet);
-      setCopied(true);
-      dsFeedbackToast.success('代码已复制');
-      window.setTimeout(() => setCopied(false), 1400);
-    } catch {
-      dsFeedbackToast.info('当前环境不支持剪贴板写入');
-    }
-  };
+  const configJson = useMemo(
+    () =>
+      toConfigJson({
+        type: 'morphicons',
+        libraries: { from: fromIcon.library, to: toIcon.library },
+        transition: { from: prevId, to: activeId },
+        queue,
+        spring: { name: springName, ...springParams },
+        speed,
+        stroke,
+        progress: Number(progress.toFixed(2)),
+      }),
+    [fromIcon, toIcon, prevId, activeId, queue, springName, springParams, speed, stroke, progress]
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Page Title */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight">{getSectionTitle('morphicons')}</h1>
-        <span
-          className="rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
-          style={{
-            backgroundColor: 'var(--ds-surface-card)',
-            borderColor: 'var(--ds-border-default)',
-            color: 'var(--ds-text-muted)',
-            fontFamily: 'var(--ds-font-mono)',
-          }}
-        >
-          Lucide {OUTLINE_ICONS.length} · Heroicons Fill {FILL_ICONS.length}
-        </span>
-      </div>
+    <div className="space-y-[var(--ds-space-6)]">
+      <StudioHeading
+        title="动态图标"
+        english="MorphIcon Studio · Lucide ↔ Heroicons"
+        note="选图标、排队列、拖时间轴，再导出 JSX 或配置。"
+      />
 
-      {/* 1. Flagship Unified Workbench Shell */}
-      <section
-        className="overflow-hidden rounded-[20px] border shadow-[0_18px_48px_-24px_rgba(24,24,27,0.14),0_2px_8px_-2px_rgba(24,24,27,0.04)] dark:shadow-[0_24px_56px_-20px_rgba(0,0,0,0.65)]"
-        style={{
-          backgroundColor: 'var(--ds-surface-card)',
-          borderColor: 'var(--ds-border-default)',
-        }}
+      <StudioFrame
+        frameRef={frameRef}
+        isFullscreen={isFullscreen}
+        label="动态图标工作台全屏预览"
       >
-        {/* Top Unified Parameter Strip */}
-        <div
-          className="flex flex-wrap items-center justify-between gap-4 border-b px-5 py-3"
-          style={{
-            backgroundColor: 'color-mix(in srgb, var(--ds-surface-soft) 55%, var(--ds-surface-card))',
-            borderColor: 'var(--ds-border-default)',
-          }}
+        <StudioCard
+          className="flex-1"
+          overflow={isFullscreen ? 'visible' : 'hidden'}
         >
-          <div className="flex flex-wrap items-center gap-5">
-            {/* Spring */}
-            <div className="flex items-center gap-2">
+          <StudioToolbar
+            sticky={isFullscreen}
+            title="MorphIcon 形变台"
+            subtitle={`${fromIcon.name} → ${toIcon.name}`}
+            meta={
               <span
-                className="text-[11px]"
-                style={{ color: 'var(--ds-text-muted)', fontFamily: 'var(--ds-font-mono)' }}
-              >
-                spring
-              </span>
-              <div
-                className="inline-flex overflow-hidden rounded-[8px] border"
+                className="hidden rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium sm:inline-flex"
                 style={{
-                  borderColor: 'var(--ds-border-default)',
-                  backgroundColor: 'var(--ds-surface-card)',
+                  fontSize: 'var(--ds-font-xs)',
+                  fontFamily: 'var(--ds-font-mono)',
+                  color: 'var(--ds-text-muted)',
                 }}
               >
-                {['smooth', 'snappy', 'bouncy'].map((name) => {
-                  const on = springName === name;
-                  return (
-                    <button
-                      key={name}
-                      type="button"
-                      onClick={() => {
-                        setScrubbing(false);
-                        setSpringName(name);
-                      }}
-                      className="px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer"
-                      style={{
-                        backgroundColor: on ? 'var(--ds-text-primary)' : 'transparent',
-                        color: on ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
-                      }}
-                    >
-                      {name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Speed */}
-            <div className="flex items-center gap-2">
-              <span
-                className="text-[11px]"
-                style={{ color: 'var(--ds-text-muted)', fontFamily: 'var(--ds-font-mono)' }}
-              >
-                speed
+                Lucide {OUTLINE_ICONS.length} · Fill {FILL_ICONS.length}
               </span>
-              <div
-                className="inline-flex overflow-hidden rounded-[8px] border"
-                style={{
-                  borderColor: 'var(--ds-border-default)',
-                  backgroundColor: 'var(--ds-surface-card)',
-                }}
-              >
-                {SPEED_OPTIONS.map((opt) => {
-                  const on = speed === opt.factor;
-                  return (
-                    <button
-                      key={opt.label}
-                      type="button"
-                      onClick={() => setSpeed(opt.factor)}
-                      className="px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer"
-                      style={{
-                        backgroundColor: on ? 'var(--ds-text-primary)' : 'transparent',
-                        color: on ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
-                        fontFamily: 'var(--ds-font-mono)',
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Stroke */}
-            <div className="flex items-center gap-2">
-              <span
-                className="text-[11px]"
-                style={{ color: 'var(--ds-text-muted)', fontFamily: 'var(--ds-font-mono)' }}
-              >
-                stroke
-              </span>
-              <div
-                className="inline-flex overflow-hidden rounded-[8px] border"
-                style={{
-                  borderColor: 'var(--ds-border-default)',
-                  backgroundColor: 'var(--ds-surface-card)',
-                }}
-              >
-                {STROKE_OPTIONS.map((val) => {
-                  const on = stroke === val;
-                  return (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setStroke(val)}
-                      className="px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer"
-                      style={{
-                        backgroundColor: on ? 'var(--ds-text-primary)' : 'transparent',
-                        color: on ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
-                        fontFamily: 'var(--ds-font-mono)',
-                      }}
-                    >
-                      {val}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setQueue(DEFAULT_SET);
-              setPrevId('outline:Moon');
-              setActiveId('fill:moon');
-              setScrubbing(false);
-              setProgress(1);
-              setPlaying(true);
-            }}
-            className="text-[11px] font-medium transition-colors hover:text-[var(--ds-text-primary)] cursor-pointer"
-            style={{ color: 'var(--ds-text-muted)' }}
-          >
-            重置序列
-          </button>
-        </div>
-
-        {/* Split Body: Left Aurora Stage + Right Full Icon Browser */}
-        <div className="grid grid-cols-1 lg:grid-cols-[43%_57%]">
-          {/* Left Stage: Interactive Aurora Aura + Giant Icon + Hairline Scrubber + Magnetic Filmstrip */}
-          <div
-            onPointerMove={(e) => {
-              if (reducedMotion) return;
-              const rect = e.currentTarget.getBoundingClientRect();
-              stageX.set(e.clientX - rect.left);
-              stageY.set(e.clientY - rect.top);
-            }}
-            className="relative flex min-h-[488px] flex-col justify-between overflow-hidden border-b px-6 pt-10 pb-5 lg:border-r lg:border-b-0"
-            style={{ borderColor: 'var(--ds-border-default)' }}
-          >
-            {/* Base Pastel Aurora Bloom */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-75 dark:opacity-20"
-              style={{
-                background:
-                  'radial-gradient(220px circle at 35% 34%, rgba(185, 223, 255, 0.65), transparent 72%), radial-gradient(220px circle at 66% 38%, rgba(172, 255, 241, 0.55), transparent 72%), radial-gradient(240px circle at 50% 72%, rgba(255, 208, 208, 0.55), transparent 76%)',
-              }}
-            />
-            {/* Pointer-Following Luminous Drift */}
-            <motion.div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-70 dark:opacity-25"
-              style={{ background: stageAura }}
-            />
-
-            {/* Giant Floating Frameless MorphIcon */}
-            <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-7">
-              <motion.button
-                type="button"
-                whileHover={reducedMotion ? undefined : { scale: 1.06, y: -3 }}
-                whileTap={reducedMotion ? undefined : { scale: 0.94 }}
-                transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-                onClick={() => {
-                  const idx = queue.indexOf(activeId);
-                  jumpToIcon(queue[(idx + 1) % queue.length]);
-                }}
-                title="点击切换下一个形变"
-                className="cursor-pointer"
-                style={{ color: 'var(--ds-text-primary)' }}
-              >
-                {scrubbing ? (
-                  <MorphIcon
-                    from={fromIcon.data}
-                    to={toIcon.data}
-                    progress={progress}
-                    size={138}
-                    strokeWidth={stroke}
-                  />
-                ) : (
-                  <MorphIcon
-                    icon={toIcon.data}
-                    size={138}
-                    strokeWidth={stroke}
-                    spring={activeSpring}
-                  />
-                )}
-              </motion.button>
-
-              {/* Monospace Transition Metadata */}
-              <div
-                className="space-y-1 text-center text-xs"
-                style={{ fontFamily: 'var(--ds-font-mono)' }}
-              >
-                <p className="font-medium" style={{ color: 'var(--ds-text-primary)' }}>
-                  {fromIcon.name} → {toIcon.name}
-                </p>
-                <p className="text-[11px]" style={{ color: 'var(--ds-text-muted)' }}>
-                  {fromIcon.library} {fromIcon.variant} → {toIcon.library} {toIcon.variant}
-                </p>
-                {isRegionMorph ? (
-                  <p className="text-[10.5px]" style={{ color: 'var(--ds-text-muted)' }}>
-                    filled surface · region morph
-                  </p>
-                ) : null}
-              </div>
-            </div>
-
-            {/* Hairline Scrubber + Magnetic Dock-Wave Filmstrip */}
-            <div className="relative z-10 mt-4 space-y-5">
-              {/* Custom Hairline Timeline Scrubber */}
-              <div className="flex items-center gap-3.5 px-2">
-                <motion.button
-                  type="button"
-                  whileHover={reducedMotion ? undefined : { scale: 1.08 }}
-                  whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+            }
+            actions={
+              <>
+                <StudioButton
+                  icon={playing && !hidden ? Pause : Play}
+                  pressed={playing && !hidden}
+                  disabled={hidden}
+                  aria-label={playing && !hidden ? '暂停图标序列' : '播放图标序列'}
                   onClick={() => {
                     setScrubbing(false);
-                    setPlaying((v) => !v);
-                  }}
-                  aria-label={playing ? '暂停循环' : '开始循环'}
-                  className="grid size-8 shrink-0 place-items-center rounded-full border shadow-sm cursor-pointer"
-                  style={{
-                    backgroundColor: 'var(--ds-surface-card)',
-                    borderColor: 'var(--ds-border-default)',
-                    color: 'var(--ds-text-primary)',
+                    setPlaying((value) => !value);
                   }}
                 >
-                  <MorphIcon
-                    icon={playing && !scrubbing ? LUCIDE_ICONS.Pause : LUCIDE_ICONS.Play}
-                    size={12}
-                    strokeWidth={2}
-                  />
+                  {playing && !hidden ? '暂停' : '播放'}
+                </StudioButton>
+                <StudioButton icon={RotateCcw} onClick={handleReset}>
+                  重置
+                </StudioButton>
+                <StudioButton
+                  icon={panelOpen ? PanelRightClose : PanelRightOpen}
+                  pressed={!panelOpen}
+                  onClick={() => setPanelOpen((value) => !value)}
+                >
+                  {panelOpen ? '收起参数' : '展开参数'}
+                </StudioButton>
+                <StudioFullscreenButton isFullscreen={isFullscreen} onToggle={toggleFullscreen} />
+              </>
+            }
+          />
+
+          {panelOpen ? (
+            <div
+              className="flex flex-wrap items-start gap-x-[var(--ds-space-4)] gap-y-[var(--ds-space-2)] border-b px-[var(--ds-space-4)] py-[var(--ds-space-3)]"
+              style={{
+                backgroundColor:
+                  'color-mix(in srgb, var(--ds-surface-soft) 55%, var(--ds-surface-card))',
+                borderColor: 'var(--ds-border-default)',
+              }}
+            >
+              <StudioSegmented
+                label="spring"
+                ariaLabel="弹簧参数"
+                options={SPRING_OPTIONS}
+                value={springName}
+                columns={3}
+                mono
+                onChange={(name) => {
+                  setScrubbing(false);
+                  setSpringName(name);
+                }}
+              />
+              <StudioSegmented
+                label="speed"
+                ariaLabel="播放速度"
+                options={SPEED_SEGMENTS}
+                value={speed}
+                columns={4}
+                mono
+                onChange={setSpeed}
+              />
+              <StudioSegmented
+                label="stroke"
+                ariaLabel="描边宽度"
+                options={STROKE_SEGMENTS}
+                value={stroke}
+                columns={4}
+                mono
+                onChange={setStroke}
+              />
+            </div>
+          ) : null}
+
+          <div
+            className={`grid flex-1 grid-cols-1 ${
+              panelOpen ? 'lg:grid-cols-[43%_57%]' : ''
+            }`}
+          >
+            {/* Left Stage: Interactive Aurora Aura + Giant Icon + Hairline Scrubber + Magnetic Filmstrip */}
+            <div
+              onPointerMove={(event) => {
+                if (reducedMotion) return;
+                const rect = event.currentTarget.getBoundingClientRect();
+                stageX.set(event.clientX - rect.left);
+                stageY.set(event.clientY - rect.top);
+              }}
+              className={`relative flex min-w-0 flex-col justify-between overflow-hidden border-b px-[var(--ds-space-6)] pt-[var(--ds-space-6)] pb-[var(--ds-space-5)] lg:border-r lg:border-b-0 ${
+                panelOpen ? 'min-h-[60vh]' : 'min-h-[68vh]'
+              } ${isFullscreen ? 'rounded-b-[var(--ds-radius-card)] lg:rounded-b-none' : ''}`}
+              style={{ borderColor: 'var(--ds-border-default)' }}
+            >
+              {/* Base Pastel Aurora Bloom */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-75 dark:opacity-20"
+                style={{
+                  background:
+                    'radial-gradient(220px circle at 35% 34%, color-mix(in srgb, var(--ds-chart-area) 30%, transparent), transparent 72%), radial-gradient(220px circle at 66% 38%, color-mix(in srgb, var(--ds-accent-teal) 26%, transparent), transparent 72%), radial-gradient(240px circle at 50% 72%, color-mix(in srgb, var(--ds-accent-coral) 22%, transparent), transparent 76%)',
+                }}
+              />
+              {/* Pointer-Following Luminous Drift */}
+              <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-70 dark:opacity-25"
+                style={{ background: stageAura }}
+              />
+
+              {/* Giant Floating Frameless MorphIcon */}
+              <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-[var(--ds-space-6)]">
+                <motion.button
+                  type="button"
+                  whileHover={reducedMotion ? undefined : { scale: 1.06, y: -3 }}
+                  whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 22 }}
+                  onClick={() => {
+                    const idx = queue.indexOf(activeId);
+                    jumpToIcon(queue[(idx + 1) % queue.length]);
+                  }}
+                  title="点击切换下一个形变"
+                  aria-label="切换下一个形变"
+                  className={STUDIO_FOCUS_CLASS}
+                  style={{ color: 'var(--ds-text-primary)' }}
+                >
+                  {scrubbing ? (
+                    <MorphIcon
+                      from={fromIcon.data}
+                      to={toIcon.data}
+                      progress={progress}
+                      size={138}
+                      strokeWidth={stroke}
+                    />
+                  ) : (
+                    <MorphIcon
+                      icon={toIcon.data}
+                      size={138}
+                      strokeWidth={stroke}
+                      spring={activeSpring}
+                    />
+                  )}
                 </motion.button>
 
-                {/* Sleek Custom 3px Rail + 11px Handle */}
-                <div className="relative flex h-6 flex-1 items-center">
+                {/* Monospace Transition Metadata */}
+                <div
+                  className="space-y-[var(--ds-space-1)] text-center"
+                  style={{ fontFamily: 'var(--ds-font-mono)', fontSize: 'var(--ds-font-xs)' }}
+                >
+                  <p className="font-medium" style={{ color: 'var(--ds-text-primary)' }}>
+                    {fromIcon.name} → {toIcon.name}
+                  </p>
+                  <p style={{ color: 'var(--ds-text-muted)' }}>
+                    {fromIcon.library} {fromIcon.variant} → {toIcon.library} {toIcon.variant}
+                  </p>
+                  {isRegionMorph ? (
+                    <p className="hidden sm:block" style={{ color: 'var(--ds-text-muted)' }}>
+                      filled surface · region morph
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Hairline Scrubber + Magnetic Dock-Wave Filmstrip */}
+              <div className="relative z-10 mt-[var(--ds-space-4)] space-y-[var(--ds-space-4)]">
+                {/* Custom Hairline Timeline Scrubber */}
+                <div className="flex items-center gap-[var(--ds-space-3)] px-[var(--ds-space-2)]">
                   <div
-                    className="h-[3px] w-full overflow-hidden rounded-full"
-                    style={{
-                      backgroundColor:
-                        'color-mix(in srgb, var(--ds-surface-card) 82%, var(--ds-border-default))',
-                    }}
+                    className={`relative flex h-[var(--ds-space-6)] flex-1 items-center rounded-[var(--ds-radius-pill)] focus-within:outline-2 focus-within:outline-solid focus-within:outline-offset-2 focus-within:outline-[var(--ds-border-focus)]`}
                   >
                     <div
-                      className="h-full rounded-full"
+                      className="h-[var(--ds-space-1)] w-full overflow-hidden rounded-[var(--ds-radius-pill)]"
                       style={{
-                        width: `${progress * 100}%`,
-                        backgroundColor: 'color-mix(in srgb, var(--ds-text-primary) 26%, transparent)',
+                        backgroundColor:
+                          'color-mix(in srgb, var(--ds-surface-card) 82%, var(--ds-border-default))',
                       }}
+                    >
+                      <div
+                        className="h-full rounded-[var(--ds-radius-pill)]"
+                        style={{
+                          width: `${progress * 100}%`,
+                          backgroundColor:
+                            'color-mix(in srgb, var(--ds-text-primary) 26%, transparent)',
+                        }}
+                      />
+                    </div>
+                    <div
+                      className="pointer-events-none absolute top-1/2 size-[var(--ds-space-3)] -translate-x-1/2 -translate-y-1/2 rounded-[var(--ds-radius-pill)] shadow-sm"
+                      style={{
+                        left: `${progress * 100}%`,
+                        backgroundColor: 'var(--ds-text-primary)',
+                      }}
+                    />
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={progress}
+                      onChange={(event) => {
+                        setPlaying(false);
+                        setScrubbing(true);
+                        setProgress(Number(event.target.value));
+                      }}
+                      aria-label="形变时间进度"
+                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     />
                   </div>
-                  <div
-                    className="pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm"
+
+                  <span
+                    className="text-right"
                     style={{
-                      left: `${progress * 100}%`,
-                      backgroundColor: 'var(--ds-text-primary)',
-                    }}
-                  />
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={progress}
-                    onChange={(e) => {
-                      setPlaying(false);
-                      setScrubbing(true);
-                      setProgress(Number(e.target.value));
-                    }}
-                    aria-label="形变时间进度"
-                    className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
-                  />
-                </div>
-
-                <span
-                  className="w-12 text-right text-[11px]"
-                  style={{ color: 'var(--ds-text-muted)', fontFamily: 'var(--ds-font-mono)' }}
-                >
-                  t={progress.toFixed(2)}
-                </span>
-              </div>
-
-              {/* Magnetic Cosine-Wave Queue Filmstrip */}
-              <div
-                onPointerMove={(e) => filmstripMouseX.set(e.clientX)}
-                onPointerLeave={() => filmstripMouseX.set(null)}
-                className="ds-sidebar-scroll-capsule flex items-end gap-2.5 overflow-x-auto px-1 pt-6 pb-2"
-              >
-                {queue.map((id) => {
-                  const item = ICON_MAP[id];
-                  if (!item) return null;
-                  return (
-                    <FilmstripTile
-                      key={id}
-                      item={item}
-                      isCurrent={id === activeId}
-                      mouseX={filmstripMouseX}
-                      reducedMotion={reducedMotion}
-                      canRemove={queue.length > 2}
-                      onSelect={(selectedId) => {
-                        setPlaying(false);
-                        jumpToIcon(selectedId);
-                      }}
-                      onRemove={handleRemoveFromQueue}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Panel: Full 2,500+ Lucide + Heroicons Fill Browser */}
-          <div className="flex flex-col p-5">
-            {/* Top Filter + Search Row */}
-            <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
-              {/* Icon Category Picker (Mutually Exclusive Categories summing to 100% of Lucide) */}
-              <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
-                <PopoverTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="筛选图标分类"
-                    className="inline-flex h-9 min-w-[164px] items-center justify-between gap-2.5 rounded-[9px] border px-3 text-xs font-medium transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
-                    style={{
-                      backgroundColor: 'var(--ds-surface-card)',
-                      borderColor: 'var(--ds-border-default)',
-                      color: 'var(--ds-text-primary)',
+                      width: 'var(--ds-space-10)',
+                      color: 'var(--ds-text-muted)',
+                      fontFamily: 'var(--ds-font-mono)',
+                      fontSize: 'var(--ds-font-xs)',
                     }}
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <IconPreviewSvg data={activeCategory.icon} size={15} strokeWidth={1.85} />
-                      <span>{activeCategory.label}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        className="text-[11px] font-normal tabular-nums"
-                        style={{ color: 'var(--ds-text-muted)', fontFamily: 'var(--ds-font-mono)' }}
-                      >
-                        {activeCategory.count}
-                      </span>
-                      <IconPreviewSvg
-                        data={LUCIDE_ICONS.ChevronsUpDown}
-                        size={13}
-                        strokeWidth={1.8}
-                      />
-                    </span>
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent
-                  align="start"
-                  sideOffset={6}
-                  className="w-[224px] overflow-hidden rounded-[14px] border p-1.5 shadow-[0_18px_40px_-14px_rgba(24,24,27,0.18)]"
+                    t={progress.toFixed(2)}
+                  </span>
+                </div>
+
+                {/* 窄屏队列只能看到前几个，提示可以横向滑动 */}
+                <p
+                  className="px-[var(--ds-space-1)] pb-[var(--ds-space-1)] sm:hidden"
                   style={{
-                    backgroundColor: 'var(--ds-surface-card)',
-                    borderColor: 'var(--ds-border-default)',
+                    fontSize: 'var(--ds-font-xs)',
+                    color: 'var(--ds-text-muted)',
+                    fontFamily: 'var(--ds-font-mono)',
                   }}
                 >
-                  <div className="space-y-0.5">
-                    {currentCategories.map((cat) => {
-                      const selected = cat.id === categoryId;
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => {
-                            setCategoryId(cat.id);
-                            setVisibleCount(140);
-                            setCategoryOpen(false);
-                          }}
-                          className="flex w-full items-center justify-between gap-2 rounded-[9px] px-2.5 py-2 text-xs transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
-                          style={{
-                            backgroundColor: selected ? 'var(--ds-surface-pill)' : 'transparent',
-                            color: selected ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
-                            fontWeight: selected ? 600 : 500,
-                          }}
-                        >
-                          <span className="inline-flex items-center gap-2.5">
-                            <IconPreviewSvg data={cat.icon} size={15} strokeWidth={1.8} />
-                            <span>{cat.label}</span>
+                  横滑查看序列（{queue.length} 项）
+                </p>
+
+                {/* Magnetic Cosine-Wave Queue Filmstrip */}
+                <div
+                  ref={filmstripRef}
+                  onPointerMove={(event) => filmstripMouseX.set(event.clientX)}
+                  onPointerLeave={() => filmstripMouseX.set(null)}
+                  className="ds-sidebar-scroll-capsule flex items-end gap-[var(--ds-space-2)] overflow-x-auto px-[var(--ds-space-1)] pt-[var(--ds-space-6)] pb-[var(--ds-space-2)]"
+                >
+                  {queue.map((id) => {
+                    const item = ICON_MAP[id];
+                    if (!item) return null;
+                    return (
+                      <FilmstripTile
+                        key={id}
+                        item={item}
+                        isCurrent={id === activeId}
+                        mouseX={filmstripMouseX}
+                        reducedMotion={reducedMotion}
+                        canRemove={queue.length > 2}
+                        onSelect={(selectedId) => {
+                          setPlaying(false);
+                          jumpToIcon(selectedId);
+                        }}
+                        onRemove={handleRemoveFromQueue}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Right Panel: Full Lucide + Heroicons Fill Browser */}
+            {panelOpen ? (
+              <div className="flex min-w-0 flex-col p-[var(--ds-space-5)]">
+                <div className="mb-[var(--ds-space-3)] flex flex-wrap items-center gap-[var(--ds-space-2)]">
+                  {/* Icon Category Picker */}
+                  <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="筛选图标分类"
+                        className={`inline-flex h-[var(--ds-space-8)] min-w-[var(--ds-space-12)] items-center justify-between gap-[var(--ds-space-2)] rounded-[var(--ds-radius-control)] border px-[var(--ds-space-2)] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] ${STUDIO_FOCUS_CLASS}`}
+                        style={{
+                          fontSize: 'var(--ds-font-xs)',
+                          backgroundColor: 'var(--ds-surface-card)',
+                          borderColor: 'var(--ds-border-default)',
+                          color: 'var(--ds-text-primary)',
+                        }}
+                      >
+                        <span className="inline-flex items-center gap-[var(--ds-space-1)]">
+                          <IconPreviewSvg data={activeCategory.icon} size={15} strokeWidth={1.85} />
+                          <span className="truncate">{activeCategory.label}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-[var(--ds-space-1)]">
+                          <span
+                            className="tabular-nums"
+                            style={{
+                              fontSize: 'var(--ds-font-xs)',
+                              color: 'var(--ds-text-muted)',
+                              fontFamily: 'var(--ds-font-mono)',
+                            }}
+                          >
+                            {activeCategory.count}
                           </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <span
-                              className="text-[11px] font-normal tabular-nums"
+                          <IconPreviewSvg
+                            data={LUCIDE_ICONS.ChevronsUpDown}
+                            size={13}
+                            strokeWidth={1.8}
+                          />
+                        </span>
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      align="start"
+                      sideOffset={6}
+                      className="overflow-hidden rounded-[var(--ds-radius-inner)] border p-[var(--ds-space-1)]"
+                      style={{
+                        width: 'var(--ds-layout-sidebar-width)',
+                        backgroundColor: 'var(--ds-surface-card)',
+                        borderColor: 'var(--ds-border-default)',
+                        boxShadow: 'var(--ds-shadow-popover)',
+                      }}
+                    >
+                      <div className="space-y-0">
+                        {currentCategories.map((category) => {
+                          const selected = category.id === categoryId;
+                          return (
+                            <button
+                              key={category.id}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => {
+                                setCategoryId(category.id);
+                                setVisibleCount(140);
+                                setCategoryOpen(false);
+                              }}
+                              className={`flex w-full items-center justify-between gap-[var(--ds-space-2)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] transition-colors hover:bg-[var(--ds-surface-hover)] ${STUDIO_FOCUS_CLASS}`}
                               style={{
-                                color: 'var(--ds-text-muted)',
-                                fontFamily: 'var(--ds-font-mono)',
+                                fontSize: 'var(--ds-font-xs)',
+                                backgroundColor: selected
+                                  ? 'var(--ds-surface-pill)'
+                                  : 'transparent',
+                                color: selected ? 'var(--ds-text-primary)' : 'var(--ds-text-subtle)',
+                                fontWeight: selected ? 600 : 500,
                               }}
                             >
-                              {cat.count}
-                            </span>
-                            <span className="inline-flex w-3.5 justify-center">
-                              {selected ? (
-                                <IconPreviewSvg
-                                  data={LUCIDE_ICONS.Check}
-                                  size={13}
-                                  strokeWidth={2.1}
-                                />
-                              ) : null}
-                            </span>
-                          </span>
+                              <span className="inline-flex min-w-0 items-center gap-[var(--ds-space-2)]">
+                                <IconPreviewSvg data={category.icon} size={15} strokeWidth={1.8} />
+                                <span className="truncate">{category.label}</span>
+                              </span>
+                              <span className="inline-flex items-center gap-[var(--ds-space-1)]">
+                                <span
+                                  className="tabular-nums"
+                                  style={{
+                                    fontSize: 'var(--ds-font-xs)',
+                                    color: 'var(--ds-text-muted)',
+                                    fontFamily: 'var(--ds-font-mono)',
+                                  }}
+                                >
+                                  {category.count}
+                                </span>
+                                <span className="inline-flex w-[var(--ds-space-4)] justify-center">
+                                  {selected ? (
+                                    <IconPreviewSvg
+                                      data={LUCIDE_ICONS.Check}
+                                      size={13}
+                                      strokeWidth={2.1}
+                                    />
+                                  ) : null}
+                                </span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+
+                  {/* Outline | Fill Segmented Toggle */}
+                  <div
+                    role="group"
+                    aria-label="图标库版本"
+                    className="inline-flex h-[var(--ds-space-8)] overflow-hidden rounded-[var(--ds-radius-control)] border"
+                    style={{
+                      borderColor: 'var(--ds-border-default)',
+                      backgroundColor: 'var(--ds-surface-card)',
+                    }}
+                  >
+                    {[
+                      { id: 'outline', label: 'Outline' },
+                      { id: 'fill', label: 'Fill' },
+                    ].map((option) => {
+                      const active = variant === option.id;
+                      return (
+                        <button
+                          key={option.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            setVariant(option.id);
+                            setCategoryId('all');
+                            setVisibleCount(140);
+                          }}
+                          className={`px-[var(--ds-space-2)] font-medium transition-colors ${STUDIO_FOCUS_CLASS}`}
+                          style={{
+                            fontSize: 'var(--ds-font-xs)',
+                            backgroundColor: active ? 'var(--ds-text-primary)' : 'transparent',
+                            color: active ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
+                          }}
+                        >
+                          {option.label}
                         </button>
                       );
                     })}
                   </div>
-                </PopoverContent>
-              </Popover>
 
-              {/* Outline | Fill Segmented Toggle (matches morphicons.com) */}
-              <div
-                className="inline-flex h-9 overflow-hidden rounded-[9px] border"
-                style={{
-                  borderColor: 'var(--ds-border-default)',
-                  backgroundColor: 'var(--ds-surface-card)',
-                }}
-              >
-                {[
-                  { id: 'outline', label: 'Outline' },
-                  { id: 'fill', label: 'Fill' },
-                ].map((opt) => {
-                  const on = variant === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => {
-                        setVariant(opt.id);
-                        setCategoryId('all');
-                        setVisibleCount(140);
-                      }}
-                      className="px-3 text-xs font-medium transition-colors cursor-pointer"
-                      style={{
-                        backgroundColor: on ? 'var(--ds-text-primary)' : 'transparent',
-                        color: on ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Search Box */}
-              <div
-                className="flex h-9 min-w-[180px] flex-1 items-center gap-2 rounded-[9px] border px-3 transition-colors focus-within:border-[var(--ds-text-primary)]"
-                style={{
-                  backgroundColor: 'var(--ds-surface-card)',
-                  borderColor: 'var(--ds-border-default)',
-                }}
-              >
-                <MorphIcon
-                  icon={search ? LUCIDE_ICONS.X : LUCIDE_ICONS.Search}
-                  size={14}
-                  strokeWidth={1.8}
-                  className={search ? 'cursor-pointer' : ''}
-                  onClick={search ? () => setSearch('') : undefined}
-                  style={{ color: 'var(--ds-text-muted)' }}
-                />
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    setVisibleCount(140);
-                  }}
-                  placeholder={`Search ${filteredIcons.length} icons...`}
-                  className="min-w-0 flex-1 bg-transparent text-xs outline-none"
-                  style={{ color: 'var(--ds-text-primary)' }}
-                />
-                <span
-                  className="text-[11px]"
-                  style={{ color: 'var(--ds-text-muted)', fontFamily: 'var(--ds-font-mono)' }}
-                >
-                  {filteredIcons.length}
-                </span>
-              </div>
-            </div>
-
-            {/* Airy Borderless Icon Matrix with FloatingSidebar-style Magnetic Gliding Gradient Pill */}
-            <div className="ds-sidebar-scroll relative z-10 -mr-5 max-h-[374px] overflow-y-auto pr-5">
-              <IconMatrixGrid
-                visibleIcons={visibleIcons}
-                queue={queue}
-                activeId={activeId}
-                reducedMotion={reducedMotion}
-                onSelect={handleLibraryClick}
-              />
-
-              {visibleCount < filteredIcons.length ? (
-                <div className="mt-2 flex justify-center pb-1">
-                  <button
-                    type="button"
-                    onClick={() => setVisibleCount((n) => n + 180)}
-                    className="rounded-full border px-4 py-1 text-[11px] font-medium transition-colors hover:bg-[var(--ds-surface-hover)] cursor-pointer"
+                  {/* Search Box */}
+                  <div
+                    className="flex h-[var(--ds-space-8)] min-w-[var(--ds-space-12)] flex-1 items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-control)] border px-[var(--ds-space-2)] transition-colors focus-within:border-[var(--ds-border-focus)]"
                     style={{
+                      backgroundColor: 'var(--ds-surface-card)',
                       borderColor: 'var(--ds-border-default)',
-                      color: 'var(--ds-text-subtle)',
                     }}
                   >
-                    加载更多（剩余 {filteredIcons.length - visibleCount} 项）
-                  </button>
+                    <MorphIcon
+                      icon={LUCIDE_ICONS.Search}
+                      size={14}
+                      strokeWidth={1.8}
+                      style={{ color: 'var(--ds-text-muted)' }}
+                    />
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={search}
+                      aria-label="搜索图标"
+                      onChange={(event) => {
+                        setSearch(event.target.value);
+                        setVisibleCount(140);
+                      }}
+                      placeholder={`Search ${filteredIcons.length} icons...`}
+                      className="min-w-0 flex-1 bg-transparent outline-none"
+                      style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-primary)' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setSearch('')}
+                      aria-label="清空搜索"
+                      className={`rounded-[var(--ds-radius-item)] px-[var(--ds-space-1)] ${STUDIO_FOCUS_CLASS}`}
+                      style={{
+                        fontSize: 'var(--ds-font-xs)',
+                        fontFamily: 'var(--ds-font-mono)',
+                        color: 'var(--ds-text-muted)',
+                        visibility: search ? 'visible' : 'hidden',
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
                 </div>
-              ) : null}
-            </div>
 
-            {/* AI-NOTE: 点击任意图标加入左侧序列并实时形变，悬停底部序列体验磁吸波浪 */}
+                {/* Airy Borderless Icon Matrix with Magnetic Gliding Pill */}
+                <div className="ds-sidebar-scroll relative z-10 -mr-[var(--ds-space-5)] max-h-[42vh] overflow-y-auto pr-[var(--ds-space-5)]">
+                  {filteredIcons.length === 0 ? (
+                    <div className="flex flex-col items-start gap-[var(--ds-space-2)] py-[var(--ds-space-4)]">
+                      <p
+                        style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-subtle)' }}
+                      >
+                        没有匹配的图标
+                      </p>
+                      <p
+                        style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-muted)' }}
+                      >
+                        当前关键词：{search.trim() || '（无）'}
+                      </p>
+                      <StudioButton
+                        onClick={() => {
+                          setSearch('');
+                          setCategoryId('all');
+                          setVisibleCount(140);
+                          searchInputRef.current?.focus();
+                        }}
+                      >
+                        清空搜索
+                      </StudioButton>
+                    </div>
+                  ) : (
+                    <IconMatrixGrid
+                      visibleIcons={visibleIcons}
+                      queue={queue}
+                      activeId={activeId}
+                      reducedMotion={reducedMotion}
+                      onSelect={handleLibraryClick}
+                    />
+                  )}
+
+                  {visibleCount < filteredIcons.length ? (
+                    <div className="mt-[var(--ds-space-2)] flex justify-center pb-[var(--ds-space-1)]">
+                      <StudioButton onClick={() => setVisibleCount((count) => count + 180)}>
+                        加载更多（剩余 {filteredIcons.length - visibleCount} 项）
+                      </StudioButton>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
           </div>
-        </div>
-      </section>
+        </StudioCard>
+      </StudioFrame>
 
-      {/* 2. Sleek Dedicated Code Bar (matches morphicons.com bottom dark panel) */}
-      <section className="overflow-hidden rounded-[16px] border border-zinc-800 bg-[#141417] text-zinc-200 shadow-[0_14px_34px_-16px_rgba(0,0,0,0.45)]">
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-white">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 text-[11px]">
-              React · MorphIcon
-            </span>
-            <span
-              className="text-[11px] text-zinc-400"
-              style={{ fontFamily: 'var(--ds-font-mono)' }}
-            >
-              {fromIcon.name} ({fromIcon.variant}) → {toIcon.name} ({toIcon.variant})
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleCopyCode}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-white/[0.06] px-2.5 py-1 text-[11px] font-medium text-zinc-100 transition-colors hover:bg-white/15 cursor-pointer"
-          >
-            <MorphIcon
-              icon={copied ? LUCIDE_ICONS.Check : LUCIDE_ICONS.Copy}
-              size={12}
-              strokeWidth={2}
-            />
-            <span>{copied ? '已复制' : '复制 JSX'}</span>
-          </button>
-        </div>
-        <pre
-          tabIndex={0}
-          aria-label="React 示例代码"
-          className="ds-code-scroll h-64 overflow-auto px-5 py-4 text-xs leading-relaxed text-zinc-200"
-          style={{ fontFamily: 'var(--ds-font-mono)' }}
-        >
-          <code>{codeSnippet}</code>
-        </pre>
-      </section>
+      <StudioExport
+        code={codeSnippet}
+        config={configJson}
+        meta={`${fromIcon.name} → ${toIcon.name}`}
+        title="代码与配置导出"
+      />
 
       <MorphIconExamples
         heartFill={ICON_MAP['fill:heart'].data}

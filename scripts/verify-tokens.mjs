@@ -87,6 +87,7 @@ export const CONSUMER_STYLE_FILES = [
   'src/design-system/patterns/FloatingSidebar.jsx',
   'src/playground/ComponentPreviewBox.jsx',
   'src/playground/DocSearch.jsx',
+  'src/playground/StudioFrame.jsx',
   'src/playground/sections/PrinciplesSection.jsx',
   'src/playground/sections/ComponentsSection.jsx',
   'src/playground/sections/HomeSection.jsx',
@@ -98,6 +99,8 @@ export const CONSUMER_STYLE_FILES = [
   'src/playground/sections/PatternsSection.jsx',
   'src/playground/sections/ChartsSection.jsx',
   'src/playground/sections/MotionSection.jsx',
+  'src/playground/sections/BackgroundStudioSection.jsx',
+  'src/playground/sections/MorphIconStudioSection.jsx',
 ];
 
 function stripCssComments(css) {
