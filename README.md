@@ -35,11 +35,13 @@ node scripts/verify-tokens.test.mjs   # 校验脚本自身的聚焦测试
 | 页面 | 站内地址 |
 | --- | --- |
 | 首页 | `/` 或 `#home` |
-| 设计系统 | `#principles`，示例直达 `#patterns/SearchableSelect` |
+| 设计系统 | `#principles`，从 `#components` 查找组件，示例直达 `#patterns/SearchableSelect` |
 | 实验室 | `#lab`，工坊直达 `#backgrounds` 和 `#morphicons` |
 | 作品 | `#templates`，独立仪表盘位于 `./cases/2026.12.7/index.html` |
 
 在首页点击色片，或聚焦后按 Enter、空格轮换配色。桌面版设计系统可手动收起侧栏，浏览器会记住选择。窄屏通过顶部菜单切换页面。
+
+组件总览按基础组件、组合组件、图表和动效组织 20 组示例。可以按中文、英文或别名搜索，进入详情切换预览和代码，查看适用范围、交互状态、参数与键盘说明。返回总览时保留本次筛选，刷新后恢复全部。直接访问 `#patterns` 等原板块可以连续浏览，原有示例深链接打开对应组的详情。
 
 ## 优先级红线
 
