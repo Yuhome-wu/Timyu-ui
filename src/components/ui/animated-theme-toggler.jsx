@@ -5,6 +5,7 @@ import { flushSync } from "react-dom"
 
 import MorphIcon from "@/components/MorphIcon"
 import { cn } from "@/lib/utils"
+import { writePreference } from "@/lib/preferenceStorage"
 
 function polygonCollapsed(point, vertexCount) {
   const pairs = Array.from({ length: vertexCount }, () => point).join(", ")
@@ -210,7 +211,7 @@ export const AnimatedThemeToggler = ({
         onThemeChange?.(newTheme ? "dark" : "light")
       } else {
         setInternalIsDark(newTheme)
-        localStorage.setItem("theme", newTheme ? "dark" : "light")
+        writePreference("theme", newTheme ? "dark" : "light")
       }
     }
 

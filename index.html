@@ -7,8 +7,13 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&amp;family=Noto+Sans+SC:wght@400..700&amp;display=swap">
   <script>
-    if (localStorage.getItem('theme') === 'dark') {
-      document.documentElement.classList.add('dark');
+    // 存储可能被浏览器策略禁用：只做首屏明暗，读不到就保持浅色，站内切换不受影响。
+    try {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {
+      document.documentElement.classList.remove('dark');
     }
   </script>
 </head>

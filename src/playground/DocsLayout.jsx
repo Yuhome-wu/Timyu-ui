@@ -18,6 +18,7 @@ import {
 import { FloatingSidebar } from '@/design-system/patterns';
 import useJellyDockMotion from '@/design-system/patterns/useJellyDockMotion';
 import usePrefersReducedMotion from '@/lib/usePrefersReducedMotion';
+import { readPreference, writePreference } from '@/lib/preferenceStorage';
 import { DOC_SECTIONS, COMPONENTS_ROUTE } from './docSections.js';
 
 export { DOC_SECTIONS };
@@ -288,7 +289,7 @@ export default function DocsLayout({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(
-    () => window.localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === '1'
+    () => readPreference(SIDEBAR_COLLAPSE_KEY) === '1'
   );
   const pendingNavigationRef = useRef(null);
   const mainRef = useRef(null);
@@ -300,7 +301,7 @@ export default function DocsLayout({
   const isHome = activeArea === 'home';
 
   useEffect(() => {
-    const saved = window.localStorage.getItem('theme');
+    const saved = readPreference('theme');
     if (saved === 'dark') {
       document.documentElement.classList.add('dark');
     } else if (saved === 'light') {
@@ -340,7 +341,7 @@ export default function DocsLayout({
 
   const handleCollapsedChange = (next) => {
     setCollapsed(next);
-    window.localStorage.setItem(SIDEBAR_COLLAPSE_KEY, next ? '1' : '0');
+    writePreference(SIDEBAR_COLLAPSE_KEY, next ? '1' : '0');
   };
 
   // 抽屉里的选择一律延后到 onCloseAutoFocus：此时焦点陷阱已卸载，新标题才能真正拿到焦点。
