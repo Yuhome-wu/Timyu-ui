@@ -384,10 +384,16 @@ export function StudioFullscreenButton({ isFullscreen, onToggle }) {
  * @param {string} props.label 英文参数名
  * @param {string} [props.hint] 中文说明
  * @param {string | number} [props.value] 当前取值
+ * @param {'start' | 'center'} [props.align='start'] 标题对齐方式（无右侧取值时支持居中）
  */
-export function StudioFieldLabel({ label, hint, value }) {
+export function StudioFieldLabel({ label, hint, value, align = 'start' }) {
+  const centered = align === 'center' && value === undefined;
   return (
-    <div className="mb-[var(--ds-space-1)] flex items-center justify-between gap-[var(--ds-space-2)]">
+    <div
+      className={`mb-[var(--ds-space-1)] flex items-center gap-[var(--ds-space-2)] ${
+        centered ? 'justify-center text-center' : 'justify-between'
+      }`}
+    >
       <span style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-muted)' }}>
         {hint ? `${label} · ${hint}` : label}
       </span>
@@ -418,6 +424,7 @@ export function StudioFieldLabel({ label, hint, value }) {
  * @param {(id: string | number) => void} props.onChange
  * @param {2 | 3 | 4} [props.columns]
  * @param {boolean} [props.mono] 取值用等宽字体
+ * @param {'start' | 'center'} [props.labelAlign='start'] 分组标题对齐方式
  */
 export function StudioSegmented({
   label,
@@ -428,6 +435,7 @@ export function StudioSegmented({
   onChange,
   columns = 3,
   mono = false,
+  labelAlign = 'start',
 }) {
   const items = options.map((option) => ({
     value: option.id,
@@ -437,7 +445,7 @@ export function StudioSegmented({
 
   return (
     <div className="min-w-0">
-      <StudioFieldLabel label={label} hint={hint} />
+      <StudioFieldLabel label={label} hint={hint} align={labelAlign} />
       <JellyRadio
         items={items}
         value={value}

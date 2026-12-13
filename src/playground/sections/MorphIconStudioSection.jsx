@@ -785,7 +785,7 @@ export default function MorphIconStudioSection() {
 
           {panelOpen ? (
             <div
-              className="flex shrink-0 flex-wrap items-start gap-x-[var(--ds-space-4)] gap-y-[var(--ds-space-2)] border-b px-[var(--ds-space-4)] py-[var(--ds-space-3)]"
+              className="flex shrink-0 flex-wrap items-start gap-x-[var(--ds-space-6)] gap-y-[var(--ds-space-3)] border-b px-[var(--ds-space-4)] py-[var(--ds-space-3)] sm:gap-x-[var(--ds-space-8)]"
               style={{
                 backgroundColor:
                   'color-mix(in srgb, var(--ds-surface-soft) 55%, var(--ds-surface-card))',
@@ -799,6 +799,7 @@ export default function MorphIconStudioSection() {
                 value={springName}
                 columns={3}
                 mono
+                labelAlign="center"
                 onChange={(name) => {
                   setScrubbing(false);
                   setSpringName(name);
@@ -811,6 +812,7 @@ export default function MorphIconStudioSection() {
                 value={speed}
                 columns={4}
                 mono
+                labelAlign="center"
                 onChange={setSpeed}
               />
               <StudioSegmented
@@ -820,6 +822,7 @@ export default function MorphIconStudioSection() {
                 value={stroke}
                 columns={4}
                 mono
+                labelAlign="center"
                 onChange={setStroke}
               />
             </div>
