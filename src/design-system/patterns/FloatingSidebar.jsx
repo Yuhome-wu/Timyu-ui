@@ -199,6 +199,7 @@ function SidebarNavItem({
  * @param {import('react').ReactNode | ((ctx: { collapsed: boolean, toggleCollapsed: () => void }) => import('react').ReactNode)} [props.toolbar] 头部下方、导航上方的固定工具槽（如搜索入口）
  * @param {import('react').ReactNode | ((ctx: { collapsed: boolean, toggleCollapsed: () => void }) => import('react').ReactNode)} [props.footer]
  * @param {'fixed' | 'embedded'} [props.mode='fixed'] fixed 用于全屏应用壳（悬停整栏抬起）；embedded 用于卡片/分栏内嵌展示（不抬起）
+ * @param {string} [props.offsetTop='var(--ds-space-5)'] fixed 模式顶边偏移；外壳带 sticky 顶栏时用 calc() 让出顶栏高度
  * @param {string} [props.layoutScope='floating-sidebar'] 同屏多实例的命名空间标记，不同实例互不串位
  * @param {string} [props.ariaLabel='主导航']
  * @param {string} [props.className='']
@@ -215,6 +216,7 @@ export default function FloatingSidebar({
   toolbar,
   footer,
   mode = 'fixed',
+  offsetTop = 'var(--ds-space-5)',
   layoutScope = 'floating-sidebar',
   ariaLabel = '主导航',
   className = '',
@@ -223,7 +225,9 @@ export default function FloatingSidebar({
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState(defaultCollapsed);
   const [hoveredId, setHoveredId] = useState(null);
   const headerRowRef = useRef(null);
-  const focusHeaderOnCollapseRef = useRef(false);
+  const collapseButtonRef = useRef(null);
+  // 折叠与展开都会卸载当前焦点所在控件：收起后落到 header 槽里的展开入口，展开后落回收起按钮。
+  const pendingFocusRef = useRef(null);
 
   const isControlled = typeof controlledCollapsed === 'boolean';
   const collapsed = isControlled ? controlledCollapsed : uncontrolledCollapsed;
@@ -231,24 +235,28 @@ export default function FloatingSidebar({
   const toggleCollapsed = () => {
     const next = !collapsed;
     setHoveredId(null);
+    pendingFocusRef.current = next ? 'header' : 'toggle';
     if (!isControlled) setUncontrolledCollapsed(next);
     onCollapsedChange?.(next);
   };
 
   const handleCollapseClick = () => {
-    focusHeaderOnCollapseRef.current = true;
     toggleCollapsed();
   };
 
-  // 收起后切换按钮整体卸载，焦点必须落到 header 槽里仍然可见的展开入口上。
   useEffect(() => {
-    if (!focusHeaderOnCollapseRef.current) return;
-    focusHeaderOnCollapseRef.current = false;
-    if (!collapsed) return;
-    const nextFocus = headerRowRef.current?.querySelector(
-      'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
-    );
-    nextFocus?.focus();
+    const pending = pendingFocusRef.current;
+    if (!pending) return;
+    pendingFocusRef.current = null;
+    if (pending === 'header') {
+      const nextFocus = headerRowRef.current?.querySelector(
+        'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      );
+      nextFocus?.focus();
+      return;
+    }
+    // 展开入口整体卸载后焦点会掉到 body；没有收起按钮（collapsible=false）时保持原状，不抢焦点。
+    collapseButtonRef.current?.focus();
   });
 
   // 整栏抬起只属于应用外壳；内嵌示例与移动端 Sheet 不能整栏上浮（也不挂外壳悬浮阴影）。
@@ -269,7 +277,7 @@ export default function FloatingSidebar({
 
   const positionClass =
     mode === 'fixed'
-      ? 'fixed top-[var(--ds-space-5)] bottom-[var(--ds-space-5)] left-[var(--ds-space-5)]'
+      ? 'fixed bottom-[var(--ds-space-5)] left-[var(--ds-space-5)]'
       : 'relative h-full';
 
   const fadeStyle = {
@@ -305,6 +313,7 @@ export default function FloatingSidebar({
           : 'w-[var(--ds-layout-sidebar-width)]'
       } ${className}`}
       style={{
+        top: mode === 'fixed' ? offsetTop : undefined,
         zIndex: mode === 'fixed' ? 'var(--ds-z-sticky)' : undefined,
         borderColor: 'var(--ds-border-default)',
         backgroundColor: 'var(--ds-surface-glass)',
@@ -341,6 +350,7 @@ export default function FloatingSidebar({
           {collapsible && !collapsed ? (
             <button
               type="button"
+              ref={collapseButtonRef}
               onClick={handleCollapseClick}
               aria-label="收起侧边栏"
               title="收起侧边栏"
