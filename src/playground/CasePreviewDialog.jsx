@@ -60,7 +60,7 @@ export default function CasePreviewDialog({ item, onClose, triggerRef }) {
           <div
             role="group"
             aria-label="截图缩放方式"
-            className="flex shrink-0 items-center gap-[var(--ds-space-1)]"
+            className="flex min-w-0 flex-wrap items-center gap-[var(--ds-space-1)]"
           >
             <Button
               size="sm"
@@ -68,7 +68,10 @@ export default function CasePreviewDialog({ item, onClose, triggerRef }) {
               aria-pressed={fitToWindow}
               onClick={() => setFitToWindow(true)}
             >
-              <Minimize2 className="size-[var(--ds-space-3)]" aria-hidden="true" />
+              <Minimize2
+                className="hidden size-[var(--ds-space-3)] sm:block"
+                aria-hidden="true"
+              />
               适应窗口
             </Button>
             <Button
@@ -77,7 +80,10 @@ export default function CasePreviewDialog({ item, onClose, triggerRef }) {
               aria-pressed={!fitToWindow}
               onClick={() => setFitToWindow(false)}
             >
-              <Maximize2 className="size-[var(--ds-space-3)]" aria-hidden="true" />
+              <Maximize2
+                className="hidden size-[var(--ds-space-3)] sm:block"
+                aria-hidden="true"
+              />
               查看原图
             </Button>
             <DialogClose asChild>

@@ -10,30 +10,42 @@
  * @property {string} [target] 子目标 docId（对应示例卡 data-doc-id）
  */
 
-/** @type {HomeNavEntry[]} */
+/**
+ * 更新条目额外要求真实日期（YYYY.MM.DD），纯入口不写日期。
+ * @typedef {HomeNavEntry & { date: string }} HomeUpdateEntry
+ */
+
+/** 同日的多条更新共用同一个 date，首页按日期分组。
+ * @type {HomeUpdateEntry[]} */
 export const HOME_RECENT_UPDATES = [
   {
-    id: 'sidebar-search',
-    label: '悬浮侧栏与站内搜索',
-    note: '组合组件 · 目录导航与 Ctrl K 检索',
+    id: 'jelly-dock',
+    date: '2026.12.13',
+    label: '果冻导航',
+    note: '顶部导航沿用程序坞的放大与回弹。',
+    section: 'motion',
+    target: 'JellyDock',
+  },
+  {
+    id: 'floating-sidebar',
+    date: '2026.12.13',
+    label: '悬浮侧栏',
+    note: '收起目录后，刷新仍能记住选择。',
     section: 'patterns',
     target: 'FloatingSidebar',
   },
   {
-    id: 'backgrounds',
-    label: '动态背景',
-    note: '实验室 · ShapeGrid 与 Grainient 画布',
-    section: 'backgrounds',
-  },
-  {
-    id: 'morphicons',
-    label: '动态图标',
-    note: '实验室 · MorphIcon 图标变形',
-    section: 'morphicons',
+    id: 'magic-card',
+    date: '2026.12.13',
+    label: '聚光卡片',
+    note: '聚光留在卡片内，边框保持中性。',
+    section: 'motion',
+    target: 'MagicCard',
   },
 ];
 
-/** 实验室入口：只保留两个可用工坊，避免空占位卡片。 */
+/** 实验室入口：只保留两个可用工坊，避免空占位卡片。
+ * @type {HomeNavEntry[]} */
 export const LAB_ENTRIES = [
   {
     id: 'backgrounds',
