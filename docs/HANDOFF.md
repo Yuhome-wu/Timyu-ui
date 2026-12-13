@@ -2,9 +2,9 @@
 
 ## 当前完成情况 · 2026-12-14
 
-**工作室改版、文案精简和图标工坊修复已发布。** [正式站](https://yuhome-wu.github.io/Timyu-ui/) · [动态图标工坊](https://yuhome-wu.github.io/Timyu-ui/#morphicons) · [代码部署记录](https://github.com/Yuhome-wu/Timyu-ui/actions/runs/49134807725) · [全屏与交互复验](#morphicon-release)
+**全站果冻单选与工坊交互复用已发布。** [正式站](https://yuhome-wu.github.io/Timyu-ui/) · [动态图标工坊](https://yuhome-wu.github.io/Timyu-ui/#morphicons) · [组件总览](https://yuhome-wu.github.io/Timyu-ui/#components) · [部署记录](https://github.com/Yuhome-wu/Timyu-ui/actions) · [复验结果](#jelly-reuse)
 
-最新功能提交 `399d6b0`，发布分支 `main`。Phase 00 审计与 01–06 实施和发布已完成，02 首页、03 组件文档和 04 实验室已单独获用户确认。
+最新功能提交 `e49a7a0`，发布分支 `main`。Phase 00 审计与 01–06 实施和发布已完成，02 首页、03 组件文档和 04 实验室已单独获用户确认。
 
 [精简前](copy-review/before-MagicCard.jpg) · [精简后](copy-review/after-MagicCard.jpg) · [手机详情](copy-review/mobile-SearchableSelect.jpg) · [设计概览](copy-review/after-principles.jpg) · [实验室](copy-review/lab.jpg) · [色样弹窗](copy-review/palette.jpg) · [图标工坊](copy-review/after-morphicons.jpg) · [复核结果](#copy-review)
 
@@ -29,12 +29,14 @@
 | 作品 | 两件作品可由搜索直达复盘、成品与资产去向。晶球按需启动，仪表盘有原图与五个关联链接 | `94bc944` · `#templates` |
 | 文案精简 | 清理重复提示和维护说明，保留参数、键盘操作和异常反馈，补充后续文案规则 | `81c8b95` · [界面提示](../DESIGN.md) |
 | 全站回归 | 解决存储被拒时整站白屏的问题，复核主题、导航、组件、搜索、实验和作品，完成本地生产包验收 | `56a50d4` |
+| 全站交互复用 | 19 组互斥选择使用 JellyRadio，图标工坊标题随参数组居中。保留固定点击范围、按压回弹和减弱动态偏好。工坊参数切换避免重绘无关的图标列表 | `a8f66aa` → `e49a7a0` · [交互验收](#jelly-reuse) |
 | 工坊全屏与悬停 | 全屏图标列表填满剩余空间，分类菜单、搜索和图标库切换均有悬停反馈。手机搜索框在空间不足时独占下一行 | `399d6b0` · `#morphicons` |
 
 ### 已经验证到哪一步
 
 | 复验范围 | 最近一次对应阶段的记录 |
 | --- | --- |
+| 全站交互 | 85 项自动化测试通过。桌面、手机各复验 37 个入口、20 组详情和 57 行参数。实测三组参数的悬停、点击回弹与数值导出 |
 | 图标工坊修复 | 12 组尺寸及高屏复验，搜索框输入、分类悬停、键盘与分页验证通过。见[发布复核](#morphicon-release) |
 | 全站提示 | 20 组详情四个说明区正文精简约 57%，57 行参数名称保留。85 项测试通过。见[文案复核](#copy-review) |
 | Phase 05–06 | 85 项测试、两种视口各 17 个页面与 20 个组件详情、8 种尺寸下 48 组布局检查通过。详见[回归结果](#phase-06) |
@@ -47,17 +49,68 @@
 
 ### 下一步
 
-1. 反馈修复时附站内入口、主题、视口尺寸和操作步骤。优先复测图标分类菜单、搜索输入和全屏参数栏，按复现结果决定是否改动。
+1. 反馈修复时附站内入口、主题、视口尺寸和操作步骤。先查同类控件与共享组件，再核对真实数据量下的悬停、按压、回弹、键盘与减少动态。
 2. 新作品沿用[作品复盘与资产筛选](CASE-REVIEW.md)。正式组件按真实复用需求增加，暂缓专属 Skill。
 3. 本次发布已结束。后续版本重新核对远端、分支与测试结果，再按授权部署。
 
 ## 接手与复核
 
-- 发布分支为 `main`，本轮集成分支为 `integration/timyu-studio`。先运行 `git status -sb` 和 `git log -5 --oneline`。用 `git diff cfefa20..399d6b0 --stat` 查看本次发布相对旧站的累计改动，用 `git diff 45326f4..56a50d4 --stat` 单看作品和全站修复。文档提交与页面代码提交分开核对。
+- 发布分支为 `main`，`integration/timyu-studio` 保留为早期集成分支。先运行 `git status -sb` 和 `git log -5 --oneline`。用 `git diff cfefa20..e49a7a0 --stat` 查看本次发布相对旧站的累计改动，用 `git diff 7fdb3de..e49a7a0 --stat` 单看果冻交互复用。文档提交与页面代码提交分开核对。
 - 真实仓库为 `my-design-system`。相邻的 `1ui-TimYu/2026.12.7` 属于冻结参考案例，勿在该目录开发。保留 `public/cases/2026.12.7/`、备份、已有作品与用户改动。
 - 从 Phase 03 起，项目默认派遣 **AGY（Antigravity）与 Pi**，使用各自配置的默认模型。负责人负责设计、委派、文档、审查、返工、整合与最终验收。执行者按文件边界实现代码，AGY 也可协助视觉复核。负责人用 Chrome DevTools MCP 独立验证。问题退回原执行者，复测后再标记完成。每完成一步简要汇报。本次 Phase 05–06 按用户指定增加 Qoder，旧阶段保留当时实际执行者。
 - 文档兼容 `/playground`。独立仪表盘位于 `/cases/2026.12.7/index.html`。仓库早期 V1.0 文件提及单主题、10 个板块与根路由仪表盘，验收按现行实现覆盖浅深主题与全部入口。
 - 常用命令为 `npm run dev`（默认 5174），验收环境用 `node node_modules/vite/bin/vite.js --port 5173 --host 127.0.0.1`。启动前先查已有服务。
+
+<a id="jelly-reuse"></a>
+
+## 2026-12-14 · 复用果冻单选与按压反馈
+
+首轮从 `7fdb3de` 到 `a8f66aa`，三个 AGY 会话分别负责公共单选与工坊、视图与筛选、组件示例与预设。负责人核对源码差异、录取真实指针事件和中间帧，在 Chrome DevTools MCP 实测后返工。以[图标工坊](https://yuhome-wu.github.io/Timyu-ui/#morphicons)为主路径。[部署记录](https://github.com/Yuhome-wu/Timyu-ui/actions/runs/49137774669)
+
+[改动前](jelly-review/before-selected.jpg) · [标题调整前](jelly-review/before-align.jpg) · [标题居中后](jelly-review/aligned-selected.jpg) · [手机工坊](jelly-review/aligned-390.jpg) · [窄屏分类](jelly-review/review-catalog.jpg) · [折行隔离](jelly-review/wrap.jpg)
+
+### 组件清单
+
+| 位置 | 复用与取舍 |
+| --- | --- |
+| [JellyRadio](../src/components/JellyRadio.jsx) 与[样式](../src/components/JellyRadio.css) | 沿用 primitives 导出，补齐紧凑模式、列数、真实行隔离、单项可访问名称和受控面板关系。原生按钮固定，内部视觉层抬升、受压和回弹。沿用 usePrefersReducedMotion 响应系统偏好 |
+| [StudioSegmented 与导出](../src/playground/StudioFrame.jsx) | 图标的弹簧、速度、描边，背景的图形、方向、渐变类型，以及两工坊的 JSX / 配置 JSON 选择 |
+| [图标工坊](../src/playground/sections/MorphIconStudioSection.jsx)与[背景工坊](../src/playground/sections/BackgroundStudioSection.jsx) | Outline / Fill、Shape Grid / Grainient。图标列表复用现有 memo，稳定选择回调，切换参数时不重绘无关图标 |
+| 目录、实验室、布局与查看方式 | 组件分类、全部探索与收藏、响应式断点、20 组详情的预览与代码、案例截图缩放均复用 JellyRadio |
+| 示例 | 图表类型、进度环百分比、尺寸档位、列表密度、抽屉方向使用同一个单选组件 |
+| 可重复操作 | 重设预设、KPI 变体、工坊操作按钮沿用 Button。色样保留渐变和选中环，首页只移动内部色点。保留顶栏原生链接、侧栏滑标、切换菜单、开关和独立展开按钮原有语义 |
+
+以上按用途统计为 19 组互斥选择，同一用途在多页出现只计一次。放弃逐页新写动画，也放弃将所有按钮一律改成单选。重复点击预设仍能恢复参数，收藏仍可再次取消。
+
+### 令牌与交互状态
+
+| 元素 | 令牌 |
+| --- | --- |
+| 紧凑胶囊、文字、间距 | `--ds-radius-pill`、`--ds-space-7`、`--ds-font-xs`、`--ds-space-1`、`--ds-space-2` |
+| 选中与未选中 | `--ds-text-primary`、`--ds-text-inverse`、`--ds-surface-pill`、`--ds-text-subtle` |
+| 默认轮廓、悬停、键盘焦点 | `--ds-border-default`、`--ds-border-hover`、`--ds-shadow-float`、`--ds-border-focus` |
+| 默认示例三档字阶 | `--ds-font-sm`、`--ds-font-menu`、`--ds-font-body` |
+
+| 状态 | 判定与覆盖 |
+| --- | --- |
+| default / hover / active | 选中态有独立底色。实测三组参数悬停中心上浮 4 像素，按下和松开有可见形变，点击范围固定。320 宽断点选项折为两行时，指针移入第一行，第二行保持原位 |
+| focus-visible | Tab 进入当前项，方向键、Home / End 改选。检查代码面板关联、退出弹窗回焦、取消最后一项收藏后回到空态按钮。切到减少动态时停止位移，仍可操作 |
+| disabled / loading | 保留原控件的禁用与跳过逻辑，未新增异步单选状态。首批 320 个图标的桌面全屏保持内部滚动 |
+| empty / error | 空收藏可返回全部探索，空搜索可清空。复制、存储和 WebGL 异常逻辑沿用既有实现，本轮未重跑全部异常注入 |
+
+### 复验与返工
+
+- 初版全屏有 320 个可用图标。三个参数切换时实测点击后首个绘制帧约为 601、521、426 毫秒，回弹几乎不可见。检查发现传给图标列表的回调在每次调参时都会重新创建。稳定回调并隔离示例后，同一视口下最后一轮本地采样约为 85、79、91 毫秒。此处是同一浏览器的单次观测，不代表其他设备的帧率。
+- 正式站切换到 snappy、0.5×、1.5 时可见回弹。配置导出为字符串 snappy 和数值 0.5、1.5。首次页面加载时曾记录到布局尺寸变化，字体就绪后复测，悬浮和点击期间按钮范围稳定。
+- 组件预览与代码在桌面和手机模拟各 20 组通过，57 行参数保留。两端各检查 37 个入口。测试了空收藏返回、弹窗缩放、方向键切换、列表密度、抽屉方向、图表切换、默认三档尺寸、渐变类型和预设重选。
+- 本地令牌校验、生产构建、85 项 Node 测试及差异检查通过。冻结案例 14 个静态文件与构建输出一致。1340 × 1200 浅色整页截图与基线相同，46 项运行时变量与 4 项计算样式通过。移动端使用浏览器模拟，未实测实体手机与外部读屏器。
+
+### 参数标题对齐 · `e49a7a0`
+
+- [StudioFieldLabel 和 StudioSegmented](../src/playground/StudioFrame.jsx) 支持可选的居中标题。[图标工坊](../src/playground/sections/MorphIconStudioSection.jsx)对 spring、speed、stroke 启用，标题锚定整组静止按钮的中心。跟随当前选项会让标题随操作左右跳动，故放弃该方案。背景工坊的字段仍靠左。
+- 组内横距 → `--ds-space-2`，宽屏组距 → `--ds-space-8`，窄屏组距 → `--ds-space-6`，纵向行距 → `--ds-space-3`。标题和所属胶囊一起换行。没有新增令牌。
+- 在 320、390、430、640、740、768、1024、1536、1896 宽复测。普通与全屏布局、悬浮和选中状态下，标题文字中心与首尾按钮边界中点的最大实测偏差为 0.01 CSS 像素。同一宽度下切换选项未移动标题，未见页面横向溢出。
+
 
 <a id="morphicon-release"></a>
 
