@@ -119,7 +119,7 @@ export const DOC_SEARCH_TARGETS = [
     target: 'FloatingSidebar',
     label: '浮动侧边栏',
     meta: 'FloatingSidebar',
-    keywords: ['侧边栏', 'sidebar', '导航', 'nav', '折叠', '菜单'],
+    keywords: ['侧边栏', 'sidebar', '悬浮侧栏', '导航', 'nav', '折叠', '菜单', '目录'],
   },
 
   // 08 图表规范
@@ -197,6 +197,40 @@ export const DOC_SEARCH_TARGETS = [
     label: '弹性扇形翻转卡组',
     meta: 'BounceCards',
     keywords: ['卡组', '卡片', 'cards', '弹入', 'bounce', '翻转'],
+  },
+];
+
+/**
+ * 站点入口与实验室直达项：不挂示例卡 `data-doc-id`，点击进入板块顶部。
+ * 只参与命令检索与路由，不进 DOC_SECTIONS 的侧栏目录。
+ * 背景与图标工坊不在这里重复建条目：它们属于文档板块，别名写在 DOC_SECTIONS.keywords 里。
+ *
+ * @typedef {Object} DocSearchSiteTarget
+ * @property {string} id 条目唯一 id
+ * @property {string} section 目标路由 id（可为 home / lab）
+ * @property {string} label 中文名称
+ * @property {string} meta 英文名 / 补充说明
+ * @property {string} category 行右侧简短分类
+ * @property {string[]} [aliases] 可搜别名
+ */
+
+/** @type {DocSearchSiteTarget[]} */
+export const DOC_SEARCH_SITE_TARGETS = [
+  {
+    id: 'site-home',
+    section: 'home',
+    label: '首页',
+    meta: 'Home',
+    category: '站点',
+    aliases: ['首页', '主页', 'home', '站点首页'],
+  },
+  {
+    id: 'site-lab',
+    section: 'lab',
+    label: '实验室',
+    meta: 'Lab',
+    category: '站点',
+    aliases: ['实验室', 'lab', '实验', '工坊入口'],
   },
 ];
 
@@ -331,21 +365,23 @@ export function scoreDocSearchEntry(_value, search, keywords) {
 }
 
 /**
- * 组装搜索分组。`sections` 只需 `{ id, index, label, group? }`，`cases` 只需
+ * 组装搜索分组。`sections` 只需 `{ id, index, label, group?, keywords? }`，`cases` 只需
  * `{ id, title, status, tags }`；案例不索引目录路径或启动命令。
  * 每条 item 额外带 `category`（行右侧的简短语义分类，也是唯一的分类信息）；
  * 分组额外带 `title`（不含编号），供面板标题使用。
  *
  * @param {Object} [options]
- * @param {Array<{ id: string, index: string, label: string, group?: string }>} [options.sections]
+ * @param {Array<{ id: string, index: string, label: string, group?: string, keywords?: string[] }>} [options.sections]
  * @param {DocSearchTarget[]} [options.targets]
  * @param {Array<{ id: string, title: string, status?: string, tags?: string[] }>} [options.cases]
+ * @param {DocSearchSiteTarget[]} [options.sites] 站点入口（首页 / 实验室 / 实验室直达项）
  * @returns {Array<{ heading: string, title: string, items: Array<{ id: string, section: string, target: string, label: string, meta: string, category: string, keywords: string[] }> }>}
  */
 export function buildDocSearchGroups({
   sections = [],
   targets = DOC_SEARCH_TARGETS,
   cases = [],
+  sites = DOC_SEARCH_SITE_TARGETS,
 } = {}) {
   const sectionItems = sections.map((section) => {
     const traits = DOC_SEARCH_SECTION_TRAITS[section.id] ?? { category: '板块' };
@@ -360,7 +396,7 @@ export function buildDocSearchGroups({
       keywords: buildDocSearchKeywords({
         id: section.id,
         label: section.label,
-        aliases: [`#${section.id}`],
+        aliases: [`#${section.id}`, ...(section.keywords ?? [])],
       }),
     };
   });
@@ -378,6 +414,22 @@ export function buildDocSearchGroups({
       label: item.title,
       aliases: ['Dashboard', 'dashboard', '仪表盘', '参考案例', '案例', 'cases'],
       tags: item.tags ?? [],
+    }),
+  }));
+
+  // 站点入口（首页 / 实验室）：与示例卡无关，独立成组，排在板块列表之后。
+  const siteItems = sites.map((entry) => ({
+    id: entry.id,
+    section: entry.section,
+    target: '',
+    label: entry.label,
+    meta: entry.meta ?? '',
+    category: entry.category ?? '站点',
+    keywords: buildDocSearchKeywords({
+      id: entry.id,
+      label: entry.label,
+      meta: entry.meta,
+      aliases: entry.aliases ?? [],
     }),
   }));
 
@@ -408,7 +460,11 @@ export function buildDocSearchGroups({
     })
     .filter((group) => group.items.length > 0);
 
-  return [{ heading: '板块', title: '板块', items: sectionItems }, ...demoGroups];
+  return [
+    { heading: '板块', title: '板块', items: sectionItems },
+    ...(siteItems.length ? [{ heading: '站点入口', title: '站点入口', items: siteItems }] : []),
+    ...demoGroups,
+  ];
 }
 
 /**

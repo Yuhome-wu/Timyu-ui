@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { CornerDownLeft, X } from 'lucide-react';
+import { CornerDownLeft, FlaskConical, Home, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from '@/design-system/primitives';
 import {
@@ -13,7 +13,12 @@ import { CASE_SHOWCASE_LIST } from '@/design-system/fixtures/template.fixtures.j
 import usePrefersReducedMotion from '@/lib/usePrefersReducedMotion';
 import { DOC_SECTIONS } from './docSections.js';
 
-const SECTION_ICONS = new Map(DOC_SECTIONS.map((section) => [section.id, section.icon]));
+const SECTION_ICONS = new Map([
+  ...DOC_SECTIONS.map((section) => [section.id, section.icon]),
+  // 站点入口不在 DOC_SECTIONS 里，图标在此补齐，避免搜索结果出现空图标槽。
+  ['home', Home],
+  ['lab', FlaskConical],
+]);
 const ENGLISH_NAME_RE = /^[\x20-\x7e]+$/;
 
 /** 选中底跨行连续滑行：与侧栏胶囊同一套弹簧语言。 */

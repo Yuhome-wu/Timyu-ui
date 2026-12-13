@@ -1,8 +1,6 @@
-import { useRef, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Expand } from 'lucide-react';
-import { Button } from '../../design-system/primitives/index.js';
-import { CASE_SHOWCASE_LIST } from '../../design-system/fixtures/template.fixtures.js';
-import CasePreviewDialog from '../CasePreviewDialog.jsx';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { getSectionTitle } from '../docSections.js';
+import { createDocLinkHandler } from '../docLink.js';
 
 /*
  * AI-READABLE DESIGN PRINCIPLES (hidden from visual UI showcase):
@@ -20,149 +18,98 @@ const FOCUS_RING_CLASS =
 
 const FOOTER_LINK_CLASS = `rounded-[var(--ds-radius-item)] px-[var(--ds-space-1)] transition-colors hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`;
 
+/** 设计系统入口分组：只导向已有的文档板块，标题与序号统一取自 DOC_SECTIONS。 */
+const ENTRY_GROUPS = [
+  {
+    id: 'foundation',
+    title: '设计基础',
+    description: '颜色、字体、间距与布局的规范页。',
+    sections: ['colors', 'typography', 'spacing', 'layout'],
+  },
+  {
+    id: 'primitives',
+    title: '基础组件',
+    description: '基础控件与图标的可运行示例。',
+    sections: ['primitives'],
+  },
+  {
+    id: 'patterns',
+    title: '组合模式',
+    description: '指标卡、通知、选择框与悬浮侧栏等组合组件。',
+    sections: ['patterns'],
+  },
+  {
+    id: 'charts-motion',
+    title: '图表与动效',
+    description: '图表规范页与交互动效演示。',
+    sections: ['charts', 'motion'],
+  },
+];
+
+/**
+ * 设计概览：设计系统的入口页，只说明各页用途并给出跳转。
+ * 参考案例统一在「作品」与首页精选里，这里不再重复仪表盘展板。
+ *
+ * @param {Object} props
+ * @param {(section: string, target?: string) => void} [props.onNavigate] 站内跳转
+ */
 export default function PrinciplesSection({ onNavigate }) {
-  const [previewCase, setPreviewCase] = useState(null);
-  // 与 TemplatesSection 一致：记录触发按钮，关闭截图查看器时归还焦点
-  const previewTriggerRef = useRef(null);
-
-  const openPreview = (event, item) => {
-    previewTriggerRef.current = event.currentTarget;
-    setPreviewCase(item);
-  };
-
-  // 站内深链接优先走路由回调（不刷新、不丢滚动接管）；未接入时退回原生 hash 跳转。
-  const jumpTo = (section, target = '') => (event) => {
-    if (!onNavigate) return;
-    // Ctrl/Cmd/Shift/Alt 与中键点击交给浏览器，保留原生打开方式。
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    onNavigate(section, target);
-  };
-
   return (
     <div className="space-y-[var(--ds-space-6)]">
       <header className="space-y-[var(--ds-space-2)]">
-        <h1
-          className="font-bold tracking-tight"
-          style={{ fontSize: 'var(--ds-font-large)' }}
-        >
-          TimYu&apos;ui
+        <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
+          {getSectionTitle('principles')}
         </h1>
         <p style={{ fontSize: 'var(--ds-font-body)', color: 'var(--ds-text-subtle)' }}>
-          个人设计系统与前端组件库
+          查阅设计规范，预览组件并复制示例代码。
         </p>
       </header>
 
-      {CASE_SHOWCASE_LIST.map((item) => (
-        <article
-          key={item.id}
-          className="flex flex-col gap-[var(--ds-space-5)] lg:grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start lg:gap-[var(--ds-space-7)]"
-        >
-          {/* 封面：保持原始比例完整呈现，点击放大 */}
-          <button
-            type="button"
-            onClick={(event) => openPreview(event, item)}
-            aria-label={`放大查看「${item.title}」截图`}
-            className={`relative order-2 block w-full overflow-hidden rounded-[var(--ds-radius-card)] border text-left cursor-pointer lg:order-none ${FOCUS_RING_CLASS}`}
-            style={{
-              borderColor: 'var(--ds-border-default)',
-              backgroundColor: 'var(--ds-surface-soft)',
-            }}
+      <div>
+        {ENTRY_GROUPS.map((group) => (
+          <section
+            key={group.id}
+            aria-labelledby={`principles-${group.id}`}
+            className="grid gap-[var(--ds-space-2)] border-t py-[var(--ds-space-4)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-[var(--ds-space-6)]"
+            style={{ borderColor: 'var(--ds-border-default)' }}
           >
-            <img src={item.cover} alt={`${item.title} 实景截图`} className="block w-full" />
-            <span
-              className="absolute right-[var(--ds-space-3)] bottom-[var(--ds-space-3)] inline-flex items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-pill)] px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-medium"
-              style={{
-                backgroundColor: 'var(--ds-text-primary)',
-                color: 'var(--ds-text-inverse)',
-                fontSize: 'var(--ds-font-xs)',
-              }}
-            >
-              <Expand className="size-[var(--ds-space-3)]" aria-hidden="true" />
-              查看大图
-            </span>
-          </button>
-
-          {/* 案例信息：移动端拆开排序为「标题 → 截图 → 说明 → 操作 → 关联组件」，宽屏收拢成右栏 */}
-          <div className="contents lg:block lg:space-y-[var(--ds-space-4)]">
-            <h2
-              className="order-1 font-semibold"
-              style={{ fontSize: 'var(--ds-font-heading)' }}
-            >
-              {item.title}
-            </h2>
-
-            <p
-              className="order-3"
-              style={{
-                fontSize: 'var(--ds-font-sm)',
-                lineHeight: 1.6,
-                color: 'var(--ds-text-muted)',
-              }}
-            >
-              {item.intro}
-            </p>
-
-            <div className="order-4 flex flex-wrap items-center gap-[var(--ds-space-3)]">
-              {item.previewUrl ? (
-                <Button
-                  asChild
-                  className="rounded-[var(--ds-radius-control)]"
-                  style={{ fontSize: 'var(--ds-font-body)' }}
-                >
-                  <a
-                    href={item.previewUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-[var(--ds-space-1)]"
-                  >
-                    <span>打开案例</span>
-                    <ArrowUpRight className="size-[var(--ds-space-3)]" aria-hidden="true" />
-                  </a>
-                </Button>
-              ) : null}
-              <Button
-                variant="outline"
-                asChild
-                className="rounded-[var(--ds-radius-control)]"
-                style={{ fontSize: 'var(--ds-font-body)' }}
+            <div>
+              <h2
+                className="font-semibold"
+                id={`principles-${group.id}`}
+                style={{ fontSize: 'var(--ds-font-heading)' }}
               >
-                <a href="#patterns" onClick={jumpTo('patterns')}>
-                  查看组件
-                </a>
-              </Button>
+                {group.title}
+              </h2>
+              <p
+                className="mt-[var(--ds-space-1)]"
+                style={{ fontSize: 'var(--ds-font-body)', color: 'var(--ds-text-muted)' }}
+              >
+                {group.description}
+              </p>
             </div>
-
-            <nav aria-label="关联组件" className="order-5">
-              <h3
-                className="font-medium"
-                style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-muted)' }}
-              >
-                关联组件
-              </h3>
-              <ul className="mt-[var(--ds-space-2)] space-y-[var(--ds-space-1)]">
-                {item.relatedComponents.map((component) => (
-                  <li key={component.label}>
-                    <a
-                      href={`#${component.section}/${component.target}`}
-                      onClick={jumpTo(component.section, component.target)}
-                      className={`flex items-center justify-between gap-[var(--ds-space-2)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] transition-colors hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
-                      style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-subtle)' }}
-                    >
-                      <span>{component.label}</span>
-                      <ArrowRight
-                        className="size-[var(--ds-space-3)] shrink-0"
-                        aria-hidden="true"
-                        style={{ color: 'var(--ds-text-muted)' }}
-                      />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-        </article>
-      ))}
+            <ul className="flex flex-wrap gap-x-[var(--ds-space-4)] gap-y-[var(--ds-space-1)] lg:justify-end">
+              {group.sections.map((section) => (
+                <li key={section}>
+                  <a
+                    href={`#${section}`}
+                    onClick={createDocLinkHandler(onNavigate, section)}
+                    className={`inline-flex items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] transition-colors hover:bg-[var(--ds-surface-hover)] ${FOCUS_RING_CLASS}`}
+                    style={{ fontSize: 'var(--ds-font-body)', color: 'var(--ds-text-subtle)' }}
+                  >
+                    <span>{getSectionTitle(section)}</span>
+                    <ArrowRight
+                      className="size-[var(--ds-space-3)] shrink-0"
+                      style={{ color: 'var(--ds-text-muted)' }}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
 
       <nav
         aria-label="站点入口"
@@ -170,37 +117,16 @@ export default function PrinciplesSection({ onNavigate }) {
         style={{ borderColor: 'var(--ds-border-default)' }}
       >
         <a
-          href="#colors"
-          onClick={jumpTo('colors')}
-          className={FOOTER_LINK_CLASS}
-          style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-subtle)' }}
-        >
-          设计规范
-        </a>
-        <a
-          href="#primitives"
-          onClick={jumpTo('primitives')}
-          className={FOOTER_LINK_CLASS}
-          style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-subtle)' }}
-        >
-          组件文档
-        </a>
-        <a
           href={GITHUB_URL}
           target="_blank"
           rel="noreferrer"
-          className={FOOTER_LINK_CLASS}
+          className={`${FOOTER_LINK_CLASS} inline-flex items-center gap-[var(--ds-space-1)]`}
           style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-subtle)' }}
         >
           GitHub 仓库
+          <ArrowUpRight className="size-[var(--ds-space-3)]" aria-hidden="true" />
         </a>
       </nav>
-
-      <CasePreviewDialog
-        item={previewCase}
-        onClose={() => setPreviewCase(null)}
-        triggerRef={previewTriggerRef}
-      />
     </div>
   );
 }

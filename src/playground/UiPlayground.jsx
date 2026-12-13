@@ -4,8 +4,11 @@ import { useRef, useLayoutEffect, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Toaster, TooltipProvider } from '../design-system/primitives/index.js';
 import { CursorFeedbackToast } from '../design-system/patterns/index.js';
-import DocsLayout, { DOC_SECTIONS } from './DocsLayout.jsx';
+import DocsLayout from './DocsLayout.jsx';
 import DocSearch from './DocSearch.jsx';
+import { DEFAULT_ROUTE_ID, getRouteLabel, isKnownHash, isKnownRoute, readRouteFromHash } from './docSections.js';
+import HomeSection from './sections/HomeSection.jsx';
+import LabSection from './sections/LabSection.jsx';
 import PrinciplesSection from './sections/PrinciplesSection.jsx';
 import ColorsSection from './sections/ColorsSection.jsx';
 import TypographySection from './sections/TypographySection.jsx';
@@ -19,38 +22,13 @@ import BackgroundStudioSection from './sections/BackgroundStudioSection.jsx';
 import MorphIconStudioSection from './sections/MorphIconStudioSection.jsx';
 import TemplatesSection from './sections/TemplatesSection.jsx';
 
-const VALID_IDS = new Set(DOC_SECTIONS.map((s) => s.id));
-
-/**
- * 读取 Hash 路由：`#patterns` 或子目标 `#patterns/SearchableSelect`。
- * 未知板块回落到首屏，但不改写原始 Hash。
- *
- * @returns {{ section: string, target: string }}
- */
-function readRouteFromHash() {
-  if (typeof window === 'undefined') return { section: 'principles', target: '' };
-  const [rawId = '', rawTarget = ''] = window.location.hash
-    .replace(/^#/, '')
-    .trim()
-    .split('/');
-  if (!VALID_IDS.has(rawId)) return { section: 'principles', target: '' };
-  return { section: rawId, target: rawTarget };
-}
-
-/** 当前地址是否指向有效板块（含子目标），用于区分「首访首页」与「深链接」。 */
-function hasHashRoute() {
-  if (typeof window === 'undefined') return false;
-  const [rawId = ''] = window.location.hash.replace(/^#/, '').trim().split('/');
-  return VALID_IDS.has(rawId);
-}
-
 export default function UiPlayground() {
   const [route, setRoute] = useState(readRouteFromHash);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchOpenerRef = useRef(null);
   const searchOpenRef = useRef(false);
   // 首访首页不抢标题焦点；深链接与后续跳转/前进后退仍由标题接收焦点。
-  const shouldFocusHeadingRef = useRef(hasHashRoute());
+  const shouldFocusHeadingRef = useRef(isKnownHash());
   const { section, target } = route;
 
   // 搜索入口统一记录触发点，关闭时把焦点还给它（DocsLayout 负责渲染按钮）。
@@ -102,8 +80,9 @@ export default function UiPlayground() {
   }, []);
 
   useEffect(() => {
-    const meta = DOC_SECTIONS.find((s) => s.id === section);
-    document.title = meta ? `${meta.label} · TimYu'ui` : "TimYu'ui";
+    const label = getRouteLabel(section);
+    document.title =
+      !label || section === DEFAULT_ROUTE_ID ? "TimYu'ui" : `${label} · TimYu'ui`;
   }, [section]);
 
   // 切换板块后把焦点交给标题；带子目标时定位并聚焦对应示例标题。普通切换不做平滑滚动。
@@ -135,7 +114,7 @@ export default function UiPlayground() {
   }, [route]);
 
   const navigateToSection = (nextSection, nextTarget = '') => {
-    if (!VALID_IDS.has(nextSection)) return;
+    if (!isKnownRoute(nextSection)) return;
     shouldFocusHeadingRef.current = true;
     const hash = `#${nextSection}${nextTarget ? `/${nextTarget}` : ''}`;
     if (window.location.hash !== hash) {
@@ -146,6 +125,10 @@ export default function UiPlayground() {
 
   const renderSection = () => {
     switch (section) {
+      case 'home':
+        return <HomeSection onNavigate={navigateToSection} />;
+      case 'lab':
+        return <LabSection onNavigate={navigateToSection} />;
       case 'principles':
         return <PrinciplesSection onNavigate={navigateToSection} />;
       case 'colors':
@@ -171,7 +154,7 @@ export default function UiPlayground() {
       case 'templates':
         return <TemplatesSection onNavigate={navigateToSection} />;
       default:
-        return <PrinciplesSection onNavigate={navigateToSection} />;
+        return <HomeSection onNavigate={navigateToSection} />;
     }
   };
 
