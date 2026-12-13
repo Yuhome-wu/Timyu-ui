@@ -2,7 +2,7 @@
 
 ## 当前完成情况 · 2026-12-13
 
-**Phase 03 组件文档已完成技术验收，待用户评审，未发布。** Phase 00 审计已完成，Phase 01 导航已集成，Phase 02 首页已获用户验收。Phase 04–06 尚未启动。
+**Phase 03 技术验收完成，联合视觉复核有条件通过，待用户评审，未发布。** [4 项待处理发现](#phase-03-visual)包含两处对比度问题、标题焦点样式和参数列宽。Phase 00 审计已完成，Phase 01 导航已集成，Phase 02 首页已获用户验收。Phase 04–06 尚未启动。
 
 [组件总览](phase-03/catalog.jpg) · [详情](phase-03/detail.jpg) · [手机总览](phase-03/catalog-mobile.jpg) · [暗色筛选](phase-03/filtered-dark.jpg) · [暗色手机详情](phase-03/detail-mobile.jpg)
 
@@ -53,7 +53,22 @@
 
 ## Phase 03 · 组件文档
 
-**2026-12-13 · 页面代码 `bd72537`，已本地集成。** AGY 启动后返回 429 额度耗尽，未产生代码或独立视觉报告。本次由两个 Pi 会话分开实现目录路由与详情，负责人审查并通过 Chrome DevTools MCP 独立验收。该次分工不改变 AGY 与 Pi 的默认安排。
+**2026-12-13 · 页面代码 `bd72537`，已本地集成。** AGY 在开发时额度耗尽，两个 Pi 会话分别实现目录路由与详情。额度恢复后，AGY 独立审阅本页所列的 5 张截图，负责人用 Chrome DevTools MCP 复验交互与计算样式。
+
+<a id="phase-03-visual"></a>
+
+### 联合视觉复核 · 有条件通过
+
+未发现 P0 或 P1 阻断项。以下 4 项均为复核发现，尚未修改界面。AGY 提出标题和参数两项，负责人补充了两项对比度实测。
+
+| 级别 | 复现位置与影响 | 修复方向与复验标准 |
+| --- | --- | --- |
+| P2 | [总览第 338 行](../src/playground/sections/ComponentsSection.jsx#L338)与[选择框第 171 行](../src/design-system/patterns/SearchableSelect.jsx#L171)。深色下搜索 `btn` 的别名提示和空选择框的占位文字复用 `--ds-text-placeholder`，在卡片表面均为 3.87∶1，细小文字偏暗 | 优先局部使用 `--ds-text-muted`，在浅深主题和悬停时复测，普通文字目标至少 4.5∶1 |
+| P2 | [选择框第 191 行](../src/design-system/patterns/SearchableSelect.jsx#L191)。浅色展开箭头沿用 `--ds-icon-muted`，相对实际输入框底色为 2.57∶1，难以辨识可展开操作。深色为 3.87∶1。该共享组件在本轮重构前已有此样式 | 使用对比度更高的现有图标或文字令牌，复验展开与收起状态，图标目标至少 3∶1 |
+| P3 | [总览第 155 行](../src/playground/sections/ComponentsSection.jsx#L155)与[详情第 283 行](../src/playground/ComponentPreviewBox.jsx#L283)。用键盘在总览与详情之间跳转时，标题分别呈现默认直角灰框和圆角蓝框。鼠标点击后两页标题均获得焦点且不显示外框 | 保留路由焦点和键盘可见性，统一使用详情页的 `--ds-border-focus` 和 `--ds-radius-item`。避免直接隐藏焦点 |
+| P3 | [参数布局第 31 行](../src/playground/ComponentPreviewBox.jsx#L31)。1340 宽的 SearchableSelect 详情中，三列实测为 144、192、604 像素。前两列受宽度上限限制，两处名称及一处类型换行，描述列仍有余量 | 宽屏按可用空间调配列宽，兼测长参数和长描述。保留 320 宽时的单列堆叠 |
+
+复核时，检索 `jelly` 返回两组结果。320 宽的详情页没有页面级横向溢出。无匹配提示、Esc 收起、预览与代码切换、Ctrl + K 打开搜索及关闭回焦均正常。本轮检查限于截图和浏览器模拟，未做实体手机或外部读屏器测试。
 
 ### 交付与取舍
 
