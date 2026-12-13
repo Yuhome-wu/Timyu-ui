@@ -1,21 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from 'motion/react';
-
-const SPRING_MAG = { stiffness: 260, damping: 22, mass: 0.25 };
-
-const jellySpring = (k, m, bounce) => ({
-  type: 'spring',
-  stiffness: k,
-  damping: 2 * Math.sqrt(k * m) * (1 - bounce),
-  mass: m,
-});
+import { useRef, useState } from 'react';
+import { motion, useMotionValue } from 'motion/react';
+import usePrefersReducedMotion from '@/lib/usePrefersReducedMotion';
+import useJellyDockMotion from './useJellyDockMotion.js';
 
 function JellyDockTile({
   item,
@@ -28,7 +14,6 @@ function JellyDockTile({
   reducedMotion,
   jelly,
   bounce,
-  nudgeSignal,
   selectedIndex,
   onSelect,
   onKeyDown,
@@ -37,65 +22,18 @@ function JellyDockTile({
   const tileRef = useRef(null);
   const [hovered, setHovered] = useState(false);
 
-  const distFromMouse = useTransform(mouseX, (mx) => {
-    if (reducedMotion || mx === null || !tileRef.current) return distance;
-    const rect = tileRef.current.getBoundingClientRect();
-    const center = rect.left + rect.width / 2;
-    return Math.abs(mx - center);
-  });
-
-  const targetScale = useTransform(distFromMouse, (d) => {
-    if (reducedMotion || d >= distance) return 1;
-    const ratio = Math.cos((d / distance) * (Math.PI / 2)) ** 2;
-    return 1 + (magnification - 1) * ratio;
-  });
-
-  const magScale = useSpring(targetScale, SPRING_MAG);
-
-  const jx = useMotionValue(0);
-  const jsx = useMotionValue(1);
-  const jsy = useMotionValue(1);
-
-  useEffect(() => {
-    if (!nudgeSignal || reducedMotion) return;
-    const delta = index - selectedIndex;
-    const far = Math.abs(delta);
-    const delay = (far * 24) / 1000;
-
-    if (delta === 0) {
-      animate(jsx, [1, 1 + 0.24 * jelly, 1 - 0.08 * jelly, 1], {
-        duration: 0.42,
-        times: [0, 0.35, 0.72, 1],
-        ease: 'easeOut',
-      });
-      animate(jsy, [1, 1 - 0.16 * jelly, 1 + 0.12 * jelly, 1], {
-        duration: 0.46,
-        delay: 0.04,
-        times: [0, 0.35, 0.72, 1],
-        ease: 'easeOut',
-      });
-      animate(jx, 0, jellySpring(460, 0.85, bounce));
-    } else if (far <= 2) {
-      const push = Math.sign(delta) * (far === 1 ? 6 : 3);
-      animate(jx, [0, push, 0], {
-        duration: 0.36,
-        delay,
-        ease: 'easeOut',
-      });
-      animate(jsx, [1, 0.94, 1], {
-        duration: 0.34,
-        delay,
-        ease: 'easeOut',
-      });
-    }
-  }, [nudgeSignal, index, selectedIndex, reducedMotion, jelly, bounce, jx, jsx, jsy]);
-
-  const combinedTransform = useTransform(() => {
-    const ms = magScale.get();
-    const liftY = -(ms - 1) * baseSize * 0.36;
-    return `translate3d(${jx.get().toFixed(2)}px, ${liftY.toFixed(2)}px, 0) scale(${(
-      ms * jsx.get()
-    ).toFixed(4)}, ${(ms * jsy.get()).toFixed(4)})`;
+  // 动效内核与顶栏共用；baseSize 作为可选尺寸单位，Dock 的抬升/邻推仍按它的原始比例换算。
+  const transform = useJellyDockMotion({
+    tileRef,
+    mouseX,
+    index,
+    selectedIndex,
+    reducedMotion,
+    magnification,
+    jelly,
+    baseSize,
+    distance,
+    bounce,
   });
 
   const Icon = item.icon;
@@ -136,7 +74,7 @@ function JellyDockTile({
         style={{
           width: pillWidth,
           height: pillHeight,
-          transform: combinedTransform,
+          transform,
           transformOrigin: 'center bottom',
           backgroundColor: isActive ? 'var(--ds-text-primary)' : 'var(--ds-surface-pill)',
           color: isActive ? 'var(--ds-text-inverse)' : 'var(--ds-text-subtle)',
@@ -204,9 +142,8 @@ export default function JellyDock({
   ariaLabel = '快捷工具栏',
   className = '',
 }) {
-  const reducedMotion = useReducedMotion() === true;
+  const reducedMotion = usePrefersReducedMotion();
   const [innerValue, setInnerValue] = useState(() => defaultValue ?? items[0]?.value);
-  const [nudgeSignal, setNudgeSignal] = useState(0);
   const mouseX = useMotionValue(null);
   const buttonRefs = useRef([]);
 
@@ -220,7 +157,6 @@ export default function JellyDock({
     const item = items[index];
     if (!item || index === selectedIndex) return;
     if (value === undefined) setInnerValue(item.value);
-    setNudgeSignal((n) => n + 1);
     onChange?.(item.value, index);
   };
 
@@ -264,7 +200,6 @@ export default function JellyDock({
           reducedMotion={reducedMotion}
           jelly={jelly}
           bounce={bounce}
-          nudgeSignal={nudgeSignal}
           selectedIndex={selectedIndex}
           onSelect={commit}
           onKeyDown={handleKeyDown}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion, useMotionValue } from 'motion/react';
 import { ArrowLeft, ListTree, Menu, Search } from 'lucide-react';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import {
@@ -15,6 +16,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { FloatingSidebar } from '@/design-system/patterns';
+import useJellyDockMotion from '@/design-system/patterns/useJellyDockMotion';
 import usePrefersReducedMotion from '@/lib/usePrefersReducedMotion';
 import { DOC_SECTIONS } from './docSections.js';
 
@@ -60,16 +62,94 @@ function getActiveArea(section) {
 }
 
 /**
+ * 顶栏桌面条目：原生 a 固定占位、命中区、焦点与 aria-current；果冻变换只落在内层胶囊上。
+ *
+ * @param {Object} props
+ * @param {{ id: string, label: string, href: string }} props.item
+ * @param {number} props.index 条目在 PRIMARY_NAV 内的数字索引
+ * @param {boolean} props.isActive
+ * @param {import('motion/react').MotionValue<number | null>} props.mouseX 指针 clientX，只有鼠标会写入
+ * @param {number} props.selectedIndex 当前选中条目的数字索引
+ * @param {boolean} props.reducedMotion 是否偏好减少动态
+ * @param {number} props.magnification 指针邻近放大倍率
+ * @param {number} props.jelly 果冻形变强度
+ */
+function PrimaryNavDockItem({
+  item,
+  index,
+  isActive,
+  mouseX,
+  selectedIndex,
+  reducedMotion,
+  magnification,
+  jelly,
+}) {
+  const tileRef = useRef(null);
+  const transform = useJellyDockMotion({
+    tileRef,
+    mouseX,
+    index,
+    selectedIndex,
+    reducedMotion,
+    magnification,
+    jelly,
+  });
+
+  return (
+    <li>
+      <a
+        ref={tileRef}
+        href={item.href}
+        aria-current={isActive ? 'page' : undefined}
+        className={`group relative flex items-center justify-center rounded-[var(--ds-radius-pill)] whitespace-nowrap ${FOCUS_RING_CLASS}`}
+        style={{
+          height: 'var(--ds-space-8)',
+          paddingInline: 'var(--ds-space-4)',
+          fontSize: 'var(--ds-font-body)',
+          // 布局字重恒为选中态：胶囊宽度由它决定，选中切换不会把邻项推开。
+          fontWeight: 600,
+        }}
+      >
+        {/* 宽度占位：按选中字重排版但不可见，内层文字换字重时盒子宽度不变。 */}
+        <span aria-hidden="true" className="invisible">
+          {item.label}
+        </span>
+        <motion.span
+          className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[var(--ds-radius-pill)] whitespace-nowrap text-[var(--ds-text-muted)] transition-colors motion-reduce:transition-none group-hover:bg-[var(--ds-surface-hover)] group-hover:text-[var(--ds-text-primary)]"
+          style={{
+            transform,
+            transformOrigin: 'center bottom',
+            // 选中项用前景色实底反白：明暗两种主题下都是最明确的一档反差，不引入渐变。
+            // 非选中态不写内联底色/文字色，hover 才有真实反馈。
+            color: isActive ? 'var(--ds-text-inverse)' : undefined,
+            backgroundColor: isActive ? 'var(--ds-text-primary)' : undefined,
+            fontWeight: isActive ? 600 : 500,
+          }}
+        >
+          {item.label}
+        </motion.span>
+      </a>
+    </li>
+  );
+}
+
+/**
  * 一级导航：顶栏横向胶囊与移动抽屉纵向列表共用同一份链接与高亮判断。
  *
  * @param {Object} props
  * @param {'header' | 'sheet'} props.variant
  * @param {string} props.activeArea 当前所属区域 id
  * @param {boolean} props.floating 是否作为悬浮胶囊呈现（文档页弱化容器，避免与侧栏争抢）
+ * @param {boolean} props.reducedMotion 是否偏好减少动态
  * @param {(event: import('react').MouseEvent<HTMLAnchorElement>, id: string) => void} [props.onLinkClick]
  */
-function PrimaryNav({ variant, activeArea, floating, onLinkClick }) {
+function PrimaryNav({ variant, activeArea, floating, reducedMotion, onLinkClick }) {
   const isSheet = variant === 'sheet';
+  const mouseX = useMotionValue(null);
+  const selectedIndex = PRIMARY_NAV.findIndex((item) => item.id === activeArea);
+  // 文档页旁边还有悬浮目录：果冻幅度收一档，但挤压回弹仍然看得见。
+  const magnification = floating ? 1.1 : 1.07;
+  const jelly = floating ? 0.46 : 0.38;
 
   return (
     <nav aria-label="主导航" className={isSheet ? 'flex flex-col' : 'hidden lg:flex'}>
@@ -77,7 +157,7 @@ function PrimaryNav({ variant, activeArea, floating, onLinkClick }) {
         className={`flex ${
           isSheet
             ? 'flex-col gap-[var(--ds-space-1)]'
-            : `items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-pill)] p-[var(--ds-space-1)] ${
+            : `items-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-pill)] p-[var(--ds-space-2)] ${
                 floating ? 'border bg-[var(--ds-surface-card)] shadow-[var(--ds-shadow-card-hover)]' : ''
               }`
         }`}
@@ -86,10 +166,17 @@ function PrimaryNav({ variant, activeArea, floating, onLinkClick }) {
             ? { borderColor: 'var(--ds-border-default)' }
             : undefined
         }
+        // 触屏与笔不写入指针位置：果冻只在鼠标悬停时生效，触摸后不会留下悬停态。
+        onPointerMove={
+          isSheet
+            ? undefined
+            : (event) => mouseX.set(event.pointerType === 'mouse' ? event.clientX : null)
+        }
+        onPointerLeave={isSheet ? undefined : () => mouseX.set(null)}
       >
-        {PRIMARY_NAV.map((item) => {
+        {PRIMARY_NAV.map((item, index) => {
           const isActive = activeArea === item.id;
-          return (
+          return isSheet ? (
             <li key={item.id}>
               <a
                 href={item.href}
@@ -99,9 +186,9 @@ function PrimaryNav({ variant, activeArea, floating, onLinkClick }) {
                   isActive ? '' : 'text-[var(--ds-text-muted)]'
                 } ${FOCUS_RING_CLASS}`}
                 style={{
-                  height: isSheet ? 'var(--ds-space-10)' : 'var(--ds-space-8)',
+                  height: 'var(--ds-space-10)',
                   paddingInline: 'var(--ds-space-4)',
-                  justifyContent: isSheet ? 'flex-start' : 'center',
+                  justifyContent: 'flex-start',
                   // 选中项用前景色实底反白：明暗两种主题下都是最明确的一档反差，不引入渐变。
                   // 非选中态不写内联底色/文字色，hover 才有真实反馈。
                   color: isActive ? 'var(--ds-text-inverse)' : undefined,
@@ -113,6 +200,18 @@ function PrimaryNav({ variant, activeArea, floating, onLinkClick }) {
                 {item.label}
               </a>
             </li>
+          ) : (
+            <PrimaryNavDockItem
+              key={item.id}
+              item={item}
+              index={index}
+              isActive={isActive}
+              mouseX={mouseX}
+              selectedIndex={selectedIndex}
+              reducedMotion={reducedMotion}
+              magnification={magnification}
+              jelly={jelly}
+            />
           );
         })}
       </ul>
@@ -348,6 +447,7 @@ export default function DocsLayout({
                       variant="sheet"
                       activeArea={activeArea}
                       floating={false}
+                      reducedMotion={reducedMotion}
                       onLinkClick={handleSheetLinkClick}
                     />
                   </div>
@@ -400,7 +500,12 @@ export default function DocsLayout({
             </a>
           </div>
 
-          <PrimaryNav variant="header" activeArea={activeArea} floating={!showSidebar} />
+          <PrimaryNav
+            variant="header"
+            activeArea={activeArea}
+            floating={!showSidebar}
+            reducedMotion={reducedMotion}
+          />
 
           <div className="flex flex-none items-center justify-end gap-[var(--ds-space-2)] lg:flex-1">
             {canSearch ? (
