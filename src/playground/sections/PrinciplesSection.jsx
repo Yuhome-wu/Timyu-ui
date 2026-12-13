@@ -27,25 +27,21 @@ const ENTRY_GROUPS = [
   {
     id: 'foundation',
     title: '设计基础',
-    description: '颜色、字体、间距与布局的规范页。',
     sections: ['colors', 'typography', 'spacing', 'layout'],
   },
   {
     id: 'primitives',
     title: '基础组件',
-    description: '基础控件与图标的可运行示例。',
     sections: ['primitives'],
   },
   {
     id: 'patterns',
     title: '组合模式',
-    description: '指标卡、通知、选择框与悬浮侧栏等组合组件。',
     sections: ['patterns'],
   },
   {
     id: 'charts-motion',
     title: '图表与动效',
-    description: '图表规范页与交互动效演示。',
     sections: ['charts', 'motion'],
   },
 ];
@@ -60,13 +56,10 @@ const ENTRY_GROUPS = [
 export default function PrinciplesSection({ onNavigate }) {
   return (
     <div className="space-y-[var(--ds-space-6)]">
-      <header className="space-y-[var(--ds-space-2)]">
+      <header>
         <h1 className="font-bold tracking-tight" style={{ fontSize: 'var(--ds-font-metric)' }}>
           {getSectionTitle('principles')}
         </h1>
-        <p style={{ fontSize: 'var(--ds-font-body)', color: 'var(--ds-text-subtle)' }}>
-          查阅设计规范，预览组件并复制示例代码。
-        </p>
       </header>
 
       {/* 组件总览入口：数量全部由搜索索引派生，不在这里写死 */}
@@ -79,13 +72,8 @@ export default function PrinciplesSection({ onNavigate }) {
           backgroundColor: 'var(--ds-surface-soft)',
         }}
       >
-        <span className="flex min-w-0 flex-col gap-[var(--ds-space-1)]">
-          <span className="font-semibold" style={{ fontSize: 'var(--ds-font-heading)' }}>
-            组件总览
-          </span>
-          <span style={{ fontSize: 'var(--ds-font-body)', color: 'var(--ds-text-muted)' }}>
-            按用途查找示例，查看用法和代码。
-          </span>
+        <span className="min-w-0 font-semibold" style={{ fontSize: 'var(--ds-font-heading)' }}>
+          组件总览
         </span>
         <span
           className="flex shrink-0 items-center gap-[var(--ds-space-2)]"
@@ -101,24 +89,16 @@ export default function PrinciplesSection({ onNavigate }) {
           <section
             key={group.id}
             aria-labelledby={`principles-${group.id}`}
-            className="grid gap-[var(--ds-space-2)] border-t py-[var(--ds-space-4)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-[var(--ds-space-6)]"
+            className="grid gap-[var(--ds-space-2)] border-t py-[var(--ds-space-4)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-baseline lg:gap-[var(--ds-space-6)]"
             style={{ borderColor: 'var(--ds-border-default)' }}
           >
-            <div>
-              <h2
-                className="font-semibold"
-                id={`principles-${group.id}`}
-                style={{ fontSize: 'var(--ds-font-heading)' }}
-              >
-                {group.title}
-              </h2>
-              <p
-                className="mt-[var(--ds-space-1)]"
-                style={{ fontSize: 'var(--ds-font-body)', color: 'var(--ds-text-muted)' }}
-              >
-                {group.description}
-              </p>
-            </div>
+            <h2
+              className="font-semibold"
+              id={`principles-${group.id}`}
+              style={{ fontSize: 'var(--ds-font-heading)' }}
+            >
+              {group.title}
+            </h2>
             <ul className="flex flex-wrap gap-x-[var(--ds-space-4)] gap-y-[var(--ds-space-1)] lg:justify-end">
               {group.sections.map((section) => (
                 <li key={section}>

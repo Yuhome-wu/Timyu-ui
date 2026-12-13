@@ -9,26 +9,24 @@ import {
 import ComponentPreviewBox from '../ComponentPreviewBox.jsx';
 import { getSectionTitle } from '../docSections.js';
 
+// 规范 A 演示变体视觉约定：面积图虚线网格 [3, 4] + 青绿渐变；双向柱图正负堆叠 10px 宽 5px 端圆角；环形图 6 色色板 + 2px 白边分隔。
 const CHART_VARIANTS = [
   {
     id: 'area',
     label: '面积图',
     title: '趋势面积图',
-    subtitle: '虚线网格 [3, 4] · 青绿垂直渐变',
     option: NORM_A_AREA_OPTION,
   },
   {
     id: 'diverging',
     label: '双向柱图',
     title: '双向对比胶囊柱',
-    subtitle: '正负堆叠 · 10px 宽 · 5px 端圆角',
     option: NORM_A_DIVERGING_BAR_OPTION,
   },
   {
     id: 'ring',
     label: '环形图',
     title: '状态占比环形图',
-    subtitle: '6 色标准色板 · 2px 白边分隔',
     option: NORM_A_RING_OPTION,
   },
 ];
@@ -51,7 +49,7 @@ function ChartsSectionView({ detailId, onNavigate }) {
           {getSectionTitle('charts')}
         </h1>
       )}
-      {/* 双轨隔离：通用图表走 EChartCard + createBaseChartOption（renderer 固定 svg）；规范 B 手绘内联 SVG 只归档在 charts.fixtures.js 与 docs/cases/。 */}
+      {/* 双轨隔离：通用图表走 EChartCard + createBaseChartOption（renderer 固定 svg，组件卸载时断开 ResizeObserver 并 dispose 实例）；规范 B 手绘内联 SVG 仅归档在 charts.fixtures.js 与 docs/cases/，不得混入通用图表。 */}
 
       <ComponentPreviewBox
         {...detailLinks}
@@ -63,17 +61,16 @@ function ChartsSectionView({ detailId, onNavigate }) {
               checked={simulateReducedMotion}
               onCheckedChange={setSimulateReducedMotion}
             />
-            <span style={{ color: 'var(--ds-text-muted)' }}>减少动态（animation: false）</span>
+            <span style={{ color: 'var(--ds-text-muted)' }}>减少动态</span>
           </label>
         }
         usage={[
-          '通用图表统一走 EChartCard + createBaseChartOption()，渲染器固定 svg。',
-          '演示数据必须显示「演示数据」标识；规范 B 的手绘内联 SVG 仅作归档，不得混入通用图表。',
-          '组件卸载时断开 ResizeObserver 并 dispose 实例，避免多图切换内存泄漏。',
+          '通用图表使用 EChartCard 搭配 createBaseChartOption()，以 SVG 渲染。',
+          '演示数据开启 isDemoData，在标题旁显示「演示数据」标识。',
         ]}
         a11y={[
-          '图表提供标题与副标题文本；关键数值在表格或正文中同样可获得，不依赖悬浮提示。',
-          'prefers-reduced-motion 时关闭入场动画；容器尺寸变化由 ResizeObserver 自动重排。',
+          '关键数值应在页面文字或表格中可读，不仅依赖悬浮提示。',
+          '遵循减少动态偏好，自动关闭图表入场动画。',
         ]}
         params={[
           { param: 'option', value: 'EChartsOption', note: '经 createBaseChartOption() 生成' },
@@ -128,7 +125,6 @@ export default function EChartCardExample() {
           <EChartCard
             key={`${activeVariant.id}-${simulateReducedMotion}`}
             title={activeVariant.title}
-            subtitle={activeVariant.subtitle}
             option={activeVariant.option}
             height={280}
             isDemoData

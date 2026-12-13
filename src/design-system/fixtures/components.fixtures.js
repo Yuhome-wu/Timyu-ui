@@ -128,22 +128,22 @@ export const METRIC_LIST_FIXTURES = [
 export const NOTIFICATION_FIXTURES = [
   {
     id: 'n-1',
-    title: '构建流水线部署完成',
-    description: '前端静态资源包 v1.0.0 已通过自动化校验。',
+    title: '草稿已保存',
+    description: '首页改版方案已同步到本地草稿。',
     time: '刚刚',
     color: 'var(--ds-accent-teal)',
   },
   {
     id: 'n-2',
-    title: '设计令牌一致性检查通过',
-    description: '46 项核心 Token 与样式镜像完全对齐。',
+    title: '收到一条评论',
+    description: '协作评审里新增了一条配色建议。',
     time: '5 分钟前',
     color: 'var(--ds-accent-coral)',
   },
   {
     id: 'n-3',
-    title: '图表渲染引擎巡检提醒',
-    description: '已启用 SVG 矢量输出及减少动态兼容策略。',
+    title: '封面已更新',
+    description: '作品集卡片已替换为新的预览图。',
     time: '18 分钟前',
     color: 'var(--ds-accent-gold)',
   },
@@ -162,10 +162,10 @@ export const COMMAND_SEARCH_FIXTURES = [
   {
     heading: '组件与专项资产',
     items: [
-      { id: 'primitives', label: '基础组件（Shadcn UI × 20）', meta: '#primitives' },
-      { id: 'patterns', label: '组合组件（解耦复用 × 9）', meta: '#patterns' },
-      { id: 'charts', label: '图表规范（ECharts 通用 vs SVG 归档）', meta: '#charts' },
-      { id: 'motion', label: '动效与微交互（Magic UI × 8）', meta: '#motion' },
+      { id: 'primitives', label: '基础组件 · Shadcn UI', meta: '#primitives' },
+      { id: 'patterns', label: '组合组件', meta: '#patterns' },
+      { id: 'charts', label: '图表规范 · ECharts SVG', meta: '#charts' },
+      { id: 'motion', label: '交互与动画 · Magic UI', meta: '#motion' },
     ],
   },
 ];
@@ -219,9 +219,9 @@ export const BOUNCE_CARD_FIXTURES = [
 ];
 
 export const MOTION_FEED_FIXTURES = [
-  { id: 'e1', title: 'Token 镜像校验通过（46 项）', time: '刚刚', color: 'var(--ds-accent-teal)' },
-  { id: 'e2', title: '生产构建完成（0 错误）', time: '2 分钟前', color: 'var(--ds-accent-coral)' },
-  { id: 'e3', title: 'SVG 图表缩放适配完成', time: '6 分钟前', color: 'var(--ds-chart-ring-blue)' },
+  { id: 'e1', title: '草稿已保存', time: '刚刚', color: 'var(--ds-accent-teal)' },
+  { id: 'e2', title: '收到一条评论', time: '2 分钟前', color: 'var(--ds-accent-coral)' },
+  { id: 'e3', title: '封面已更新', time: '6 分钟前', color: 'var(--ds-chart-ring-blue)' },
 ];
 
 export const TYPE_SPECIMEN_FIXTURES = [

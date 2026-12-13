@@ -11,7 +11,6 @@ import {
   Calendar,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   Checkbox,
@@ -105,17 +104,16 @@ function PrimitivesSectionView({ detailId, onNavigate }) {
           </label>
         }
         usage={[
-          '主操作每屏只保留一个；次级动作用 secondary / outline，破坏性操作用 destructive 并要求二次确认。',
-          '输入框与选择器始终提供可见标签或 aria-label，不要只依赖 placeholder。',
+          '一屏保留一个主操作，次级动作用 secondary 或 outline，危险操作用 destructive 并加确认。',
         ]}
         a11y={[
-          'Tab 依次聚焦按钮、输入框与选择器；Space / Enter 触发按钮，Select 用 ↑↓ 选择、Esc 收起。',
-          'Checkbox 与 Switch 由外层 label 关联可读文本；禁用态不响应指针与键盘，但仍保留名称。',
+          'Tab 依次聚焦控件，Space 或 Enter 触发按钮。',
+          'Select 用 ↑↓ 选择、Esc 收起。输入框和选择器需要明确标签，不依赖占位符。',
         ]}
         params={[
           { param: 'variant', value: 'default | secondary | outline | ghost | destructive', note: '语义层级' },
           { param: 'size', value: 'sm | default | lg | icon-sm', note: '尺寸档位' },
-          { param: 'disabled', value: 'boolean', note: '禁用态不响应交互' },
+          { param: 'disabled', value: 'boolean', note: '禁用交互' },
         ]}
         code={`import { useState } from 'react';
 import {
@@ -276,22 +274,22 @@ export default function ButtonFormExample() {
         </div>
       </ComponentPreviewBox>
 
+      {/* 维护备注：触发器保持为原生 button，关闭动作统一用 DialogClose 保证焦点回收；同屏多实例需区分 layoutId 命名空间；TooltipTrigger asChild 包裹带 onClick 按钮时需合并 onClick 或加外层 span。 */}
       <ComponentPreviewBox
         {...detailLinks}
         docId="MorphingDialog"
         title="浮层与弹出交互"
         usage={[
-          '共享 layoutId 的弹窗、气泡与抽屉都由 Radix 管理焦点与 Esc 关闭，触发器必须是真实 button。',
-          '轻量单字段输入用 MorphingPopover，较长表单或需要步骤说明时用 MorphingDialog。',
+          '简单输入用气泡，需要确认或更多内容时用弹窗，从边缘展开长面板时用抽屉。',
         ]}
         a11y={[
-          '打开后焦点进入浮层，Esc 关闭并把焦点归还触发按钮；关闭动作统一使用 DialogClose 保证焦点回收。',
-          'Tooltip 只做补充提示，不承载唯一信息；TooltipTrigger 包裹带 onClick 的按钮时需合并事件或加外层 span。',
+          '打开后焦点进入浮层，按 Esc 关闭并返回触发按钮。',
+          '菜单支持 ↑↓ 选择和 Esc 关闭。工具提示仅作补充，不放唯一信息。',
         ]}
         params={[
-          { param: 'title / description', value: 'string | ReactNode', note: '同时作为浮层的可访问标题与描述' },
+          { param: 'title / description', value: 'string | ReactNode', note: '浮层标题与说明' },
           { param: 'direction', value: 'bottom | right', note: 'SpringDrawer 展开方向' },
-          { param: 'layoutId', value: 'string', note: '同屏多实例需区分命名空间' },
+          { param: 'layoutId', value: 'string', note: '变形过渡标识' },
         ]}
         code={`import { useState } from 'react';
 import { Button, Checkbox, DialogClose, Input } from '@/design-system/primitives';
@@ -373,16 +371,15 @@ export default function OverlayExample() {
         docId="Slider"
         title="反馈、进度与卡片容器"
         usage={[
-          'Slider 表达「取值」，Progress 表达「已发生的结果」，两者不要互相替代。',
-          'Skeleton 只在等待首屏数据时出现，数据到位即移除，避免长期占位。',
+          '滑块用于调节范围，进度条展示当前结果，骨架屏仅在加载期间占位。',
         ]}
         a11y={[
-          '每个 Slider Thumb 必须有名称（thumbLabels）；←→ 按 step 调整，Home / End 跳到最小与最大值。',
-          'Progress 用 aria-label 说明衡量的对象；Tabs 用 ←→ 切换标签，Space / Enter 激活。',
+          '滑块用 ←→ 按步长调节，Home / End 跳到极值。',
+          '标签页用 ←→ 切换，Space 或 Enter 激活。滑块与进度条需说明对应指标。',
         ]}
         params={[
-          { param: 'value / onValueChange', value: 'number[]', note: 'Slider 受控取值数组' },
-          { param: 'thumbLabels', value: 'string[]', note: '逐个 Thumb 的可访问名称' },
+          { param: 'value / onValueChange', value: 'number[]', note: 'Slider 受控取值' },
+          { param: 'thumbLabels', value: 'string[]', note: '滑块可访问名称' },
           { param: 'value（Progress）', value: '0–100', note: '进度百分比' },
         ]}
         code={`import { useState } from 'react';
@@ -485,9 +482,6 @@ export default function FeedbackExample() {
                 <Bell className="size-[var(--ds-space-4)]" style={{ color: 'var(--ds-accent-teal)' }} />
                 <CardTitle className="text-[length:var(--ds-font-body)] leading-[1.43]">Card &amp; Sonner 全局通知</CardTitle>
               </div>
-              <CardDescription className="text-[length:var(--ds-font-sm)] leading-[1.33]">
-                点击下方按钮测试页面右上角堆叠通知
-              </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-[var(--ds-space-2)] px-[var(--ds-space-5)] pt-[var(--ds-space-2)]">
               <Button
@@ -525,12 +519,10 @@ export default function FeedbackExample() {
         docId="Table"
         title="数据表格与滚动容器"
         usage={[
-          '列较多时外层用 ScrollArea 限高，表头保持可见；窄屏优先减列而不是压缩字号。',
-          '数值与规格列统一右对齐并开启 tabular-nums，保证跨行对齐。',
+          '行数较多时配合滚动容器限高，数值列右对齐以便纵向比对。',
         ]}
         a11y={[
-          '用 TableHeader + TableHead 生成语义表头，读屏会按列播报单元格内容。',
-          '不要用 div 模拟表格；ScrollArea 区域可通过 Tab 进入后滚动。',
+          '使用语义表头标识各列，滚动容器聚焦后可用方向键浏览。',
         ]}
         params={[
           { param: 'ScrollArea', value: '限高容器', note: '纵向滚动，滚动条内嵌于容器' },
@@ -623,22 +615,21 @@ export default function TableExample() {
         </div>
       </ComponentPreviewBox>
 
-      {/* 5. Command Palette + Calendar (Balanced 2-Column Split) */}
+      {/* 5. Command Palette + Calendar：全局弹层搜索与快捷键由应用壳统一注册，本演示仅做内联过滤 */}
       <ComponentPreviewBox
         {...detailLinks}
         docId="Command"
         title="命令检索与日期选择"
         usage={[
-          'Command 适合在页面内就地过滤候选项，不承载表单校验或提交。',
-          '全局弹层搜索由应用壳统一实现，本演示的 Command 不绑定任何全局快捷键。',
+          '按名称筛选已有选项，日历用于选择单个日期。',
         ]}
         a11y={[
-          'Command 的 label 会生成输入框的可访问名称；↑↓ 移动候选高亮，Enter 更新选中项，选中不会执行命令。',
-          'Calendar 用 ←→ 切换日期、PageUp / PageDown 切换月份、Enter 选中。',
+          '筛选列表用 ↑↓ 移动高亮、Enter 选中。',
+          '日历用方向键切换日期，PageUp / PageDown 切换月份，Enter 确认。',
         ]}
         params={[
-          { param: 'label', value: 'string', note: 'cmdk 根标签，为输入框提供名称' },
-          { param: 'defaultValue', value: 'string', note: '非空且不对应任何条目可避免首帧选中' },
+          { param: 'label', value: 'string', note: '输入框可访问名称' },
+          { param: 'defaultValue', value: 'string', note: '初始高亮值，传非条目值可保持未选' },
           { param: 'mode（Calendar）', value: "'single'", note: '单选日期' },
         ]}
         code={`import { useState } from 'react';
@@ -755,12 +746,10 @@ export default function CommandCalendarExample() {
         docId="IconifyIcon"
         title="图标体系（Lucide + Iconify）"
         usage={[
-          '图标尺寸与描边统一取 token；同一界面里同类图标只保留一种风格。',
-          '装饰性图标对读屏隐藏，承载语义时配可见文本或 aria-label。',
+          '同一界面保持统一图标风格与尺寸，按库名引入补充图标。',
         ]}
         a11y={[
-          '仅图标按钮必须有 aria-label；纯装饰图标加 aria-hidden="true"。',
-          '图标不替代文字标签，标题与操作文案保持可见。',
+          '纯装饰图标不对读屏播报，仅图标按钮需提供可读名称。',
         ]}
         params={[
           { param: 'icon', value: 'string', note: 'Iconify 图标名（库:名称）' },

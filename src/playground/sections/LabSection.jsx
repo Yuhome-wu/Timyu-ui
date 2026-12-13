@@ -382,7 +382,7 @@ function PaletteDetailDialog({
               className="mt-[var(--ds-space-1)] break-words"
               style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-muted)' }}
             >
-              {palette ? `${palette.source} · ${palette.cssVar}` : ''}
+              {palette ? palette.source : ''}
             </DialogDescription>
           </div>
           <DialogClose asChild>
@@ -435,8 +435,9 @@ function PaletteDetailDialog({
               </div>
 
               <div className="space-y-[var(--ds-space-2)]">
+                {/* 可独立复制使用的渐变声明，不依赖站内变量 */}
                 <p style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-muted)' }}>
-                  可直接使用的 CSS（无需引入本仓库变量）
+                  CSS
                 </p>
                 <code
                   className="block rounded-[var(--ds-radius-control)] border p-[var(--ds-space-3)] select-all"
@@ -455,7 +456,7 @@ function PaletteDetailDialog({
                   className="break-words"
                   style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-muted)' }}
                 >
-                  站内令牌引用：
+                  令牌：
                   <code style={{ fontFamily: 'var(--ds-font-mono)' }}>
                     {`background: var(${palette.cssVar});`}
                   </code>
@@ -546,6 +547,14 @@ export default function LabSection({ onNavigate }) {
   );
 
   const isSavedEmpty = view === 'saved' && orderedVisibleIds.length === 0;
+  // 读写异常始终提示；正常状态下仅在「我的收藏」视图提示本地保存范围
+  const storageNotice = !storageAvailable
+    ? '本地存储不可用，当前收藏仅本次浏览有效。'
+    : storageCorrupted
+      ? '收藏记录无法读取，重新收藏后会保存新记录。'
+      : view === 'saved'
+        ? '仅保存在此浏览器'
+        : '';
 
   useEffect(
     () => () => {
@@ -697,24 +706,13 @@ export default function LabSection({ onNavigate }) {
   return (
     <div className="min-w-0 space-y-[var(--ds-space-8)]">
       <header className="space-y-[var(--ds-space-3)]">
-        <div className="flex flex-wrap items-end justify-between gap-x-[var(--ds-space-6)] gap-y-[var(--ds-space-4)]">
-          <div className="min-w-0 space-y-[var(--ds-space-2)]">
-            <h1
-              className={`w-fit max-w-full rounded-[var(--ds-radius-item)] font-bold tracking-tight break-words ${FOCUS_RING_CLASS}`}
-              style={{ fontSize: 'var(--ds-font-large)' }}
-            >
-              实验室
-            </h1>
-            <p
-              style={{
-                fontSize: 'var(--ds-font-body)',
-                color: 'var(--ds-text-subtle)',
-                textWrap: 'balance',
-              }}
-            >
-              调试动态背景与图标，收藏想复用的配色。
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-[var(--ds-space-6)] gap-y-[var(--ds-space-4)]">
+          <h1
+            className={`w-fit max-w-full rounded-[var(--ds-radius-item)] font-bold tracking-tight break-words ${FOCUS_RING_CLASS}`}
+            style={{ fontSize: 'var(--ds-font-large)' }}
+          >
+            实验室
+          </h1>
 
           <div
             role="group"
@@ -755,13 +753,11 @@ export default function LabSection({ onNavigate }) {
           </div>
         </div>
 
-        <p style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-muted)' }}>
-          {!storageAvailable
-            ? '本地存储不可用，当前收藏仅本次浏览有效。'
-            : storageCorrupted
-              ? '收藏记录无法读取，重新收藏后会保存新记录。'
-              : '我的收藏仅保存在当前浏览器。'}
-        </p>
+        {storageNotice ? (
+          <p style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-muted)' }}>
+            {storageNotice}
+          </p>
+        ) : null}
       </header>
 
       <p role="status" aria-live="polite" className="sr-only">
@@ -788,24 +784,13 @@ export default function LabSection({ onNavigate }) {
           >
             <Bookmark className="size-[var(--ds-space-4)]" strokeWidth={1.7} />
           </span>
-          <div className="space-y-[var(--ds-space-1)]">
-            <h2
-              id="lab-empty-heading"
-              className="font-semibold"
-              style={{ fontSize: 'var(--ds-font-heading)' }}
-            >
-              还没有收藏项目
-            </h2>
-            <p
-              style={{
-                fontSize: 'var(--ds-font-body)',
-                color: 'var(--ds-text-muted)',
-                textWrap: 'balance',
-              }}
-            >
-              在探索视图中点亮星标，即可在这里集中查看想复用的实验与配色。
-            </p>
-          </div>
+          <h2
+            id="lab-empty-heading"
+            className="font-semibold"
+            style={{ fontSize: 'var(--ds-font-heading)' }}
+          >
+            还没有收藏项目
+          </h2>
           <Button ref={emptyResetBtnRef} variant="outline" size="sm" onClick={handleBackToAll}>
             返回全部探索
           </Button>
@@ -814,27 +799,16 @@ export default function LabSection({ onNavigate }) {
 
       {visibleExperiments.length > 0 ? (
         <section aria-labelledby="lab-experiments-heading" className="space-y-[var(--ds-space-4)]">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-[var(--ds-space-4)] gap-y-[var(--ds-space-1)]">
-            <h2
-              id="lab-experiments-heading"
-              className="flex items-baseline gap-[var(--ds-space-2)] font-semibold"
-              style={{ fontSize: 'var(--ds-font-metric)' }}
-            >
-              <span aria-hidden="true" style={MONO_LABEL_STYLE}>
-                01 /
-              </span>
-              交互实验
-            </h2>
-            <p
-              style={{
-                fontSize: 'var(--ds-font-sm)',
-                color: 'var(--ds-text-muted)',
-                textWrap: 'balance',
-              }}
-            >
-              点击作品进入独立工坊实时调参
-            </p>
-          </div>
+          <h2
+            id="lab-experiments-heading"
+            className="flex items-baseline gap-[var(--ds-space-2)] font-semibold"
+            style={{ fontSize: 'var(--ds-font-metric)' }}
+          >
+            <span aria-hidden="true" style={MONO_LABEL_STYLE}>
+              01 /
+            </span>
+            交互实验
+          </h2>
 
           <div className="grid grid-cols-1 gap-[var(--ds-space-5)] lg:grid-cols-5">
             {visibleExperiments.map((entry) => {
@@ -871,41 +845,29 @@ export default function LabSection({ onNavigate }) {
                       <MorphIconArtworkPreview morphed={morphHovered} />
                     )}
 
-                    <div className="flex flex-1 flex-col gap-[var(--ds-space-2)] p-[var(--ds-space-5)]">
-                      <div className="flex flex-wrap items-center justify-between gap-x-[var(--ds-space-2)] gap-y-[var(--ds-space-1)]">
-                        <h3
-                          className="font-semibold"
-                          style={{
-                            fontSize: 'var(--ds-font-heading)',
-                            color: 'var(--ds-text-primary)',
-                          }}
-                        >
-                          {entry.label}
-                        </h3>
-                        <span
-                          className="inline-flex shrink-0 items-center gap-[var(--ds-space-1)]"
-                          style={{
-                            fontSize: 'var(--ds-font-sm)',
-                            color: 'var(--ds-text-muted)',
-                          }}
-                        >
-                          <span>{entry.actionLabel}</span>
-                          <ArrowRight
-                            className="size-[var(--ds-space-4)] motion-safe:transition-transform motion-safe:duration-[var(--ds-duration-fast)] motion-safe:group-hover:translate-x-[var(--ds-space-1)]"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </div>
-                      <p
+                    <div className="flex flex-1 flex-wrap items-center justify-between gap-x-[var(--ds-space-2)] gap-y-[var(--ds-space-1)] px-[var(--ds-space-5)] py-[var(--ds-space-4)]">
+                      <h3
+                        className="font-semibold"
                         style={{
-                          fontSize: 'var(--ds-font-body)',
-                          lineHeight: 1.6,
-                          color: 'var(--ds-text-muted)',
-                          textWrap: 'balance',
+                          fontSize: 'var(--ds-font-heading)',
+                          color: 'var(--ds-text-primary)',
                         }}
                       >
-                        {entry.note}
-                      </p>
+                        {entry.label}
+                      </h3>
+                      <span
+                        className="inline-flex shrink-0 items-center gap-[var(--ds-space-1)]"
+                        style={{
+                          fontSize: 'var(--ds-font-sm)',
+                          color: 'var(--ds-text-muted)',
+                        }}
+                      >
+                        <span>{entry.actionLabel}</span>
+                        <ArrowRight
+                          className="size-[var(--ds-space-4)] motion-safe:transition-transform motion-safe:duration-[var(--ds-duration-fast)] motion-safe:group-hover:translate-x-[var(--ds-space-1)]"
+                          aria-hidden="true"
+                        />
+                      </span>
                     </div>
                   </a>
 
@@ -937,27 +899,16 @@ export default function LabSection({ onNavigate }) {
           className="space-y-[var(--ds-space-4)] border-t pt-[var(--ds-space-6)]"
           style={{ borderColor: 'var(--ds-border-default)' }}
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-x-[var(--ds-space-4)] gap-y-[var(--ds-space-1)]">
-            <h2
-              id="lab-palettes-heading"
-              className="flex items-baseline gap-[var(--ds-space-2)] font-semibold"
-              style={{ fontSize: 'var(--ds-font-metric)' }}
-            >
-              <span aria-hidden="true" style={MONO_LABEL_STYLE}>
-                02 /
-              </span>
-              渐变收藏
-            </h2>
-            <p
-              style={{
-                fontSize: 'var(--ds-font-sm)',
-                color: 'var(--ds-text-muted)',
-                textWrap: 'balance',
-              }}
-            >
-              点击色样放大查看两端色值与变量，或直接复制 CSS
-            </p>
-          </div>
+          <h2
+            id="lab-palettes-heading"
+            className="flex items-baseline gap-[var(--ds-space-2)] font-semibold"
+            style={{ fontSize: 'var(--ds-font-metric)' }}
+          >
+            <span aria-hidden="true" style={MONO_LABEL_STYLE}>
+              02 /
+            </span>
+            渐变收藏
+          </h2>
 
           <div className="grid grid-cols-1 gap-[var(--ds-space-4)] sm:grid-cols-2 lg:grid-cols-4">
             {visiblePalettes.map((palette) => {
@@ -998,37 +949,17 @@ export default function LabSection({ onNavigate }) {
                   </button>
 
                   <div className="flex flex-1 flex-col justify-between p-[var(--ds-space-4)]">
-                    <div className="min-w-0 space-y-[var(--ds-space-1)]">
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-[var(--ds-space-2)] gap-y-[var(--ds-space-1)]">
-                        <h3
-                          className="font-semibold"
-                          style={{
-                            fontSize: 'var(--ds-font-heading)',
-                            color: 'var(--ds-text-primary)',
-                          }}
-                        >
-                          {palette.name}
-                        </h3>
-                        <span
-                          className="shrink-0"
-                          style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-muted)' }}
-                        >
-                          {palette.source}
-                        </span>
-                      </div>
-                      <p
-                        className="break-all"
-                        style={{
-                          fontFamily: 'var(--ds-font-mono)',
-                          fontSize: 'var(--ds-font-xs)',
-                          color: 'var(--ds-text-muted)',
-                        }}
-                      >
-                        {palette.cssVar}
-                      </p>
-                    </div>
+                    <h3
+                      className="font-semibold"
+                      style={{
+                        fontSize: 'var(--ds-font-heading)',
+                        color: 'var(--ds-text-primary)',
+                      }}
+                    >
+                      {palette.name}
+                    </h3>
 
-                    <div className="mt-[var(--ds-space-4)] flex items-center justify-between gap-[var(--ds-space-2)]">
+                    <div className="mt-[var(--ds-space-3)] flex items-center justify-between gap-[var(--ds-space-2)]">
                       <CopyCssButton
                         copied={copyState === 'copied'}
                         paletteName={palette.name}

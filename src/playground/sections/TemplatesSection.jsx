@@ -327,9 +327,7 @@ function CaseReviewDetail({
               color: 'var(--ds-text-muted)',
             }}
           >
-            {item.previewUrl
-              ? '封面图暂不可用，可直接通过「打开案例」访问成品，以下复盘记录仍可完整阅读。'
-              : '封面图暂不可用，以下复盘记录仍可完整阅读。'}
+            封面暂不可用。
           </p>
         )}
       </section>
@@ -576,7 +574,7 @@ export default function TemplatesSection({ target = '', onNavigate }) {
 
   return (
     <div className="min-w-0 space-y-[var(--ds-space-8)]">
-      <header className="min-w-0 space-y-[var(--ds-space-2)]">
+      <header className="min-w-0">
         <h1
           tabIndex={-1}
           className={`w-fit max-w-full rounded-[var(--ds-radius-item)] font-bold tracking-tight break-words ${FOCUS_RING_CLASS}`}
@@ -584,17 +582,6 @@ export default function TemplatesSection({ target = '', onNavigate }) {
         >
           作品
         </h1>
-        <p
-          className="text-pretty break-words"
-          style={{
-            fontSize: 'var(--ds-font-body)',
-            lineHeight: 1.7,
-            color: 'var(--ds-text-subtle)',
-            maxWidth: '48ch',
-          }}
-        >
-          看成品，读设计取舍，找可复用的细节。
-        </p>
       </header>
 
       {CASE_SHOWCASE_LIST.length === 0 ? (

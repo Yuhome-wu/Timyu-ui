@@ -181,6 +181,7 @@ function MotionSectionView({ detailId, onNavigate }) {
         </h1>
       )}
 
+      {/* 套件包含 NumberTicker、BlurFade、MagicCard、BorderBeam、AnimatedCircularProgressBar、RippleButton、AnimatedList、AnimatedThemeToggler */}
       <ComponentPreviewBox
         {...detailLinks}
         docId="MagicCard"
@@ -206,17 +207,14 @@ function MotionSectionView({ detailId, onNavigate }) {
           </div>
         }
         usage={[
-          '套件包含 NumberTicker、BlurFade、MagicCard、BorderBeam、AnimatedCircularProgressBar、RippleButton、AnimatedList、AnimatedThemeToggler。',
-          'MagicCard 的聚光只画在卡片内部、外框恒为中性色；BorderBeam 流光默认关闭，仅在演示强调时开启。',
-          'NumberTicker 只在数值首次进入视口时滚动；减少动态时直接呈现终值。',
-          'AnimatedThemeToggler 通过 View Transition 扩散切换主题，并记忆用户偏好。',
+          '按需组合数字滚动、内部聚光、流光边框、环形进度与主题切换。',
         ]}
         a11y={[
-          '数值更新必须同时有可读文本，动画不得成为唯一的信息通道。',
-          '「重播入场」是可聚焦按钮，Enter / Space 触发；减少动态由系统偏好与开关共同决定。',
+          '动效不作为唯一信息渠道，数值与状态保持静态可读。',
+          '开关和按钮均可键盘聚焦并用 Enter 或 Space 触发，减少动态时直接显示终值。',
         ]}
         params={[
-          { param: 'MagicCard', value: 'gradientSize / gradientFrom / gradientTo', note: '内部聚光范围与配色，边框恒为中性色' },
+          { param: 'MagicCard', value: 'gradientSize / gradientFrom / gradientTo', note: '内部聚光范围与配色' },
           { param: 'BorderBeam', value: 'size / duration / borderWidth', note: '流光长度、周期与描边宽度' },
           { param: 'NumberTicker', value: 'value / decimalPlaces', note: '终值与小数位' },
         ]}
@@ -297,7 +295,7 @@ export default function MagicCardExample() {
                   </p>
                 </div>
                 <p className="mt-[var(--ds-space-3)] text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
-                  流光边框 {beamOn && !reducedPreview ? '（1.4px / 9.5s）' : '（默认关闭）'}
+                  流光边框：{beamOn && !reducedPreview ? '已开启' : '已关闭'}
                 </p>
                 {beamOn && !reducedPreview ? (
                   <BorderBeam size={100} duration={9.5} borderWidth={1.4} colorFrom="var(--ds-accent-teal)" colorTo="var(--ds-accent-gold)" />
@@ -317,9 +315,6 @@ export default function MagicCardExample() {
                   MagicCard 内部聚光
                 </p>
                 <p className="mt-[var(--ds-space-2)] text-[length:var(--ds-font-metric)] leading-[1.25] font-bold">14.8k</p>
-                <p className="mt-[var(--ds-space-3)] text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
-                  移动指针经过卡片体验内部柔和光晕，边框保持中性
-                </p>
               </MagicCard>
             </BlurFade>
 
@@ -361,12 +356,9 @@ export default function MagicCardExample() {
                 className="flex h-full flex-col justify-between rounded-[var(--ds-radius-card)] border bg-[var(--ds-surface-card)] p-[var(--ds-space-4)]"
                 style={{ borderColor: 'var(--ds-border-default)' }}
               >
-                <div>
-                  <p className="text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
-                    RippleButton · ThemeToggler
-                  </p>
-                  <p className="mt-[var(--ds-space-1)] text-[length:var(--ds-font-sm)] leading-[1.33] font-medium">水波纹主按钮与明暗主题切换</p>
-                </div>
+                <p className="text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
+                  RippleButton · ThemeToggler
+                </p>
                 <div className="mt-[var(--ds-space-3)] flex flex-wrap items-center gap-[var(--ds-space-2)]">
                   <RippleButton
                     rippleColor="var(--ds-accent-teal)"
@@ -392,19 +384,18 @@ export default function MagicCardExample() {
       </ComponentPreviewBox>
 
       <div className={`grid gap-[var(--ds-space-5)] empty:hidden${detailId ? '' : ' lg:grid-cols-2'}`}>
-        {/* AnimatedList */}
+        {/* AnimatedList：建议同屏列表条目不超过一屏半，历史内容保持静态 */}
         <ComponentPreviewBox
           {...detailLinks}
           docId="AnimatedList"
           title="AnimatedList · 弹性序列入场"
           controls={detailId ? <div className="flex flex-wrap items-center gap-[var(--ds-space-3)]">{replayControl}{reducedControl}</div> : null}
           usage={[
-            '用于消息流、日志与实时事件的新增入场；已存在的条目不要重复入场。',
-            '入场节奏由 delay 控制，同屏列表条目不宜超过一屏半。',
+            '用于新消息或动态条目的依次入场，已有条目保持静止。',
           ]}
           a11y={[
-            '新增条目只需更新可读文本，不必额外使用 live region；减少动态时入场时长降到接近 0。',
-            '「追加事件」是唯一焦点入口，Enter / Space 触发。',
+            '列表条目为静态可读文本，减少动态时跳过逐条延迟。',
+            '「重播入场」与「减少动态预览」支持键盘 Enter 或 Space 触发。',
           ]}
           params={[
             { param: 'delay', value: 'number（ms）', note: '新增条目的入场间隔' },
@@ -420,7 +411,7 @@ export default function AnimatedListExample() {
   const append = () =>
     setItems((previous) => [
       ...previous,
-      { id: \`e\${previous.length + 1}\`, title: '新增校验事件', time: '刚刚' },
+      { id: \`e\${previous.length + 1}\`, title: '收到一条新动态', time: '刚刚' },
     ]);
 
   return (
@@ -457,15 +448,13 @@ export default function AnimatedListExample() {
           title="Motion 共享布局与微交互"
           controls={detailId ? reducedControl : null}
           usage={[
-            'layoutId 只用于同屏互斥的指示元素，切换时复用同一 id 才能平滑滑行。',
-            '悬停与按压位移控制在 2–3px，避免列表内出现跳动手感。',
+            '同组互斥选项共用同一 layoutId，实现切换时的滑块过渡。',
           ]}
           a11y={[
-            '标签按钮用 aria-pressed 暴露当前状态，Tab 聚焦后 Enter / Space 切换。',
-            '减少动态时直接切换位置，不做弹簧动画。',
+            'Tab 聚焦后用 Enter 或 Space 切换选项，减少动态时改为直接切换。',
           ]}
           params={[
-            { param: 'layoutId', value: 'string', note: '同屏唯一，指示条共享标识' },
+            { param: 'layoutId', value: 'string', note: '指示条共享标识' },
             { param: 'transition', value: 'spring', note: 'stiffness / damping 控制手感' },
           ]}
           code={`import { useState } from 'react';
@@ -522,6 +511,7 @@ export default function LayoutMotionExample() {
                   <button
                     key={tab.id}
                     type="button"
+                    aria-pressed={activePill === tab.id}
                     onClick={() => setActivePill(tab.id)}
                     className="relative rounded-[var(--ds-radius-item)] px-[var(--ds-space-3)] py-[var(--ds-space-2)] text-[length:var(--ds-font-sm)] leading-[1.33] font-medium cursor-pointer"
                   >
@@ -572,12 +562,11 @@ export default function LayoutMotionExample() {
           title="TiltedCard · 3D 视差倾斜卡片"
           controls={detailId ? reducedControl : null}
           usage={[
-            '只用于封面、作品卡片与参考案例预览，不要包裹表单或需要精确指针定位的控件。',
-            'rotateAmplitude 建议 6–10，scaleOnHover 建议 1.02–1.04，保持克制。',
+            '适合封面或作品卡片展示，倾斜角度和缩放保持克制。',
           ]}
           a11y={[
-            '翻转卡片必须能用键盘触发，并在正反面都提供可读文本。',
-            '减少动态时关闭倾斜视差与悬停缩放，只保留翻面。',
+            'Tab 聚焦后按 Enter 或 Space 翻面，正反面均需提供可读文字。',
+            '减少动态时关闭倾斜与缩放，保留翻面。',
           ]}
           params={[
             { param: 'rotateAmplitude', value: 'number', note: '最大倾斜角度' },
@@ -606,6 +595,7 @@ export default function TiltedCardExample() {
   );
 }`}
         >
+          {/* TiltedCard 内置 prefers-reduced-motion 降级与多景深图层；altText 保留可访问名称，关闭悬浮重复提示 */}
           <div className="flex min-h-[calc(var(--ds-space-12)*5)] items-center justify-center py-[var(--ds-space-2)]">
             <TiltedCard
               containerWidth="100%"
@@ -617,7 +607,8 @@ export default function TiltedCardExample() {
               radius="var(--ds-radius-inner)"
               glare={0.4}
               shadow={0.35}
-              captionText="点击翻转查看背面"
+              altText="TiltedCard，点击翻转"
+              showTooltip={false}
               backContent={
                 <div
                   className="flex h-full w-full flex-col justify-between p-[var(--ds-space-5)]"
@@ -626,7 +617,7 @@ export default function TiltedCardExample() {
                     color: 'var(--ds-text-primary)',
                   }}
                 >
-                  <div className="flex items-center justify-between">
+                  <div>
                     <span
                       className="rounded-[var(--ds-radius-pill)] px-[var(--ds-space-2)] py-[var(--ds-space-1)] text-[length:var(--ds-font-xs)] font-semibold"
                       style={{
@@ -637,16 +628,8 @@ export default function TiltedCardExample() {
                     >
                       BACK FACE
                     </span>
-                    <span className="text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
-                      再次点击翻回
-                    </span>
                   </div>
-                  <div>
-                    <p className="text-[length:var(--ds-font-body)] leading-[1.43] font-bold">3D 视差 + 镜面高光</p>
-                    <p className="mt-[var(--ds-space-1)] text-[length:var(--ds-font-sm)] leading-[1.33]" style={{ color: 'var(--ds-text-muted)' }}>
-                      内置 prefers-reduced-motion 降级与多景深图层。
-                    </p>
-                  </div>
+                  <p className="text-[length:var(--ds-font-body)] leading-[1.43] font-bold">3D 视差 + 镜面高光</p>
                 </div>
               }
             >
@@ -667,13 +650,14 @@ export default function TiltedCardExample() {
                 </span>
                 <div style={{ color: 'var(--ds-text-primary)' }}>
                   <p className="text-[length:var(--ds-font-heading)] leading-[1.5] font-bold tracking-tight">TiltedCard</p>
-                  <p className="mt-[var(--ds-space-1)] text-[length:var(--ds-font-sm)] leading-[1.33] opacity-75">移动指针体验视差，点击可翻转</p>
+                  <p className="mt-[var(--ds-space-1)] text-[length:var(--ds-font-sm)] leading-[1.33] opacity-75">点击翻转</p>
                 </div>
               </TiltedCardLayer>
             </TiltedCard>
           </div>
         </ComponentPreviewBox>
 
+        {/* JellyRadio 默认消费语义令牌，深浅主题自动保持对比度 */}
         <ComponentPreviewBox
           {...detailLinks}
           docId="JellyRadio"
@@ -706,12 +690,11 @@ export default function TiltedCardExample() {
             </div>
           }
           usage={[
-            '适合 3–5 项的紧凑档位选择；选项更多时改用 Select 或单选列表。',
-            '默认消费语义令牌，浅色与深色主题下都能保持对比度。',
+            '适合 3–5 项短标签的紧凑单选，支持三档尺寸。',
           ]}
           a11y={[
-            '容器为 role="radiogroup"，ariaLabel 说明该组含义；←→ 切换选项，选中项 aria-checked=true。',
-            '减少动态时关闭果冻挤压与相邻轻推，仅保留选中态变化。',
+            '方向键切换选项，Home / End 跳到首尾，Space 或 Enter 确认。',
+            '减少动态时关闭弹性挤压与悬停放大。',
           ]}
           params={[
             { param: 'items / value / onChange', value: 'string[] / string / (value) => void', note: '数据与受控取值' },
@@ -768,12 +751,11 @@ export default function JellyRadioExample() {
         title="JellyDock · 果冻程序坞"
         controls={detailId ? reducedControl : null}
         usage={[
-          '用于底部主导航，一次最多 5–7 个入口，超出时改成分组菜单。',
-          '指针放大与果冻形变只做反馈，不改变点击热区位置。',
+          '适合 5–7 个高识别度图标入口，放大与形变不偏移点击区域。',
         ]}
         a11y={[
-          '←→ 移动、Home / End 跳到首尾、Enter 激活；当前项通过选中态与名称同时表达。',
-          '每个入口都有可读名称与图标 aria-hidden，减少动态时关闭放大与形变。',
+          '方向键切换当前项，Home / End 跳到首尾。',
+          '每个入口均提供可读名称，减少动态时关闭放大与形变。',
         ]}
         params={[
           { param: 'items / value / onChange', value: 'Array<{ value, label, icon, badge? }> / string / (value) => void', note: '数据与受控取值' },
@@ -848,12 +830,11 @@ export default function JellyDockExample() {
           </div>
         }
         usage={[
-          '用于展示少量可翻阅卡片；翻转要求正反面都有实际内容。',
-          '扇形入场默认不自动播放，需要演示时点「开始演示」；悬停扶正与推开邻卡只做平面反馈，不做 3D 倾斜。',
+          '适合少量可翻阅展示卡组，正反面都应有实际内容。',
         ]}
         a11y={[
-          '卡片是可聚焦按钮，Enter / Space 翻转；聚焦时有 focus-visible 描边。',
-          '正反面文字都需可读，减少动态时关闭扇形弹入与悬停推开。',
+          'Tab 聚焦单卡后按 Enter 或 Space 翻面，正反面文字保持可读。',
+          '减少动态时关闭弹入和悬停推开效果。',
         ]}
         params={[
           { param: 'images', value: 'Array<{ alt, content, backContent }>', note: '卡片内容与正反面' },
@@ -939,14 +920,9 @@ export default function BounceCardsExample() {
               </p>
             </>
           ) : (
-            <>
-              <Button size="sm" variant="outline" onClick={() => setDeckStarted(true)}>
-                开始演示
-              </Button>
-              <p className="text-[length:var(--ds-font-xs)]" style={{ color: 'var(--ds-text-muted)' }}>
-                卡组扇形入场默认不自动播放，点击后开始。
-              </p>
-            </>
+            <Button size="sm" variant="outline" onClick={() => setDeckStarted(true)}>
+              开始演示
+            </Button>
           )}
         </div>
       </ComponentPreviewBox>

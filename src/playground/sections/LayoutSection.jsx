@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { LAYOUT_TOKENS, SURFACE_TOKENS } from '../../design-system/tokens/index.js';
 import { getSectionTitle } from '../docSections.js';
 
+// 响应式栅格规格：宽卡在平板/窄屏占整行（grid-column: 1 / -1），移动端内距与栅格 gap 均为 12px
 const BREAKPOINT_PRESETS = [
   {
     id: 'desktop',
     label: '桌面 ≥ 1051px',
     width: '1280px 容器 / 1224px 内容',
     summaryCols: 'grid-cols-6',
-    summaryCards: ['KPI 1 (1列)', 'KPI 2 (1列)', 'KPI 3 (1列)', 'KPI 4 (1列)', '宽卡 (跨 2 列)'],
+    summaryCards: ['KPI 1', 'KPI 2', 'KPI 3', 'KPI 4', '宽卡（跨 2 列）'],
     analyticsCols: 'grid-cols-3',
     detailCols: 'grid-cols-3',
   },
@@ -17,7 +18,7 @@ const BREAKPOINT_PRESETS = [
     label: '平板 ≤ 1050px',
     width: '左右内距收紧至 16px',
     summaryCols: 'grid-cols-4',
-    summaryCards: ['KPI 1', 'KPI 2', 'KPI 3', 'KPI 4', '宽卡 (整行 1 / -1)'],
+    summaryCards: ['KPI 1', 'KPI 2', 'KPI 3', 'KPI 4', '宽卡（整行）'],
     analyticsCols: 'grid-cols-[2fr_1fr]',
     detailCols: 'grid-cols-3',
   },
@@ -26,16 +27,16 @@ const BREAKPOINT_PRESETS = [
     label: '窄屏 ≤ 800px',
     width: '分析区与详情区转为单列',
     summaryCols: 'grid-cols-4',
-    summaryCards: ['KPI 1', 'KPI 2', 'KPI 3', 'KPI 4', '宽卡 (整行)'],
+    summaryCards: ['KPI 1', 'KPI 2', 'KPI 3', 'KPI 4', '宽卡（整行）'],
     analyticsCols: 'grid-cols-1',
     detailCols: 'grid-cols-1',
   },
   {
     id: 'mobile',
     label: '移动 ≤ 560px',
-    width: '内距 12px · 栅格 gap 12px',
+    width: '内距 12px · 栅格间距 12px',
     summaryCols: 'grid-cols-2',
-    summaryCards: ['KPI 1', 'KPI 2', 'KPI 3', 'KPI 4', '宽卡 (跨 2 列)'],
+    summaryCards: ['KPI 1', 'KPI 2', 'KPI 3', 'KPI 4', '宽卡（跨 2 列）'],
     analyticsCols: 'grid-cols-1',
     detailCols: 'grid-cols-1',
   },
@@ -90,7 +91,7 @@ export default function LayoutSection() {
           }}
         >
           <p className="text-[11px] font-medium" style={{ color: 'var(--ds-accent-blue)' }}>
-            当前断点特性：{activeBp.width}
+            当前断点：{activeBp.width}
           </p>
 
           {/* Row 1 */}
@@ -118,7 +119,7 @@ export default function LayoutSection() {
             })}
           </div>
 
-          {/* Row 2 */}
+          {/* Row 2: 主分析组合卡（62:38 内部 1px 分隔）+ 辅助指标列表 */}
           <div className={`grid gap-2 ${activeBp.analyticsCols}`}>
             <div
               className={`flex h-16 items-center justify-center rounded-[var(--ds-radius-control)] border text-[11px] font-medium ${
@@ -130,7 +131,7 @@ export default function LayoutSection() {
                 color: 'var(--ds-accent-teal)',
               }}
             >
-              主分析组合卡（62:38 内部 1px 分隔）
+              主分析区
             </div>
             <div
               className="flex h-16 items-center justify-center rounded-[var(--ds-radius-control)] border text-[11px] font-medium"
@@ -139,13 +140,13 @@ export default function LayoutSection() {
                 backgroundColor: 'var(--ds-surface-card)',
               }}
             >
-              辅助指标列表卡
+              辅助指标区
             </div>
           </div>
 
-          {/* Row 3 */}
+          {/* Row 3: 详情卡 A（最小高 452px）/ B（交互表单）/ C（状态进度） */}
           <div className={`grid gap-2 ${activeBp.detailCols}`}>
-            {['详情卡 A (最小高 452px)', '详情卡 B (交互表单)', '详情卡 C (状态进度)'].map((c) => (
+            {['详情卡 A', '详情卡 B', '详情卡 C'].map((c) => (
               <div
                 key={c}
                 className="flex h-16 items-center justify-center rounded-[var(--ds-radius-control)] border text-[11px] font-medium"

@@ -150,16 +150,13 @@ export default function ComponentsSection({ value, onChange, onNavigate }) {
 
   return (
     <div className="min-w-0 space-y-[var(--ds-space-6)]">
-      <header className="space-y-[var(--ds-space-2)]">
+      <header>
         <h1
           className={`w-fit max-w-full rounded-[var(--ds-radius-item)] font-bold tracking-tight break-words ${FOCUS_RING_CLASS}`}
           style={{ fontSize: 'var(--ds-font-large)' }}
         >
           组件总览
         </h1>
-        <p style={{ fontSize: 'var(--ds-font-body)', color: 'var(--ds-text-subtle)' }}>
-          按用途查找示例，查看用法和代码。
-        </p>
       </header>
 
       <div className="min-w-0 space-y-[var(--ds-space-3)]">

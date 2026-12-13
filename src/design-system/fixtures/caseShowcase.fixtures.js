@@ -45,7 +45,7 @@ export const CASE_SHOWCASE_DATA = [
     kind: '参考复现',
     intro:
       '把营收、客户和订单放在同一张工作台。上方展示关键指标，下方并排呈现趋势图、客户分布和业务明细。',
-    source: '按提供的中文仪表盘截图复现，保留 2026.12.7 验收版本。',
+    source: '根据中文仪表盘参考截图复现。',
     license: '参考图的再分发授权未注明，仅作复现记录。',
     review: {
       challenge: '在同一屏里，怎样让人先看清指标，再核对变化和订单？',
@@ -81,7 +81,7 @@ export const CASE_SHOWCASE_DATA = [
     kind: '交互实验',
     experiment: 'crystal',
     intro: '移动指针，看电弧与粒子如何围绕球面偏转。',
-    source: '来自 2026.12.8 的 CrystalizedBall 实验，使用原生 WebGL 绘制。',
+    source: 'CrystalizedBall 原生 WebGL 实验。',
     license: '保留为独立实验，未附单独的开源许可。',
     review: {
       challenge: '怎样让发光的球体看起来有纵深？',

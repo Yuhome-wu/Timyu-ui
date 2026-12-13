@@ -554,7 +554,6 @@ export default function MorphIconStudioSection() {
 
   const fromIcon = ICON_MAP[prevId] ?? OUTLINE_ICONS[0];
   const toIcon = ICON_MAP[activeId] ?? FILL_ICONS[0] ?? OUTLINE_ICONS[1];
-  const isRegionMorph = fromIcon.variant === 'fill' || toIcon.variant === 'fill';
 
   const jumpToIcon = (id) => {
     if (id === activeId || !ICON_MAP[id]) return;
@@ -689,8 +688,7 @@ export default function MorphIconStudioSection() {
     <div className="space-y-[var(--ds-space-6)]">
       <StudioHeading
         title="动态图标"
-        english="MorphIcon Studio · Lucide ↔ Heroicons"
-        note="选图标、排队列、拖时间轴，再导出 JSX 或配置。"
+        english="MorphIcon Studio"
       />
 
       <StudioFrame
@@ -705,7 +703,6 @@ export default function MorphIconStudioSection() {
           <StudioToolbar
             sticky={isFullscreen}
             title="MorphIcon 形变台"
-            subtitle={`${fromIcon.name} → ${toIcon.name}`}
             meta={
               <span
                 className="hidden rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium sm:inline-flex"
@@ -857,7 +854,7 @@ export default function MorphIconStudioSection() {
                   )}
                 </motion.button>
 
-                {/* Monospace Transition Metadata */}
+                {/* Monospace Transition Metadata（含 fill 变体时由预加载的 Region 引擎处理形变） */}
                 <div
                   className="space-y-[var(--ds-space-1)] text-center"
                   style={{ fontFamily: 'var(--ds-font-mono)', fontSize: 'var(--ds-font-xs)' }}
@@ -868,11 +865,6 @@ export default function MorphIconStudioSection() {
                   <p style={{ color: 'var(--ds-text-muted)' }}>
                     {fromIcon.library} {fromIcon.variant} → {toIcon.library} {toIcon.variant}
                   </p>
-                  {isRegionMorph ? (
-                    <p className="hidden sm:block" style={{ color: 'var(--ds-text-muted)' }}>
-                      filled surface · region morph
-                    </p>
-                  ) : null}
                 </div>
               </div>
 
@@ -1174,11 +1166,6 @@ export default function MorphIconStudioSection() {
                         style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-subtle)' }}
                       >
                         没有匹配的图标
-                      </p>
-                      <p
-                        style={{ fontSize: 'var(--ds-font-xs)', color: 'var(--ds-text-muted)' }}
-                      >
-                        当前关键词：{search.trim() || '（无）'}
                       </p>
                       <StudioButton
                         onClick={() => {

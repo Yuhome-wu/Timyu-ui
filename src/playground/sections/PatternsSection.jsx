@@ -59,6 +59,9 @@ function PatternsSectionView({ detailId, onNavigate }) {
     },
   ];
 
+  const activeDemoNavLabel =
+    demoSidebarGroups.flatMap((group) => group.items).find((item) => item.id === demoNavId)?.label ?? '';
+
   return (
     <div className="space-y-[var(--ds-space-5)]">
       {detailId ? null : (
@@ -85,17 +88,16 @@ function PatternsSectionView({ detailId, onNavigate }) {
           </div>
         }
         usage={[
-          '一屏只渲染一个 KPI 摘要实例，其余数值交给 MetricListRow，避免重复卡片堆叠。',
-          '内部聚光与滚动数字是可选变体，数据类页面默认关闭，仅在演示或强调单指标时开启。',
+          '用于展示单个关键指标和趋势，滚动数字与内部聚光按需开启。',
         ]}
         a11y={[
-          '变体切换按钮用 aria-pressed 暴露当前选择，切换后焦点留在按钮上。',
-          '趋势方向不只靠颜色表达：保留 ↑ / ↓ 图标与文案，数值开启 tabular-nums。',
+          '趋势同时用符号和文字表达，不仅依赖颜色。',
+          '减少动态时直接显示终值，切换指标后焦点留在当前按钮。',
         ]}
         params={[
           { param: 'tone', value: 'coral | teal | blue | gold | neutral', note: '语义色调' },
-          { param: 'animated', value: 'boolean', note: '数字滚动，减少动态时直接呈现终值' },
-          { param: 'spotlight', value: 'boolean', note: '可选卡片内部聚光，默认关闭；边框保持中性' },
+          { param: 'animated', value: 'boolean', note: '数字滚动，减少动态时直接显示终值' },
+          { param: 'spotlight', value: 'boolean', note: '卡片内部聚光，默认关闭' },
         ]}
         code={`import { useState } from 'react';
 import { IconifyIcon, Switch } from '@/design-system/primitives';
@@ -255,17 +257,16 @@ export default function StatKpiCardExample() {
             </div>
           }
           usage={[
-            'SectionCardHeading 与 MetricListRow 组合成标准卡片；行密度只有紧凑、宽松两档。',
-            '动作菜单项要自解释（例如「导出报表」），不要出现「操作 1」这类占位文案。',
+            '用标题栏配合多行指标展示明细，行距支持紧凑与宽松两档。',
           ]}
           a11y={[
-            '只读行不要加 onClick；可点击行由 button 承载，标题与数值仍在可读文本中。',
-            '密度切换按钮用 aria-pressed；卡片菜单用 DropdownMenu 的 ↑↓ / Enter / Esc 键盘导航。',
+            '操作菜单支持 ↑↓ 选择、Enter 确认、Esc 关闭。',
+            '只读行不响应点击，需要操作时再使用可点击行。',
           ]}
           params={[
             { param: 'density', value: 'compact | comfortable', note: '两档行高' },
-            { param: 'actions', value: 'Array<{ id, label, onSelect?, separatorBefore? }>', note: '卡片右上角菜单项' },
-            { param: 'leading', value: 'ReactNode', note: '自定义前置插槽（如进度环）' },
+            { param: 'actions', value: 'Array<{ id, label, onSelect?, separatorBefore? }>', note: '卡片操作菜单项' },
+            { param: 'leading', value: 'ReactNode', note: '自定义前置插槽' },
           ]}
           code={`import { useState } from 'react';
 import { Button, IconifyIcon } from '@/design-system/primitives';
@@ -279,7 +280,7 @@ export default function MetricListExample() {
     <div className="rounded-[var(--ds-radius-card)] border p-[var(--ds-space-4)]">
       <SectionCardHeading
         title="运行通道明细"
-        subtitle="按调用量排序的指标列表示范"
+        subtitle="按调用量排序"
         badge="演示数据"
         actions={[{ id: 'export', label: '导出报表' }]}
       />
@@ -325,7 +326,7 @@ export default function MetricListExample() {
           >
             <SectionCardHeading
               title="运行通道明细"
-              subtitle="按调用量排序的通用指标列表示范"
+              subtitle="按调用量排序"
               badge="演示数据"
               actions={[
                 { id: 'refresh', label: '刷新数据', onSelect: () => dsFeedbackToast.success('已刷新列表数据') },
@@ -361,16 +362,15 @@ export default function MetricListExample() {
             </label>
           }
           usage={[
-            '通知中心放在应用壳顶部；已读条目只减弱字重与状态点，不做整行降透明度。',
-            '指针轻提示只做一次性确认反馈，不承载需要持久阅读的信息。',
+            '通知浮层集中管理未读与已读消息，轻提示用于操作后的短暂确认。',
           ]}
           a11y={[
-            '触发器按钮提供可读名称与未读数量；面板内条目可 Tab 聚焦并用 Enter 打开。',
-            '轻提示不抢焦点，通过 role="status" 播报；触碰操作同样能在指针锚点上方出现。',
+            '通知面板内条目支持 Tab 聚焦和 Enter 打开，Esc 关闭浮层。',
+            '轻提示不抢占焦点，读屏可收到状态更新。',
           ]}
           params={[
             { param: 'items', value: 'Array<{ id, title, description, time, color? }>', note: '通知数据' },
-            { param: 'useAnimatedList', value: 'boolean', note: '减少动态时自动降级' },
+            { param: 'useAnimatedList', value: 'boolean', note: '逐条入场，减少动态时自动关闭' },
             { param: 'onItemSelect / onToggleAll', value: 'callback', note: '阅读与全读切换回调' },
           ]}
           code={`import { Button } from '@/design-system/primitives';
@@ -413,12 +413,13 @@ export default function NotificationExample() {
               <span className="block text-[length:var(--ds-font-sm)] leading-[1.33] font-semibold" style={{ color: 'var(--ds-text-muted)' }}>
                 指针锚定轻提示
               </span>
+              {/* 停留时长由 CursorFeedbackToast 统一控制（单行 1.0s，含描述 1.2s） */}
               <div className="flex flex-wrap gap-[var(--ds-space-2)]">
                 <Button
                   size="sm"
                   variant="outline"
                   className="bg-[var(--ds-surface-soft)] text-[length:var(--ds-font-sm)] leading-[1.33]"
-                  onClick={() => dsFeedbackToast.success('配置已保存', { description: '停留 1.2s 后平滑上浮淡出' })}
+                  onClick={() => dsFeedbackToast.success('保存成功', { description: '示例草稿' })}
                 >
                   成功提示
                 </Button>
@@ -426,7 +427,7 @@ export default function NotificationExample() {
                   size="sm"
                   variant="outline"
                   className="bg-[var(--ds-surface-soft)] text-[length:var(--ds-font-sm)] leading-[1.33]"
-                  onClick={() => dsFeedbackToast.info('单行轻提示（停留 1.0s）')}
+                  onClick={() => dsFeedbackToast.info('收到一条新评论')}
                 >
                   信息提示
                 </Button>
@@ -434,7 +435,7 @@ export default function NotificationExample() {
                   size="sm"
                   variant="outline"
                   className="bg-[var(--ds-surface-soft)] text-[length:var(--ds-font-sm)] leading-[1.33]"
-                  onClick={() => dsFeedbackToast.warning('检测到未保存更改')}
+                  onClick={() => dsFeedbackToast.warning('示例草稿尚未保存')}
                 >
                   警示提示
                 </Button>
@@ -452,12 +453,10 @@ export default function NotificationExample() {
           docId="SearchableSelect"
           title="SearchableSelect · 可搜索选择框"
           usage={[
-            '选项超过 8 项或需要按名称检索时用它替代普通 Select。',
-            '展开时输入即过滤，选中后回填选项名称；它不承担自由文本写入。',
+            '选项较多时按名称筛选已有选项。',
           ]}
           a11y={[
-            '输入框绑定 label；↓ 展开并定位首个选项，↑↓ 移动，Enter 选中，Esc 收起且焦点留在输入框。',
-            '选项使用 role="option" 与 aria-selected 暴露选中状态，空结果给出明确提示。',
+            '↓ 展开列表，↑↓ 移动，Enter 选中，Esc 收起并保留输入框焦点。',
           ]}
           params={[
             { param: 'options', value: 'Array<{ value, label }>', note: '可搜索选项数据' },
@@ -495,9 +494,6 @@ export default function SearchableSelectExample() {
               value={favoriteAnimal}
               onValueChange={setFavoriteAnimal}
             />
-            <p className="mt-[var(--ds-space-3)] px-[var(--ds-space-2)] text-[length:var(--ds-font-sm)] leading-[1.33]" style={{ color: 'var(--ds-text-muted)' }}>
-              当前值：{favoriteAnimal || '未选择'}
-            </p>
           </div>
         </ComponentPreviewBox>
 
@@ -507,16 +503,14 @@ export default function SearchableSelectExample() {
           docId="CommandCombobox"
           title="CommandCombobox · 就地输入命令搜索"
           usage={[
-            '就地输入加锚定结果，适合「搜索并跳转」；全局 Ctrl / Cmd + K 由应用壳统一注册。',
-            '结果按 groups 分组，meta 展示所属板块或路径，方便跨板块定位。',
+            '按分组筛选候选项，选择后跳到对应页面。',
           ]}
           a11y={[
-            '输入框暴露 aria-expanded / aria-controls / aria-activedescendant，↑↓ 移动选项，Enter 选中，Esc 收起。',
-            '选中后收起并清空输入，由目标区块标题接收焦点，读屏会播报新位置。',
+            '↑↓ 移动，Enter 跳转，Esc 收起列表。跳转后焦点移到目标标题。',
           ]}
           params={[
             { param: 'groups', value: 'Array<{ heading, items }>', note: '分组结果数据' },
-            { param: 'enableShortcut', value: 'boolean', note: '默认 false，全局快捷键由应用壳注册' },
+            { param: 'enableShortcut', value: 'boolean', note: '是否开启快捷键聚焦，默认 false' },
             { param: 'ariaLabel', value: 'string', note: '输入框可访问名称' },
           ]}
           code={`import { CommandCombobox } from '@/design-system/patterns';
@@ -537,7 +531,7 @@ export default function CommandComboboxExample() {
 }`}
         >
           <div className="w-full min-w-0">
-            {/* 本页演示不再自行绑定全局快捷键，统一搜索由后续阶段接入 */}
+            {/* 全局 Ctrl / Cmd + K 快捷键由应用壳统一注册，本页演示关闭独立绑定 */}
             <CommandCombobox
               groups={COMMAND_SEARCH_FIXTURES}
               placeholder="搜索组件库板块..."
@@ -552,7 +546,7 @@ export default function CommandComboboxExample() {
         </ComponentPreviewBox>
       </div>
 
-      {/* 6. FloatingSidebar */}
+      {/* 6. FloatingSidebar：同屏多实例需通过 layoutScope 区分共享动画命名空间 */}
       <ComponentPreviewBox
         {...detailLinks}
         docId="FloatingSidebar"
@@ -564,17 +558,15 @@ export default function CommandComboboxExample() {
           </label>
         }
         usage={[
-          'mode="fixed" 用于应用外壳，embedded 用于局部预览；同屏多个实例用 layoutScope 区分动效命名空间。',
-          '折叠后只保留图标，必须通过 Tooltip 与 aria-label 补足名称。',
+          '固定侧栏用 fixed 模式，局部容器内嵌用 embedded 模式。',
         ]}
         a11y={[
-          '导航项是 button 列表，当前项用 aria-current="page"；折叠按钮提供展开 / 收起名称。',
-          '键盘 Tab 顺序与视觉顺序一致，focus-visible 描边始终可见。',
+          'Tab 按视觉顺序浏览导航项，折叠后仍保留各项名称提示与展开说明。',
         ]}
         params={[
           { param: 'groups', value: 'Array<{ label, items }>', note: '分组导航数据' },
           { param: 'activeId / onSelect', value: 'string / (id) => void', note: '当前项与切换回调' },
-          { param: 'mode / layoutScope', value: "'fixed' | 'embedded' / string", note: '外壳模式与多实例命名空间' },
+          { param: 'mode / layoutScope', value: "'fixed' | 'embedded' / string", note: '定位模式与共享动画作用域' },
         ]}
         code={`import { useState } from 'react';
 import { BarChart3, Boxes, Compass } from 'lucide-react';
@@ -655,10 +647,7 @@ export default function FloatingSidebarExample() {
               backgroundColor: 'var(--ds-surface-card)',
             }}
           >
-            <p className="text-[length:var(--ds-font-body)] leading-[1.43] font-semibold">当前激活视图：{demoNavId}</p>
-            <p className="mt-[var(--ds-space-2)] text-[length:var(--ds-font-sm)] leading-[1.33]" style={{ color: 'var(--ds-text-muted)' }}>
-              把鼠标在左侧嵌入式 FloatingSidebar 上下划动，体验高对比滑行浮标、内部高光与一键折叠效果。
-            </p>
+            <p className="text-[length:var(--ds-font-body)] leading-[1.43] font-semibold">{activeDemoNavLabel}</p>
           </div>
         </div>
       </ComponentPreviewBox>

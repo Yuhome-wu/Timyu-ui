@@ -42,19 +42,16 @@ import {
   useTokenColor,
 } from '../StudioFrame.jsx';
 
+// Shape Grid（Canvas 2D 交互几何网格）与 Grainient（WebGL2 颗粒流体渐变）
 const STUDIO_ITEMS = [
   {
     id: 'shape-grid',
     name: 'Shape Grid',
-    subtitle: '交互式几何网格 · 鼠标轨迹高亮',
-    tech: 'Canvas 2D',
     icon: Grid3x3,
   },
   {
     id: 'grainient',
     name: 'Grainient',
-    subtitle: 'WebGL2 颗粒流体渐变 · 鼠标搅动漩涡',
-    tech: 'WebGL2',
     icon: Sparkles,
   },
 ];
@@ -86,6 +83,28 @@ export default function BackgroundStudioSection() {
   const currentItem = STUDIO_ITEMS.find((item) => item.id === activeBg) ?? STUDIO_ITEMS[0];
   // 页面隐藏或系统减少动态时同样停用循环；reduce 在首帧就计入，避免误报“循环中”
   const stopped = paused || hidden || reducedMotion;
+  // Grainient 在系统减少动态时会关闭指针搅动与点击漩涡，此时不显示失效的交互提示
+  const interactionHint =
+    activeBg === 'shape-grid'
+      ? '移动或点击网格'
+      : reducedMotion
+        ? ''
+        : grainCfg.clickSwirl
+          ? '移动或点击画面'
+          : '移动指针搅动渐变';
+  const isStaticCanvas =
+    activeBg === 'shape-grid'
+      ? shapeCfg.direction === 'none' || shapeCfg.speed === 0
+      : grainCfg.speed === 0 && grainCfg.grainAmount === 0;
+  const statusLabel = reducedMotion
+    ? '已减少动态'
+    : hidden
+      ? '页面隐藏 · 已停用循环'
+      : stopped
+        ? '已暂停'
+        : isStaticCanvas
+          ? '已静止'
+          : '循环中';
 
   // 系统切到减少动态时立即停掉自动播放；切回 no-preference 也不自动恢复，等用户主动播放
   useEffect(() => {
@@ -174,8 +193,7 @@ export default function BackgroundStudioSection() {
     <div className="space-y-[var(--ds-space-6)]">
       <StudioHeading
         title="动态背景"
-        english="Background Studio · Canvas 2D / WebGL2"
-        note="两个可直接复用的动态背景实验，调参、全屏预览后复制 JSX 或配置。"
+        english="Background Studio"
       />
 
       <StudioFrame frameRef={frameRef} isFullscreen={isFullscreen} label="动态背景工作台全屏预览">
@@ -190,7 +208,6 @@ export default function BackgroundStudioSection() {
             <StudioToolbar
               sticky={isFullscreen}
               title={currentItem.name}
-              subtitle={currentItem.subtitle}
               meta={
                 <div
                   role="group"
@@ -298,21 +315,21 @@ export default function BackgroundStudioSection() {
               )}
 
               <div className="pointer-events-none absolute right-[var(--ds-space-4)] bottom-[var(--ds-space-4)] left-[var(--ds-space-4)] z-10 flex flex-wrap items-center justify-between gap-[var(--ds-space-2)]">
+                {interactionHint ? (
+                  <span
+                    className="rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-medium backdrop-blur-md"
+                    style={{
+                      fontSize: 'var(--ds-font-xs)',
+                      backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 82%, transparent)',
+                      borderColor: 'var(--ds-border-default)',
+                      color: 'var(--ds-text-primary)',
+                    }}
+                  >
+                    {interactionHint}
+                  </span>
+                ) : null}
                 <span
-                  className="rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-3)] py-[var(--ds-space-1)] font-medium backdrop-blur-md"
-                  style={{
-                    fontSize: 'var(--ds-font-xs)',
-                    backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 82%, transparent)',
-                    borderColor: 'var(--ds-border-default)',
-                    color: 'var(--ds-text-primary)',
-                  }}
-                >
-                  {activeBg === 'shape-grid'
-                    ? `移动指针或点击网格 · ${shapeCfg.shape} / ${shapeCfg.direction}`
-                    : `移动搅动或点击触发漩涡 · ${grainCfg.type} / ${grainCfg.angle}°`}
-                </span>
-                <span
-                  className="rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium backdrop-blur-md"
+                  className="ml-auto rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)] font-medium backdrop-blur-md"
                   style={{
                     fontSize: 'var(--ds-font-xs)',
                     backgroundColor: 'color-mix(in srgb, var(--ds-surface-card) 86%, transparent)',
@@ -320,13 +337,7 @@ export default function BackgroundStudioSection() {
                     color: 'var(--ds-text-muted)',
                   }}
                 >
-                  {reducedMotion
-                    ? '已减少动态'
-                    : hidden
-                      ? '页面隐藏 · 已停用循环'
-                      : stopped
-                        ? '已暂停'
-                        : '循环中'}
+                  {statusLabel}
                 </span>
               </div>
             </div>

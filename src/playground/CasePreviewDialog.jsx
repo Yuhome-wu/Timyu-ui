@@ -11,7 +11,7 @@ import {
 /**
  * 真实案例截图查看器（复用 primitives 的 Dialog）。
  *
- * 弹窗高度锁定在视口内：头部标题与按钮、底部说明固定，中部为可局部横纵滚动的图像区。
+ * 弹窗高度锁定在视口内：头部标题与按钮固定，中部为可局部横纵滚动的图像区。
  * 「查看原图」按原始像素宽度展示（超出时横向与纵向滚动），
  * 「适应窗口」把整图按自然比例缩进可视区并居中。
  *
@@ -119,15 +119,6 @@ export default function CasePreviewDialog({ item, onClose, triggerRef }) {
             />
           ) : null}
         </div>
-
-        {item ? (
-          <p
-            className="text-[length:var(--ds-font-xs)]"
-            style={{ color: 'var(--ds-text-muted)' }}
-          >
-            {fitToWindow ? '已缩放到适应窗口。' : '按原始像素显示，可横向与纵向滚动。'}
-          </p>
-        ) : null}
       </DialogContent>
     </Dialog>
   );
