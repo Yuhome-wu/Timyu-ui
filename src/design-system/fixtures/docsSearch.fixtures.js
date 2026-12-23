@@ -335,7 +335,10 @@ export const DOC_SEARCH_SECTION_TRAITS = {
   charts: { category: '工坊与案例' },
   motion: { category: '工坊与案例' },
   backgrounds: { category: '工坊与案例' },
-  morphicons: { category: '工坊与案例' },
+  morphicons: {
+    category: '工坊与案例',
+    aliases: ['Kubai', 'Kubai Icons', 'kubai-icons', '图标工坊', '分层图标', '双色图标', '线性图标'],
+  },
   templates: { category: '站点' },
 };
 
@@ -484,7 +487,7 @@ export function buildDocSearchGroups({
       keywords: buildDocSearchKeywords({
         id: section.id,
         label: section.label,
-        aliases: [`#${section.id}`, ...(section.keywords ?? [])],
+        aliases: [`#${section.id}`, ...(section.keywords ?? []), ...(traits.aliases ?? [])],
       }),
     };
   });

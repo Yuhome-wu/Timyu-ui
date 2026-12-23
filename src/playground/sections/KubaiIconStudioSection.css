@@ -1,0 +1,406 @@
+/* Kubai 动态图标工坊专属样式：仅消费 --ds-* 语义令牌，兼容浅色/深色与移动端。 */
+
+/* 单一 DOM 布局：窄屏用禁止压缩的纵向 Flex 流（预览 → 参数与导出 → 浏览器），桌面（>= 1280px）切换双栏网格保留右侧栏。 */
+.kubai-studio-card {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.kubai-studio-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.kubai-stage {
+  grid-area: stage;
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: calc(var(--ds-space-12) * 6);
+  padding: var(--ds-space-4);
+  gap: var(--ds-space-3);
+  border-bottom: 1px solid var(--ds-border-default);
+  background-color: var(--ds-surface-soft);
+  color: var(--ds-text-primary);
+  transition: background-color var(--ds-duration-fast) ease;
+}
+
+.kubai-panel {
+  grid-area: panel;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  height: auto;
+  min-height: auto;
+  overflow: visible;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-border-default);
+  background-color: var(--ds-surface-card);
+}
+
+.kubai-panel-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--ds-space-4);
+}
+
+.kubai-panel-export {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--ds-space-3);
+  padding-top: var(--ds-space-4);
+  border-top: 1px solid var(--ds-border-default);
+}
+
+.kubai-browser-wrap {
+  grid-area: browser;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(calc(var(--ds-space-12) * 7), 56vh, calc(var(--ds-space-12) * 14));
+  overflow: hidden;
+}
+
+/* 全屏模式锁定视口高度：工具栏常驻顶部；窄屏外层滚动、各区绝不压缩重叠，列表始终保持独立有界高度并内部滚动。 */
+[data-studio-fullscreen] .kubai-studio-card {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+[data-studio-fullscreen] .kubai-studio-body {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+[data-studio-fullscreen] .kubai-studio-body .kubai-stage,
+[data-studio-fullscreen] .kubai-studio-body.is-panel-open .kubai-panel {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: auto;
+  overflow: visible;
+}
+
+[data-studio-fullscreen] .kubai-studio-body:not(.is-panel-open) .kubai-browser-wrap {
+  flex: 1 0 calc(var(--ds-space-12) * 5.5);
+  height: auto;
+  min-height: calc(var(--ds-space-12) * 5.5);
+  max-height: calc(var(--ds-space-12) * 14);
+}
+
+[data-studio-fullscreen] .kubai-studio-body.is-panel-open .kubai-browser-wrap {
+  flex: 0 0 auto;
+  height: clamp(calc(var(--ds-space-12) * 5.5), 52dvh, calc(var(--ds-space-12) * 10));
+  min-height: calc(var(--ds-space-12) * 5.5);
+}
+
+@media (min-width: 1280px) {
+  .kubai-studio-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: max-content minmax(0, 1fr);
+    grid-template-areas:
+      'stage'
+      'browser';
+  }
+
+  .kubai-studio-body.is-panel-open {
+    grid-template-columns: minmax(0, 1fr) calc(var(--ds-layout-sidebar-width) + var(--ds-space-12));
+    grid-template-areas:
+      'stage panel'
+      'browser panel';
+  }
+
+  .kubai-panel {
+    min-height: 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--ds-border-default);
+    max-height: calc(var(--ds-space-12) * 20);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .kubai-browser-wrap {
+    height: clamp(calc(var(--ds-space-12) * 8), 58vh, calc(var(--ds-space-12) * 15));
+  }
+
+  [data-studio-fullscreen] .kubai-studio-body {
+    overflow: hidden;
+    grid-template-rows: max-content minmax(0, 1fr);
+  }
+
+  [data-studio-fullscreen] .kubai-studio-body.is-panel-open {
+    grid-template-rows: max-content minmax(0, 1fr);
+  }
+
+  [data-studio-fullscreen] .kubai-studio-body .kubai-stage {
+    min-height: calc(var(--ds-space-12) * 6);
+  }
+
+  [data-studio-fullscreen] .kubai-studio-body:not(.is-panel-open) .kubai-browser-wrap,
+  [data-studio-fullscreen] .kubai-studio-body.is-panel-open .kubai-browser-wrap {
+    flex: 1 1 0%;
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+  }
+
+  [data-studio-fullscreen] .kubai-studio-body.is-panel-open .kubai-panel {
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.kubai-stage[data-bg='light'] {
+  background-color: var(--ds-surface-card);
+  color: var(--ds-text-primary);
+}
+
+.dark .kubai-stage[data-bg='light'] {
+  background-color: var(--ds-text-primary);
+  color: var(--ds-surface-page);
+}
+
+.kubai-stage[data-bg='dark'] {
+  background-color: var(--ds-text-primary);
+  color: var(--ds-text-inverse);
+}
+
+.dark .kubai-stage[data-bg='dark'] {
+  background-color: var(--ds-surface-page);
+  color: var(--ds-text-primary);
+}
+
+.kubai-stage[data-bg='grid'] {
+  background-color: var(--ds-surface-card);
+  background-image:
+    linear-gradient(45deg, var(--ds-surface-pill) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--ds-surface-pill) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--ds-surface-pill) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--ds-surface-pill) 75%);
+  background-size: var(--ds-space-4) var(--ds-space-4);
+  background-position:
+    0 0,
+    0 var(--ds-space-2),
+    var(--ds-space-2) calc(var(--ds-space-2) * -1),
+    calc(var(--ds-space-2) * -1) 0;
+  color: var(--ds-text-primary);
+}
+
+.kubai-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+
+.kubai-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-pill);
+  padding: var(--ds-space-1) var(--ds-space-2);
+  background-color: var(--ds-surface-card);
+  color: var(--ds-text-muted);
+  font-size: var(--ds-font-xs);
+  font-family: var(--ds-font-mono);
+  line-height: 1.2;
+}
+
+.kubai-stage-center {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: calc(var(--ds-space-12) * 4);
+}
+
+/* 固定热区：图标缩放、切换尺寸或触发动画时，按钮命中区保持稳定不漂移。 */
+.kubai-hotspot {
+  display: grid;
+  place-items: center;
+  width: min(100%, calc(var(--ds-space-12) * 4.5));
+  height: calc(var(--ds-space-12) * 4);
+  padding: var(--ds-space-4);
+  margin: 0;
+  border: 1px dashed var(--ds-border-default);
+  border-radius: var(--ds-radius-card);
+  background-color: transparent;
+  color: inherit;
+  overflow: auto;
+  transition: border-color var(--ds-duration-fast) ease;
+}
+
+button.kubai-hotspot {
+  cursor: pointer;
+}
+
+button.kubai-hotspot:disabled {
+  cursor: default;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kubai-hotspot:hover {
+    border-color: var(--ds-border-hover);
+  }
+}
+
+button.kubai-hotspot:focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 2px;
+}
+
+/* 仅包主图的容器，供 KubaiExport 通过 previewRef 读取纯图标 DOM。 */
+.kubai-preview-only {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.kubai-stage-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+}
+
+.kubai-swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1);
+}
+
+.kubai-swatch-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--ds-space-7);
+  height: var(--ds-space-7);
+  padding: var(--ds-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-pill);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease;
+}
+
+.kubai-swatch-btn:hover {
+  background-color: var(--ds-surface-hover);
+}
+
+.kubai-swatch-btn:focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 2px;
+}
+
+.kubai-swatch-btn[aria-pressed='true'] {
+  border-color: var(--ds-border-hover);
+  background-color: var(--ds-surface-option-active);
+}
+
+.kubai-swatch-dot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-border-default);
+}
+
+.kubai-color-input {
+  width: var(--ds-space-8);
+  height: var(--ds-space-8);
+  padding: calc(var(--ds-space-1) / 2);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-control);
+  background-color: var(--ds-surface-card);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.kubai-color-input:focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 2px;
+}
+
+.kubai-color-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: var(--ds-space-8);
+  padding: 0 var(--ds-space-2);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-control);
+  background-color: var(--ds-surface-card);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-font-xs);
+}
+
+.kubai-color-text:hover {
+  border-color: var(--ds-border-hover);
+}
+
+.kubai-color-text:focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 2px;
+  border-color: var(--ds-border-focus);
+}
+
+@media (max-width: 560px) {
+  .kubai-stage {
+    min-height: calc(var(--ds-space-12) * 5);
+    padding: var(--ds-space-3);
+  }
+
+  .kubai-stage-center {
+    min-height: calc(var(--ds-space-12) * 3.25);
+  }
+
+  .kubai-hotspot {
+    height: calc(var(--ds-space-12) * 3.25);
+    padding: var(--ds-space-3);
+  }
+
+  .kubai-panel {
+    padding: var(--ds-space-3);
+    gap: var(--ds-space-3);
+  }
+
+  .kubai-panel-section,
+  .kubai-panel-export {
+    gap: var(--ds-space-3);
+  }
+
+  .kubai-browser-wrap {
+    height: clamp(calc(var(--ds-space-12) * 6.5), 58vh, calc(var(--ds-space-12) * 12));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kubai-stage,
+  .kubai-hotspot,
+  .kubai-swatch-btn {
+    transition: none;
+  }
+}

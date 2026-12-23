@@ -1,6 +1,14 @@
 # TimYu'ui 项目交接与验收
 
-## 当前完成情况 · 2026-12-14
+## 当前完成情况 · 2026-12-23
+
+**图标工坊新增 Kubai 动态图标模式。** [打开工坊](https://yuhome-wu.github.io/Timyu-ui/#morphicons) 后选择「动态图标」。原链接默认打开「图标变形」，保留原有导航和按钮图标。
+
+- 锁定 `kubai-icons-react@0.32.1`，共 5,453 项，分层 3,168、双色 822、线性 1,463。按需加载，支持搜索、分类、独立本机收藏、参数调整、JSX 与 JSON 复制、静态 SVG 和 PNG 下载。
+- 本地验收通过 138 项测试、令牌校验、生产构建和 15 个入口检查。手机全屏参数面板已移到列表前。固定两处流光位置后，冻结仪表盘归档与构建全页截图一致。手机使用浏览器模拟，主包体积警告仍在。
+- 发布状态以 [Pages 部署记录](https://github.com/Yuhome-wu/Timyu-ui/actions/workflows/deploy.yml) 为准。后续升级图标包时同步核对索引与分组，并复测三种风格的导出及手机全屏布局。
+
+## 上一轮发布 · 2026-12-14
 
 **全站果冻单选与工坊交互复用已发布。** [正式站](https://yuhome-wu.github.io/Timyu-ui/) · [动态图标工坊](https://yuhome-wu.github.io/Timyu-ui/#morphicons) · [组件总览](https://yuhome-wu.github.io/Timyu-ui/#components) · [部署记录](https://github.com/Yuhome-wu/Timyu-ui/actions) · [复验结果](#jelly-reuse)
 

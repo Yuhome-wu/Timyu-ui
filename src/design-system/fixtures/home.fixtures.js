@@ -56,7 +56,7 @@ export const LAB_ENTRIES = [
   {
     id: 'morphicons',
     label: '动态图标',
-    note: '预览图标在不同状态之间的变形。',
+    note: '切换体验图标变形与 Kubai 动态图标。',
     section: 'morphicons',
   },
 ];

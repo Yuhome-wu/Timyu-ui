@@ -37,7 +37,7 @@ const EXPERIMENT_META = {
     actionLabel: '进入工坊',
   },
   morphicons: {
-    meta: 'MorphIcon · Path',
+    meta: 'MorphIcon · Kubai',
     actionLabel: '进入工坊',
   },
 };

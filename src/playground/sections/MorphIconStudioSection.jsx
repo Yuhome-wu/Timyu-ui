@@ -491,8 +491,11 @@ const IconMatrixGrid = memo(function IconMatrixGrid({
  *
  * 工具栏、参数区、全屏与导出与动态背景共用 StudioFrame 的实现；
  * 参数面板收起后画布占满整行，初始与重置后都保持暂停，页面隐藏时停用循环。
+ *
+ * @param {Object} [props]
+ * @param {boolean} [props.embedded=false] 嵌入 IconStudioSection 时隐藏独立大标题
  */
-export default function MorphIconStudioSection() {
+export default function MorphIconStudioSection({ embedded = false } = {}) {
   const { frameRef, isFullscreen, toggleFullscreen } = useStudioFullscreen();
   const hidden = useDocumentHidden();
   const reducedMotion = usePrefersReducedMotion();
@@ -725,10 +728,12 @@ export default function MorphIconStudioSection() {
 
   return (
     <div className="space-y-[var(--ds-space-6)]">
-      <StudioHeading
-        title="动态图标"
-        english="MorphIcon Studio"
-      />
+      {embedded ? null : (
+        <StudioHeading
+          title="动态图标"
+          english="MorphIcon Studio"
+        />
+      )}
 
       <StudioFrame
         frameRef={frameRef}

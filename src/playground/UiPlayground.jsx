@@ -22,7 +22,7 @@ import PatternsSection from './sections/PatternsSection.jsx';
 import ChartsSection from './sections/ChartsSection.jsx';
 import MotionSection from './sections/MotionSection.jsx';
 import BackgroundStudioSection from './sections/BackgroundStudioSection.jsx';
-import MorphIconStudioSection from './sections/MorphIconStudioSection.jsx';
+import IconStudioSection from './sections/IconStudioSection.jsx';
 import TemplatesSection from './sections/TemplatesSection.jsx';
 
 export default function UiPlayground() {
@@ -173,7 +173,7 @@ export default function UiPlayground() {
       case 'backgrounds':
         return <BackgroundStudioSection />;
       case 'morphicons':
-        return <MorphIconStudioSection />;
+        return <IconStudioSection target={target} />;
       case 'templates':
         return <TemplatesSection target={target} onNavigate={navigateToSection} />;
       default:
