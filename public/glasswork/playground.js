@@ -48,13 +48,19 @@ const MATERIALS = {
   dark: { tint: '#1e1e22', opacity: 1, thin: 0.16, dense: 0.38, blur: 2, saturation: 1.6, brightness: 0.8, contrast: 1, rimLight: 1, bevel: 1, shadow: 1 },
 };
 
-// Only explicit media selections can leave this origin.
+// Only the loopback server injects this flag. Neither a URL nor a saved
+// preference can enable the private catalogue.
+const localWallpapers = window.__GLASSWORK_LOCAL_WALLPAPERS__ === true ? {
+  Tahoe: 'tahoe', Sonoma: 'sonoma', Ventura: 'ventura', Monterey: 'monterey', 'Big Sur': 'bigsur',
+} : {};
+const localNames = new Map(Object.entries(localWallpapers).map(([name, key]) => [key, name]));
 const WALLPAPERS = {
+  ...localWallpapers,
   Mesh: 'mesh', Dunes: 'dunes', Aurora: 'aurora', Lava: 'lava', Rings: 'lines', Bokeh: 'bokeh',
   'Random photo': 'photo', 'Your own': 'custom',
 };
 
-const sceneKeys = Object.values(WALLPAPERS).filter(key => Object.hasOwn(SCENES, key));
+const wallpaperKeys = Object.values(WALLPAPERS).filter(key => localNames.has(key) || Object.hasOwn(SCENES, key));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const DEFAULTS = {
@@ -195,7 +201,7 @@ for (const kind of ['light', 'dark']) {
 }
 if (!['light', 'dark'].includes(state.theme)) state.theme = DEFAULTS.theme;
 if (!['theme', 'auto', 'light', 'dark'].includes(state.ink)) state.ink = DEFAULTS.ink;
-if (!sceneKeys.includes(state.wallpaper)) state.wallpaper = DEFAULTS.wallpaper;
+if (!wallpaperKeys.includes(state.wallpaper)) state.wallpaper = DEFAULTS.wallpaper;
 if (reduceMotion.matches) state.paused = true;
 
 const format = (value) => {
@@ -217,8 +223,8 @@ function saveNow() {
   const differs = (a, b) => format(a) !== format(b);
   if (chosen.preset !== 'Lumno') next.set('preset', slug(chosen.preset));
   for (const key of Object.keys(DEFAULTS)) {
-    // Share only local scenes. A link must never trigger a media download.
-    if (key === 'wallpaper' && isMedia()) continue;
+    // Never put user files, remote links or random photos in a share URL.
+    if (key === 'wallpaper' && !wallpaperKeys.includes(state.wallpaper)) continue;
     if (key === 'photo') continue;
     if (differs(state[key], base.state[key])) next.set(key, format(state[key]));
   }
@@ -424,7 +430,7 @@ function showCredit(info) {
 let waitingForTouch = false;
 function play(video) {
   video.play().catch((error) => {
-    if (error?.name !== 'NotAllowedError' || waitingForTouch) return;
+    if (video !== media?.el || error?.name !== 'NotAllowedError' || waitingForTouch) return;
     waitingForTouch = true;
     showNotice(t('Tap anywhere to play the wallpaper'), { busy: false, hideAfter: 4000, delay: 0 });
     const resume = () => {
@@ -442,18 +448,22 @@ const NOTICE_MAX_MS = 8000;
 
 // ---------- Videos, photos and files ----------
 
-// Only the selected photo or custom file exists, so
-// an online video stops downloading once another wallpaper is chosen.
+// Keep only the selected wallpaper and theme loaded.
 let media = null; // { key, el, video, readable, credit }
 // The visitor's own file or link: { src, video, credit, remote }.
 let own = null;
 let previous = DEFAULTS.wallpaper;
-const isMedia = (key = state.wallpaper) => key === 'photo' || key === 'custom';
+const isMedia = (key = state.wallpaper) => localNames.has(key) || key === 'photo' || key === 'custom';
 
 const VIDEO_EXT = /\.(mp4|m4v|webm|mov|ogv|ogg)(\?|#|$)/i;
 
 function dropMedia() {
   if (!media) return;
+  media.poster?.removeAttribute('src');
+  if (media.video) {
+    media.el.pause();
+    media.el.removeAttribute('poster');
+  }
   media.el.removeAttribute('src');
   if (media.video) media.el.load();
   media.el.remove();
@@ -463,14 +473,14 @@ function dropMedia() {
 // Puts an image or video on the wall, with the loading note while it
 // loads. A remote file is asked for with CORS so the glass can read it;
 // if the host doesn't allow that, it is shown anyway, unread.
-function showMedia(key, { src, video, credit: info, remote, cors = remote, retried = false }) {
+function showMedia(key, { src, video, credit: info, remote, cors = remote, retried = false, poster, time = 0 }) {
   dropMedia();
   const el = document.createElement(video ? 'video' : 'img');
   el.className = 'is-media';
   el.alt = '';
   if (cors) el.crossOrigin = 'anonymous';
-  if (video) Object.assign(el, { muted: true, loop: true, playsInline: true, preload: 'auto' });
-  media = { key, el, video, readable: !remote || cors, credit: info };
+  if (video) Object.assign(el, { muted: true, loop: true, playsInline: true, preload: poster ? 'metadata' : 'auto' });
+  media = { key, el, video, readable: !remote || cors, credit: info, theme: state.theme };
   const mine = media;
   showNotice(t(video ? 'Loading video…' : 'Loading image…'));
   const ready = () => {
@@ -481,15 +491,39 @@ function showMedia(key, { src, video, credit: info, remote, cors = remote, retri
     syncClock();
     sampleSoon(true);
   };
-  el.addEventListener(video ? 'loadeddata' : 'load', ready, { once: true });
+  if (poster) {
+    // A paused <video> shows its poster, which drawImage(video) cannot read.
+    const image = document.createElement('img');
+    mine.poster = image;
+    image.addEventListener('load', () => { if (mine.poster) ready(); }, { once: true });
+    image.addEventListener('error', () => {
+      if (media !== mine || !mine.poster) return;
+      mine.poster = null;
+      el.removeAttribute('poster');
+      el.preload = 'auto';
+      if (el.readyState >= 2) ready();
+    }, { once: true });
+    image.src = el.poster = poster;
+    el.addEventListener('loadedmetadata', () => {
+      if (media !== mine) return;
+      if (time && el.duration) el.currentTime = time % el.duration;
+      syncClock();
+    }, { once: true });
+  }
+  el.addEventListener(video ? 'loadeddata' : 'load', () => { if (!mine.poster) ready(); }, { once: true });
   if (video) {
-    el.addEventListener('seeked', ready);
+    const frameReady = () => {
+      if (mine.poster) el.removeAttribute('poster');
+      mine.poster = null;
+      ready();
+    };
+    el.addEventListener('seeked', frameReady);
     el.addEventListener('waiting', () => {
       if (media !== mine) return;
       cancelAnimationFrame(videoFrame);
       showNotice(t('Loading video…'), { delay: 600 });
     });
-    el.addEventListener('playing', ready);
+    el.addEventListener('playing', frameReady);
   }
   el.addEventListener('error', () => {
     if (media !== mine) return;
@@ -505,12 +539,18 @@ function showMedia(key, { src, video, credit: info, remote, cors = remote, retri
       }, retried ? 0 : 1200);
       return;
     }
+    if (poster) {
+      showMedia(key, { src: poster, video: false, credit: mine.credit });
+      syncPlayback();
+      return;
+    }
     const unplayable = video && el.error?.code === 4;
-    showNotice(t(unplayable ? "This browser can't play this video" : "Couldn't load this wallpaper"), { busy: false, hideAfter: 3200, delay: 0 });
     dropMedia();
     state.wallpaper = isMedia(previous) ? DEFAULTS.wallpaper : previous;
+    previous = state.wallpaper;
     apply();
     refreshPanel();
+    showNotice(t(unplayable ? "This browser can't play this video" : "Couldn't load this wallpaper"), { busy: false, hideAfter: 3200, delay: 0 });
   });
   el.src = src;
   wall.append(el);
@@ -587,6 +627,20 @@ function useLink(raw) {
 // The media the chosen wallpaper needs, made or dropped to match.
 function syncMedia() {
   const key = state.wallpaper;
+  if (localNames.has(key)) {
+    const name = localNames.get(key);
+    const credit = { text: `macOS ${name} ${language.value === 'zh' ? '壁纸' : 'wallpaper'} © Apple Inc.` };
+    if (media?.key === key && media.theme === state.theme) {
+      media.credit = credit;
+      return;
+    }
+    const base = `./local-media/${key}-${state.theme}`;
+    const video = key === 'tahoe' || key === 'sonoma';
+    const image = base + (key === 'tahoe' ? '.webp' : '.jpg');
+    const time = media?.key === key && media.video ? media.el.currentTime : 0;
+    showMedia(key, { src: video ? base + '.mp4' : image, video, poster: video ? image : null, time, credit });
+    return;
+  }
   if (!isMedia(key)) {
     dropMedia();
     return;
@@ -736,7 +790,7 @@ let refraction = null;
 
 function refractionSource() {
   let el;
-  if (isMedia()) el = media?.el;
+  if (isMedia()) el = media?.poster ?? media?.el;
   else if (isScene()) el = sceneCanvas;
   return el ? { el, moving: moving() && (el.tagName === 'VIDEO' || el === sceneCanvas), external: el === sceneCanvas } : null;
 }
@@ -809,7 +863,7 @@ const read = sampler();
 const readout = { luminance: '–', ink: '–', density: '–', floor: '–', tint: '–' };
 
 function wallpaperSource() {
-  if (isMedia()) return media?.readable ? media.el : null;
+  if (isMedia()) return media?.readable ? media.poster ?? media.el : null;
   if (isScene()) return sceneCanvas;
   return null;
 }
@@ -1154,8 +1208,9 @@ const actions = {
   forward: () => seek(5),
   // The next wallpaper in the panel's list.
   wallpaper: () => {
-    if (!scenesSupported && !isMedia()) return;
-    state.wallpaper = sceneKeys[(sceneKeys.indexOf(state.wallpaper) + 1) % sceneKeys.length];
+    if (!scenesSupported && !localNames.size && !isMedia()) return;
+    const keys = scenesSupported ? wallpaperKeys : [...localNames.keys(), DEFAULTS.wallpaper];
+    state.wallpaper = keys[(keys.indexOf(state.wallpaper) + 1) % keys.length];
     previous = state.wallpaper;
     apply();
     refreshPanel();
@@ -1403,7 +1458,8 @@ async function buildPane() {
   });
   sceneFolder.addBinding(state, 'wallpaper', {
     label: 'Wallpaper',
-    options: Object.fromEntries(Object.entries(WALLPAPERS).filter(([, key]) => scenesSupported || key === state.wallpaper || isMedia(key))),
+    options: Object.fromEntries(Object.entries(WALLPAPERS).filter(([, key]) =>
+      scenesSupported || key === state.wallpaper || isMedia(key) || (localNames.size && key === DEFAULTS.wallpaper))),
   }).on('change', showWallpaper);
   sceneFolder.addButton({ title: 'Another photo' }).on('click', () => {
     state.wallpaper = 'photo';

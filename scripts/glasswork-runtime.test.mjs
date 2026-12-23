@@ -8,9 +8,10 @@ const html = read('index.html');
 const script = read('playground.js');
 
 // Exercise the real scene scheduler and query parser, without starting a browser or GPU.
-function boot(search = '', { webgl = true, reduced = false, chromium = true, preference = '' } = {}) {
+function boot(search = '', { webgl = true, reduced = false, chromium = true, preference = '', local } = {}) {
   const frames = new Map();
   const requests = [];
+  const mediaPaths = [];
   const counts = { rects: 0, captures: 0, patches: [] };
   const pixels = {
     drawImage() {},
@@ -29,11 +30,14 @@ function boot(search = '', { webgl = true, reduced = false, chromium = true, pre
     if (!nodes.has(name)) nodes.set(name, element());
     return nodes.get(name);
   };
-  function element() {
+  function element(tag = '') {
     const handlers = new Map();
     const props = new Map();
     const attributes = new Map();
     return {
+      tagName: tag.toUpperCase(),
+      set src(path) { mediaPaths.push(path); attributes.set('src', path); },
+      get src() { return attributes.get('src'); },
       dataset: {}, clientWidth: 100, clientHeight: 100, currentTime: 0,
       querySelector: find, querySelectorAll: selector => selector === '.surfaces > .glass' ? ['.search', '.player', '.tint'].map(find) : [],
       style: { setProperty: props.set.bind(props), getPropertyValue: props.get.bind(props), removeProperty: props.delete.bind(props) },
@@ -63,10 +67,12 @@ function boot(search = '', { webgl = true, reduced = false, chromium = true, pre
     createElement: element, createTreeWalker: () => ({ nextNode: () => null }),
   };
   const motion = { ...element(), matches: reduced };
+  const window = element();
+  if (local !== undefined) window.__GLASSWORK_LOCAL_WALLPAPERS__ = local;
   const opaque = element();
   const observers = new Map();
   const context = vm.createContext({
-    document, window: element(), URL, URLSearchParams, Event, location, NodeFilter: { SHOW_TEXT: 4 },
+    document, window, URL, URLSearchParams, Event, location, NodeFilter: { SHOW_TEXT: 4 },
     history: { replaceState(_state, _title, url) { location.href = url.href; } },
     performance: { now: () => now }, devicePixelRatio: 1,
     getComputedStyle: el => el.style, addEventListener: document.addEventListener,
@@ -104,7 +110,7 @@ function boot(search = '', { webgl = true, reduced = false, chromium = true, pre
       for (const fn of batch) fn(now);
     }
   }
-  return { run, frames, requests, counts, location, motion, opaque, find, advance, draws: () => draws,
+  return { run, frames, requests, mediaPaths, counts, location, motion, opaque, find, advance, draws: () => draws,
     resize(width, height) {
       const stage = find('.stage');
       Object.assign(stage, { clientWidth: width, clientHeight: height });
@@ -113,14 +119,169 @@ function boot(search = '', { webgl = true, reduced = false, chromium = true, pre
     hide(hidden) { document.hidden = hidden; document.dispatchEvent(new Event('visibilitychange')); } };
 }
 
-test('local entry and imports, no automatic navigation or legacy media', () => {
-  assert.doesNotMatch(html + script, /tahoe|ventura|sonoma|monterey|bigsur|\.\/media\/|location\.reload|\b(?:parent|top)\.(?:document|location|history)|sessionStorage/i);
+test('Glasswork source opens the Timyu UI repository in a protected new tab', () => {
+  const link = html.match(/<a\b[^>]*data-tip-key="Source on GitHub"[^>]*>/)?.[0];
+  assert.ok(link);
+  assert.match(link, /\shref="https:\/\/github\.com\/Yuhome-wu\/Timyu-ui"/);
+  assert.match(link, /\starget="_blank"/);
+  assert.match(link, /\srel="noopener"/);
+});
+
+test('static entry has no private wallpaper declarations or preloads, navigation or legacy media paths', () => {
+  assert.doesNotMatch(html, /__GLASSWORK_LOCAL_WALLPAPERS__|local-media|tahoe|ventura|sonoma|monterey|bigsur/i);
+  assert.doesNotMatch(html + script, /\.\/media\/|location\.reload|\b(?:parent|top)\.(?:document|location|history)|sessionStorage/i);
   for (const [, path] of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)="([^"]+)"/g)) {
     assert.match(path, /^\.\//);
     assert.ok(read(path).length);
   }
   assert.doesNotMatch(read('panel.js'), /https?:\/\//);
   assert.match(html, /radial-gradient/);
+});
+
+const privateKeys = ['tahoe', 'sonoma', 'ventura', 'monterey', 'bigsur'];
+
+test('only a strict injected boolean exposes private choices, never a URL', () => {
+  for (const [i, local] of [undefined, false, 'true', 1, null].entries()) {
+    const app = boot('?wallpaper=' + privateKeys[i] + '&__GLASSWORK_LOCAL_WALLPAPERS__=true', { local });
+    assert.equal(app.run('state.wallpaper'), 'mesh');
+    assert.equal(app.run('Object.keys(WALLPAPERS).length'), 8);
+    app.run('saveNow(); for (let i = 0; i < 12; i++) actions.wallpaper()');
+    assert.equal(app.location.search, '');
+    assert.deepEqual(app.mediaPaths, []);
+    assert.deepEqual(app.requests, []);
+  }
+});
+
+test('local catalogue starts on paused Mesh and W visits only the selected files in order', () => {
+  const { run, mediaPaths, requests } = boot('', { local: true });
+  assert.equal(run('state.wallpaper'), 'mesh');
+  assert.equal(run('state.paused'), true);
+  assert.deepEqual(mediaPaths, []);
+  assert.deepEqual([...run('Object.values(WALLPAPERS).slice(0, 5)')], privateKeys);
+  assert.deepEqual([...run('Object.keys(WALLPAPERS).slice(0, 5).map(t)')],
+    ['Tahoe 动态壁纸', 'Sonoma 动态壁纸', 'Ventura 壁纸', 'Monterey 壁纸', 'Big Sur 壁纸']);
+  run("language.value = 'en'; apply()");
+  assert.deepEqual([...run('Object.keys(WALLPAPERS).slice(0, 5).map(t)')],
+    ['Tahoe', 'Sonoma', 'Ventura', 'Monterey', 'Big Sur']);
+  const next = () => run("document.dispatchEvent({type:'keydown', key:'w', target:{closest:()=>false}}); state.wallpaper");
+  for (const key of ['dunes', 'aurora', 'lava', 'lines', 'bokeh']) assert.equal(next(), key);
+  assert.deepEqual(mediaPaths, []);
+  for (const key of privateKeys) {
+    assert.equal(next(), key);
+    assert.equal(run('media.key'), key);
+  }
+  assert.equal(next(), 'mesh');
+  assert.equal(run('media'), null);
+  assert.deepEqual(mediaPaths, [
+    './local-media/tahoe-light.webp', './local-media/tahoe-light.mp4',
+    './local-media/sonoma-light.jpg', './local-media/sonoma-light.mp4',
+    './local-media/ventura-light.jpg', './local-media/monterey-light.jpg', './local-media/bigsur-light.jpg',
+  ]);
+  assert.deepEqual(requests, []);
+});
+
+test('local queries, theme pairs, sharing and media sources stay scoped to one selection', () => {
+  for (const key of privateKeys) {
+    const { run, mediaPaths, location, advance, counts } = boot('?wallpaper=' + key + '&theme=dark', { local: true });
+    const video = ['tahoe', 'sonoma'].includes(key);
+    const paths = theme => {
+      const base = './local-media/' + key + '-' + theme;
+      return [base + (key === 'tahoe' ? '.webp' : '.jpg'), ...(video ? [base + '.mp4'] : [])];
+    };
+    assert.deepEqual(mediaPaths, paths('dark'));
+    const source = run('wallpaperSource()');
+    assert.equal(source.src, paths('dark')[0]);
+    assert.equal(run('refractionSource().el'), source);
+    Object.assign(source, { naturalWidth: 100, naturalHeight: 80 });
+    source.dispatchEvent({ type: 'load' });
+    advance();
+    assert.ok(counts.captures > 0);
+    assert.match(run('credit.textContent'), /壁纸 © Apple Inc\./);
+    run("language.value = 'en'; apply(); saveNow()");
+    assert.match(run('credit.textContent'), /wallpaper © Apple Inc\./);
+    assert.deepEqual(mediaPaths, paths('dark'));
+    assert.equal(location.searchParams.get('wallpaper'), key);
+    assert.equal(location.searchParams.get('theme'), 'dark');
+    assert.doesNotMatch(location.href, /local-media/);
+    const publicPage = boot(location.search);
+    assert.equal(publicPage.run('state.wallpaper'), 'mesh');
+    assert.deepEqual(publicPage.mediaPaths, []);
+    run('actions.theme()');
+    assert.deepEqual(mediaPaths, [...paths('dark'), ...paths('light')]);
+    assert.equal(run('wallpaperSource().src'), paths('light')[0]);
+  }
+});
+
+test('local video follows the player, preserves time on theme changes and stops when replaced', () => {
+  const { run, hide, advance, frames } = boot('?wallpaper=tahoe', { local: true });
+  const video = run('media.el');
+  assert.equal(video.paused, true);
+  assert.equal(video.poster, './local-media/tahoe-light.webp');
+  video.duration = 60;
+  video.dispatchEvent({ type: 'loadedmetadata' });
+  run('actions.forward()');
+  video.dispatchEvent({ type: 'seeked' });
+  assert.equal(video.currentTime, 5);
+  assert.equal(run('wallpaperSource()'), video);
+  assert.equal(run('refractionSource().el'), video);
+  run('actions.back(); actions.play()');
+  assert.equal(video.currentTime, 0);
+  assert.equal(video.paused, false);
+  hide(true);
+  assert.equal(video.paused, true);
+  hide(false);
+  assert.equal(video.paused, false);
+  video.currentTime = 17;
+  run('actions.theme()');
+  assert.equal(video.paused, true);
+  assert.equal(video.src, undefined);
+  const dark = run('media.el');
+  dark.duration = 60;
+  dark.dispatchEvent({ type: 'loadedmetadata' });
+  dark.dispatchEvent({ type: 'playing' });
+  assert.equal(dark.currentTime, 17);
+  assert.equal(run('refractionSource().moving'), true);
+  run('actions.play()');
+  advance();
+  assert.equal(frames.size, 0);
+  run("actions.play(); state.wallpaper='ventura'; showWallpaper()");
+  assert.equal(dark.paused, true);
+  assert.equal(dark.src, undefined);
+  dark.dispatchEvent({ type: 'error' });
+  assert.equal(run('state.wallpaper'), 'ventura');
+  advance();
+  assert.equal(frames.size, 0);
+});
+
+test('a failed local video falls back to its poster, then Mesh without external requests', () => {
+  const { run, requests, mediaPaths } = boot('?wallpaper=sonoma&paused=0', { local: true });
+  const video = run('media.el');
+  assert.equal(video.paused, false);
+  video.dispatchEvent({ type: 'error' });
+  assert.equal(video.paused, true);
+  assert.equal(run('media.el.src'), './local-media/sonoma-light.jpg');
+  assert.equal(run('media.video'), false);
+  run("media.el.dispatchEvent(new Event('error'))");
+  assert.equal(run('state.wallpaper'), 'mesh');
+  assert.equal(run('media'), null);
+  assert.ok(mediaPaths.every(path => path.startsWith('./local-media/sonoma-light.')));
+  assert.deepEqual(requests, []);
+});
+
+test('a missing poster leaves video frames usable and local wallpapers work without WebGL', () => {
+  const { run, mediaPaths } = boot('', { local: true, webgl: false });
+  assert.equal(run('scenesSupported'), false);
+  run('actions.wallpaper()');
+  assert.equal(run('state.wallpaper'), 'tahoe');
+  run("media.poster.dispatchEvent(new Event('error'))");
+  const video = run('media.el');
+  assert.equal(video.preload, 'auto');
+  assert.equal(run('wallpaperSource()'), video);
+  assert.equal(run('refractionSource().el'), video);
+  assert.deepEqual(mediaPaths, ['./local-media/tahoe-light.webp', './local-media/tahoe-light.mp4']);
+  run('for (let i = 0; i < 5; i++) actions.wallpaper()');
+  assert.equal(run('state.wallpaper'), 'mesh');
+  assert.equal(run('media'), null);
 });
 
 test('paused Mesh settles without a clock loop, including after manual seeks', () => {

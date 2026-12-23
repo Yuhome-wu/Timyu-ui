@@ -4,6 +4,10 @@
 
 ### 液态玻璃工坊 · [正式站入口](https://yuhome-wu.github.io/Timyu-ui/#glasswork)
 
+- 底部「GitHub 源码」与首页、设计概览统一指向 [TimYu UI 仓库](https://github.com/Yuhome-wu/Timyu-ui)，独立页与嵌入页面共用该链接。上游项目说明和许可见 [SOURCES.md](../public/glasswork/SOURCES.md)。
+- 本地个人版由 Vite 开发或预览服务按需启用。仅当回环访问且本地素材齐备时，壁纸列表才增加 Tahoe、Sonoma、Ventura、Monterey 和 Big Sur。前两套支持动态播放，五套均有浅深色版本。默认仍是暂停的 Mesh。
+- 本机素材和原作者 NOTICE 位于 Git 忽略的 `.local/glasswork/`，不在公开构建或 MIT 资源范围内。正式站保持原八项，个人壁纸参数在没有本机素材的环境会回落到 Mesh。不要将素材复制进 public、构建产物或提交。
+
 - 拖拽优化覆盖搜索框、播放器和染色滑杆。位移使用独立 translate，拖动时用缓存像素更新当前控件，播放时约每 400 ms 刷新背景采样。Chromium 完整玻璃下，实际移动时暂用单通道折射，最后一次释放或取消后恢复设定色散。仅按下不切换。分享、CSS 导出和 WebGL 回退不变。
 - Intel UHD 630、Chrome DevTools MCP、1494×850 视口、Mesh 播放、完整透明效果模拟下，播放器沿同一路径连续拖动 4 秒。旧版 86 次位置更新，生产包 269 次，超过 33.5 ms 的间隔从 84 次降至 8 次。该指标衡量模拟指针更新，背景独立按约 30 FPS 绘制。179 项测试、16 个入口及冻结案例复核通过。后续应在真实移动设备和非 Chromium 上复核。
 
