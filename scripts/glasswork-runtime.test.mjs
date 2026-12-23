@@ -8,9 +8,19 @@ const html = read('index.html');
 const script = read('playground.js');
 
 // Exercise the real scene scheduler and query parser, without starting a browser or GPU.
-function boot(search = '', { webgl = true, reduced = false } = {}) {
+function boot(search = '', { webgl = true, reduced = false, chromium = true, preference = '' } = {}) {
   const frames = new Map();
   const requests = [];
+  const counts = { rects: 0, captures: 0, patches: [] };
+  const pixels = {
+    drawImage() {},
+    getImageData(x, y, w, h) {
+      counts.captures++;
+      const data = new Uint8ClampedArray(w * h * 4);
+      for (let row = 0; row < h; row++) data.fill(255, (row * w + Math.floor(w / 2)) * 4, (row + 1) * w * 4);
+      return { data };
+    },
+  };
   const location = new URL('https://example.test/Timyu-ui/glasswork/index.html' + search);
   let id = 0, now = 0, draws = 0;
   const gl = new Proxy({ drawArrays() { draws++; } }, { get: (obj, key) => obj[key] ?? (() => true) });
@@ -25,15 +35,20 @@ function boot(search = '', { webgl = true, reduced = false } = {}) {
     const attributes = new Map();
     return {
       dataset: {}, clientWidth: 100, clientHeight: 100, currentTime: 0,
-      querySelector: find, querySelectorAll: selector => selector === '.surfaces > .glass' ? [find('.player')] : [],
+      querySelector: find, querySelectorAll: selector => selector === '.surfaces > .glass' ? ['.search', '.player', '.tint'].map(find) : [],
       style: { setProperty: props.set.bind(props), getPropertyValue: props.get.bind(props), removeProperty: props.delete.bind(props) },
-      getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100, right: 100, bottom: 100 }),
-      getContext: () => webgl ? gl : null,
+      getBoundingClientRect() {
+        counts.rects++;
+        const [left, top] = (this.style.translate || '0 0').split(' ').map(parseFloat);
+        return { left, top, width: this.clientWidth, height: this.clientHeight };
+      },
+      getContext: type => type === '2d' ? pixels : webgl ? gl : null,
       setAttribute: attributes.set.bind(attributes), getAttribute: attributes.get.bind(attributes),
       hasAttribute: attributes.has.bind(attributes), toggleAttribute() {}, removeAttribute: attributes.delete.bind(attributes),
       append() {}, remove() {}, insertBefore() {}, replaceChildren() {},
       setPointerCapture(pointer) { this.pointer = pointer; },
       hasPointerCapture(pointer) { return this.pointer === pointer; },
+      releasePointerCapture() { this.pointer = null; },
       addEventListener(type, fn) {
         if (!handlers.has(type)) handlers.set(type, []);
         handlers.get(type).push(fn);
@@ -48,23 +63,39 @@ function boot(search = '', { webgl = true, reduced = false } = {}) {
     createElement: element, createTreeWalker: () => ({ nextNode: () => null }),
   };
   const motion = { ...element(), matches: reduced };
+  const opaque = element();
+  const observers = new Map();
   const context = vm.createContext({
     document, window: element(), URL, URLSearchParams, Event, location, NodeFilter: { SHOW_TEXT: 4 },
     history: { replaceState(_state, _title, url) { location.href = url.href; } },
     performance: { now: () => now }, devicePixelRatio: 1,
     getComputedStyle: el => el.style, addEventListener: document.addEventListener,
-    matchMedia: query => query.includes('reduced-motion') ? motion : { matches: false },
-    WebGL2RenderingContext: class {}, ResizeObserver: class { observe() {} },
+    matchMedia(query) {
+      if (query.includes('reduced-motion')) return motion;
+      if (!query.includes('transparency') && !query.includes('forced-colors')) return { matches: false };
+      opaque.matches = Boolean(preference && query.includes(preference));
+      return opaque;
+    },
+    WebGL2RenderingContext: class {}, ResizeObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe(el) { observers.set(el, this.callback); }
+    },
     requestAnimationFrame(fn) { frames.set(++id, fn); return id; },
     cancelAnimationFrame(key) { frames.delete(key); },
     setTimeout() {}, clearTimeout() {},
     fetch(url) { requests.push(url); return new Promise(() => {}); },
-    isLensSupported: () => true, sampler: () => ({ capture: () => false, clear() {} }),
+    isLensSupported: () => chromium,
     createPane: () => new Promise(() => {}),
   });
   const run = code => vm.runInContext(code, context);
-  for (const file of ['wallpapers.js', 'i18n.js']) run(read(file).replace(/^export /gm, ''));
+  for (const file of ['wallpapers.js', 'i18n.js', 'adapt.js']) run(read(file).replace(/^export /gm, ''));
   run(script.replace(/^import .*;$/gm, ''));
+  const sampler = run('read');
+  const sample = sampler.sample;
+  sampler.sample = box => {
+    counts.patches.push(box);
+    return sample(box);
+  };
   function advance(count = 5) {
     for (let i = 0; i < count; i++) {
       now += 20;
@@ -73,7 +104,12 @@ function boot(search = '', { webgl = true, reduced = false } = {}) {
       for (const fn of batch) fn(now);
     }
   }
-  return { run, frames, requests, location, motion, find, advance, draws: () => draws,
+  return { run, frames, requests, counts, location, motion, opaque, find, advance, draws: () => draws,
+    resize(width, height) {
+      const stage = find('.stage');
+      Object.assign(stage, { clientWidth: width, clientHeight: height });
+      observers.get(stage)();
+    },
     hide(hidden) { document.hidden = hidden; document.dispatchEvent(new Event('visibilitychange')); } };
 }
 
@@ -132,15 +168,16 @@ test('drag and reset stay separate from scrubbing, shortcuts skip editing and mo
   const move = { type: 'pointermove', clientX: 12, clientY: 80 };
   card.dispatchEvent({ ...down, target: { closest: selector => selector.includes('.p-progress') } });
   card.dispatchEvent(move);
-  assert.equal(card.style.getPropertyValue('--dx'), undefined);
+  assert.equal(card.style.translate, undefined);
   const target = { closest: () => null };
   card.dispatchEvent({ ...down, target });
   card.dispatchEvent(move);
   card.dispatchEvent({ type: 'pointerup' });
-  assert.equal(card.style.getPropertyValue('--dx'), '12px');
-  assert.equal(card.style.getPropertyValue('--dy'), '50px');
-  card.dispatchEvent({ type: 'dblclick', target });
+  assert.equal(card.style.translate, '12px 50px');
   assert.equal(card.style.getPropertyValue('--dx'), undefined);
+  assert.equal(card.style.getPropertyValue('--dy'), undefined);
+  card.dispatchEvent({ type: 'dblclick', target });
+  assert.equal(card.style.translate, '');
   run(`document.dispatchEvent({ type:'keydown', key:'w', ctrlKey:true, target:{ closest:()=>false } });
        document.dispatchEvent({ type:'keydown', key:'t', target:{ closest:()=>true } })`);
   assert.equal(run('state.wallpaper'), 'mesh');
@@ -149,6 +186,253 @@ test('drag and reset stay separate from scrubbing, shortcuts skip editing and mo
   assert.equal(run('state.wallpaper'), 'dunes');
   advance();
   assert.equal(frames.size, 0);
+});
+
+function grab(el, pointerId = 1) {
+  el.dispatchEvent({ type: 'pointerdown', pointerId, button: 0, target: { closest: () => null },
+    clientX: 0, clientY: 0, preventDefault() {} });
+  return (x, y = 0) => el.dispatchEvent({ type: 'pointermove', pointerId, clientX: x, clientY: y });
+}
+
+// Record the partial updates sent to each of the four SVG lenses.
+function trackLenses(app) {
+  const lenses = app.run('lenses');
+  const updates = [];
+  for (const el of app.run('glasses')) {
+    const history = [];
+    updates.push(history);
+    lenses.set(el, { update: options => history.push(options.dispersion), refresh() {} });
+  }
+  return (...expected) => {
+    assert.equal(updates.length, 4);
+    for (const history of updates) assert.deepEqual(history, expected);
+  };
+}
+
+test('only the first actual drag and last release switch SVG passes, without changing shared settings', () => {
+  const app = boot('?paused=0&dispersion=0.28&edge=1.35&power=3&rim=38');
+  const { run, find, advance, location } = app;
+  const check = trackLenses(app);
+  const original = run('lensOptions()');
+  const css = run('exportCss()');
+  run('saveNow()');
+  const link = location.href;
+  const player = find('.player');
+  const tint = find('.tint');
+  grab(player)(0);
+  player.dispatchEvent({ type: 'pointerup', pointerId: 1 });
+  check();
+  const move = grab(player);
+  for (let i = 1; i <= 20; i++) move(i);
+  grab(tint, 2)(10);
+  advance();
+  check(0);
+  assert.deepEqual({ ...run('lensOptions()') }, { ...original, dispersion: 0 });
+  assert.equal(run('exportCss()'), css);
+  run("window.dispatchEvent(new Event('glasswork:flush'))");
+  assert.equal(location.href, link);
+  assert.equal(run('moving()'), true);
+  player.dispatchEvent({ type: 'pointerup', pointerId: 1 });
+  player.dispatchEvent({ type: 'lostpointercapture', pointerId: 1 });
+  tint.dispatchEvent({ type: 'pointercancel', pointerId: 1 });
+  check(0);
+  tint.dispatchEvent({ type: 'pointercancel', pointerId: 2 });
+  check(0, 0.28);
+  assert.deepEqual(run('lensOptions()'), original);
+});
+
+test('upstream SVG fit coalesces rapid changes and restores all three displacement passes', async () => {
+  const { run, advance, find } = boot();
+  const card = find('.player');
+  card.offsetWidth = card.offsetHeight = 100;
+  const passes = [];
+  const document = run('document');
+  document.createElementNS = (_, tag) => {
+    const node = document.createElement(tag);
+    if (tag === 'filter') passes.push([]);
+    if (tag === 'feDisplacementMap') passes.at(-1).push(node);
+    return node;
+  };
+  // Run the original scheduler and SVG builder with predecoded tiles and a manual timer.
+  const fireSettleTimer = run(`(() => {
+    ${read('lens.js').replace(/^export /gm, '')}
+    isLensSupported = () => true;
+    lensTiles = () => ({ size: 28, urls: Array(8).fill('blob:test') });
+    let pending;
+    const setTimeout = fn => { pending = fn; };
+    const clearTimeout = () => { pending = null; };
+    lenses.set(player, liquidGlass(player, lensOptions()));
+    return () => pending?.();
+  })()`);
+  advance(10);
+  await Promise.resolve();
+  const move = grab(card);
+  move(10);
+  advance(1);
+  await Promise.resolve();
+  const scales = () => passes.at(-1).map(node => Number(node.getAttribute('scale')));
+  assert.equal(passes[0].length, 3);
+  assert.deepEqual(scales(), [Number(passes[0][1].getAttribute('scale'))]);
+  for (let x = 11; x < 20; x++) move(x);
+  card.dispatchEvent({ type: 'pointerup', pointerId: 1 });
+  advance(1);
+  grab(card, 2)(5);
+  advance(1);
+  card.dispatchEvent({ type: 'pointercancel', pointerId: 2 });
+  advance(10);
+  fireSettleTimer();
+  advance(1);
+  await Promise.resolve();
+  assert.deepEqual(passes.map(group => group.length), [3, 1, 3]);
+  assert.deepEqual(scales(), passes[0].map(node => Number(node.getAttribute('scale'))));
+});
+
+test('rapid re-grab, live tuning, lost capture, visibility and reset use the latest dispersion', () => {
+  const app = boot();
+  const check = trackLenses(app);
+  const card = app.find('.search');
+  grab(card)(10);
+  card.dispatchEvent({ type: 'lostpointercapture', pointerId: 1 });
+  const move = grab(card, 2);
+  move(10);
+  card.dispatchEvent({ type: 'pointerup', pointerId: 1 });
+  app.run('state.dispersion = 0.31; apply()');
+  check(0, 0.15, 0, 0);
+  app.hide(true);
+  app.hide(false);
+  move(15);
+  app.advance();
+  check(0, 0.15, 0, 0, 0.31);
+  assert.equal(card.style.translate, '20px 0px');
+  grab(card)(5);
+  app.run('resetAll()');
+  check(0, 0.15, 0, 0, 0.31, 0, 0.15);
+  assert.equal(card.style.translate, '');
+});
+
+test('opaque preferences, WebGL fallback and disabled lenses skip the temporary switch', () => {
+  for (const [search, options] of [
+    ['', { preference: 'prefers-reduced-transparency: reduce' }],
+    ['', { preference: 'forced-colors: active' }],
+    ['', { chromium: false }], ['?dispersion=0', {}], ['?lens=0', {}],
+  ]) {
+    const app = boot(search, options);
+    const check = trackLenses(app);
+    const card = app.find('.player');
+    grab(card)(10);
+    assert.equal(app.run('refractionSurfaces()[0].dispersion'), app.run('state.lens ? state.dispersion : 0'));
+    card.dispatchEvent({ type: 'pointerup', pointerId: 1 });
+    check();
+  }
+  const app = boot();
+  const check = trackLenses(app);
+  grab(app.find('.search'))(10);
+  for (const matches of [true, false]) {
+    app.opaque.matches = matches;
+    app.opaque.dispatchEvent(new Event('change'));
+  }
+  app.run("window.dispatchEvent(new Event('blur'))");
+  check(0, 0.15, 0, 0.15);
+});
+
+test('all three cards reuse cached pixels, coalesce moves and settle at the final position', () => {
+  const { run, frames, counts, find, advance } = boot('?ink=auto');
+  advance();
+  const original = counts.captures;
+  assert.equal(original, 1);
+  assert.equal(counts.patches.length, 4);
+  for (const [selector, type] of [['.search', 'pointerup'], ['.player', 'pointercancel'], ['.tint', 'lostpointercapture']]) {
+    const card = find(selector);
+    const move = grab(card);
+    const rects = counts.rects;
+    counts.patches.length = 0;
+    for (let frame = 1; frame <= 50; frame++) {
+      move(-frame + 0.5);
+      move(-frame);
+      advance(1);
+    }
+    assert.equal(counts.rects, rects);
+    assert.equal(counts.captures, original);
+    assert.equal(counts.patches.length, 50);
+    assert.equal(counts.patches.at(-1).x, -50);
+    assert.equal(card.dataset.ink, 'light');
+    move(90);
+    card.dispatchEvent({ type, pointerId: 1 });
+    move(0);
+    assert.equal(card.style.translate, '50px 0px');
+    assert.equal(card.dataset.ink, 'dark');
+    assert.equal(counts.patches.at(-1).x, 50);
+    assert.equal(counts.captures, original);
+    assert.equal(frames.size, 0);
+  }
+  run('resetAll(); apply()');
+  for (const el of run('surfaces')) assert.equal(el.style.translate, '');
+});
+
+test('playing drag keeps native draw cadence and 400 ms captures, then recalibrates once', () => {
+  const app = boot('?paused=0');
+  const control = boot('?paused=0');
+  app.advance();
+  control.advance();
+  const { counts, find, run } = app;
+  const card = find('.player');
+  const move = grab(card);
+  const captures = counts.captures;
+  const rects = counts.rects;
+  run('let wakes = 0; refraction = { wake() { wakes++; } }');
+  for (let frame = 1; frame <= 50; frame++) {
+    move(frame);
+    app.advance(1);
+    control.advance(1);
+  }
+  assert.equal(run('wakes'), 50);
+  assert.equal(app.draws(), control.draws());
+  assert.ok(app.draws() > 20);
+  assert.equal(counts.captures, control.counts.captures);
+  assert.equal(counts.captures - captures, 2);
+  assert.equal(counts.rects - rects, 2 * 5);
+  card.dispatchEvent({ type: 'pointerup', pointerId: 1 });
+  app.advance(1);
+  assert.equal(counts.captures - captures, 3);
+  assert.equal(counts.patches.at(-3).x, 50);
+});
+
+test('drag offsets accumulate, survive scene and panel changes, and fit a smaller stage', () => {
+  const { run, find, advance, resize } = boot('', { reduced: true });
+  advance();
+  const card = find('.search');
+  for (let i = 0; i < 2; i++) {
+    grab(card)(20, 20);
+    card.dispatchEvent({ type: 'pointerup', pointerId: 1 });
+  }
+  run('actions.wallpaper(); actions.panel()');
+  advance();
+  assert.equal(card.style.translate, '40px 40px');
+  resize(70, 60);
+  advance();
+  assert.equal(card.style.translate, '20px 10px');
+  assert.equal(card.style.transform, undefined);
+  assert.doesNotMatch(run('exportCss()'), /--dx|--dy|translate:/);
+});
+
+test('panel animation uses transform alongside the independent drag translation', () => {
+  const { run, find, advance, counts } = boot();
+  advance();
+  const card = find('.player');
+  grab(card)(10, 5);
+  card.dispatchEvent({ type: 'pointerup', pointerId: 1 });
+  const body = run('document.body');
+  run("document.documentElement.style.setProperty('--ui-ease', 'ease')");
+  const rect = card.getBoundingClientRect.bind(card);
+  card.getBoundingClientRect = () => ({ ...rect(), left: body.dataset.ui === 'off' ? 25 : 10 });
+  let keyframes;
+  card.animate = frames => { keyframes = frames; return { cancel() {} }; };
+  run('actions.panel()');
+  assert.equal(card.style.translate, '10px 5px');
+  assert.equal(keyframes[0].transform, 'translate(-15px, 0px) scale(1)');
+  assert.equal(keyframes[1].transform, 'none');
+  assert.equal(counts.patches.at(-3).x, 25);
+  assert.equal(counts.captures, 1);
 });
 
 test('host flush synchronously publishes the latest theme before the debounce fires', () => {

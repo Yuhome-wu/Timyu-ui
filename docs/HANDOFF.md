@@ -4,6 +4,9 @@
 
 ### 液态玻璃工坊 · [正式站入口](https://yuhome-wu.github.io/Timyu-ui/#glasswork)
 
+- 拖拽优化覆盖搜索框、播放器和染色滑杆。位移使用独立 translate，拖动时用缓存像素更新当前控件，播放时约每 400 ms 刷新背景采样。Chromium 完整玻璃下，实际移动时暂用单通道折射，最后一次释放或取消后恢复设定色散。仅按下不切换。分享、CSS 导出和 WebGL 回退不变。
+- Intel UHD 630、Chrome DevTools MCP、1494×850 视口、Mesh 播放、完整透明效果模拟下，播放器沿同一路径连续拖动 4 秒。旧版 86 次位置更新，生产包 269 次，超过 33.5 ms 的间隔从 84 次降至 8 次。该指标衡量模拟指针更新，背景独立按约 30 FPS 绘制。179 项测试、16 个入口及冻结案例复核通过。后续应在真实移动设备和非 Chromium 上复核。
+
 实验室第三个入口为「液态玻璃」(`#glasswork`)，也可搜索 Glasswork 或折射。保留原 12 项顺序和旧收藏。独立页在 `public/glasswork/index.html`，[来源和许可](../public/glasswork/SOURCES.md)随资源存放。原版材质与参数面板通过同源 iframe 隔离，退出时卸载。外层复用 StudioFrame、StudioCard、StudioToolbar、StudioButton、Button、全屏状态和复制反馈，使用现有表面、边框、间距、字号及焦点令牌。
 
 - 默认简体中文、Mesh 暂停。支持六种 WebGL 背景、五套材质预设、自定义图片和视频、拖拽复位、明暗切换及 CSS 导出。配置链接指向独立页，复制与独立打开前同步写入最新参数。自选媒体和随机照片不随链接传播。不含 Apple 壁纸，未引入全站玻璃样式。

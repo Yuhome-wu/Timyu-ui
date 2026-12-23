@@ -251,6 +251,20 @@ const VARS = {
 const themeKind = () => (state.theme === 'dark' ? 'dark' : 'light');
 
 const lenses = new Map();
+const movingSurfaces = new Set();
+const opaqueGlass = matchMedia('(prefers-reduced-transparency: reduce), (forced-colors: active)');
+let singleChannel = false;
+
+// Only the Chromium SVG filter changes. Keep the material and export settings intact.
+function syncDragLenses() {
+  const next = lensSupported && !opaqueGlass.matches && movingSurfaces.size > 0;
+  if (next === singleChannel) return;
+  singleChannel = next;
+  if (!state.lens || !state.dispersion) return;
+  const dispersion = singleChannel ? 0 : state.dispersion;
+  for (const lens of lenses.values()) lens.update({ dispersion });
+}
+opaqueGlass.addEventListener('change', syncDragLenses);
 
 function lensOptions() {
   return {
@@ -258,7 +272,7 @@ function lensOptions() {
     rim: state.rim * unit(),
     edge: state.edge,
     power: state.power,
-    dispersion: state.dispersion,
+    dispersion: singleChannel ? 0 : state.dispersion,
   };
 }
 
@@ -626,6 +640,7 @@ function syncVisibility() {
     refreshRefraction();
     sampleSoon(true);
   } else {
+    endDrags();
     refraction?.setEnabled(false);
     delete stage.dataset.refract;
     cancelAnimationFrame(sampleFrame);
@@ -808,16 +823,20 @@ const setVar = (el, name, value, force) => {
   el.style.setProperty(name, value.toFixed(3));
 };
 
-function decide(el, stageBox, force) {
+function surfaceBox(el, stageBox) {
   const box = el.getBoundingClientRect();
-  const patch = read.ready ? read.sample({ x: box.left - stageBox.left, y: box.top - stageBox.top, w: box.width, h: box.height }) : null;
+  return { x: box.left - stageBox.left, y: box.top - stageBox.top, w: box.width, h: box.height };
+}
+
+function decide(el, box, force) {
+  const patch = read.ready ? read.sample(box) : null;
   let ink;
   if (state.ink === 'light' || state.ink === 'dark') ink = state.ink;
   else if (state.ink === 'theme' || state.theme === 'dark') ink = state.theme === 'dark' ? 'light' : 'dark';
   else ink = patch ? pickInk(patch.luminance, el.dataset.ink, state.threshold) : 'dark';
   const kind = ink === 'light' ? 'dark' : 'light';
-  el.dataset.ink = ink;
-  el.dataset.kind = kind;
+  if (el.dataset.ink !== ink) el.dataset.ink = ink;
+  if (el.dataset.kind !== kind) el.dataset.kind = kind;
   const m = materials[kind];
   let density = state.density;
   let keep = 1;
@@ -855,7 +874,13 @@ function sampleNow() {
   const stageBox = stage.getBoundingClientRect();
   const source = wallpaperSource();
   if (!source || !read.capture(source, stageBox.width, stageBox.height)) read.clear();
-  for (const el of glasses) decide(el, stageBox, force);
+  updateGlass(stageBox, force);
+}
+
+function updateGlass(stageBox, force) {
+  // Finish measuring before changing any glass styles.
+  const boxes = glasses.map(el => surfaceBox(el, stageBox));
+  glasses.forEach((el, i) => decide(el, boxes[i], force));
   updateReadouts?.();
 }
 
@@ -971,44 +996,97 @@ progressBar.addEventListener('keydown', event => {
 // ---------- Dragging the glass ----------
 
 const interactive = 'input, button, kbd, .tint-range, .p-progress';
-for (const el of surfaces) {
+const draggables = surfaces.map(el => {
+  let dx = 0, dy = 0;
   let start = null;
+  let previewFrame = 0;
+
+  // Individual translate composes with the panel's animated transform.
+  function place(x, y) {
+    if (x === dx && y === dy) return false;
+    dx = x;
+    dy = y;
+    el.style.translate = x || y ? `${x}px ${y}px` : '';
+    refraction?.wake();
+    return true;
+  }
+
+  // Keep the center inside the stage. Measure only at grab or layout change.
+  function measure() {
+    const stageBox = stage.getBoundingClientRect();
+    const box = surfaceBox(el, stageBox);
+    const x = box.x + box.w / 2;
+    const y = box.y + box.h / 2;
+    return { box, dx, dy, horizontal: [-x, stageBox.width - x], vertical: [-y, stageBox.height - y] };
+  }
+
+  function preview() {
+    previewFrame = 0;
+    if (!start || !visible() || sampleFrame) return;
+    const { box } = start;
+    decide(el, { ...box, x: box.x + dx - start.dx, y: box.y + dy - start.dy }, false);
+  }
+
+  function settle() {
+    cancelAnimationFrame(previewFrame);
+    previewFrame = 0;
+    const pointer = start?.pointer;
+    start = null;
+    if (movingSurfaces.delete(el)) syncDragLenses();
+    if (pointer != null && el.hasPointerCapture(pointer)) el.releasePointerCapture(pointer);
+    delete el.dataset.dragging;
+    if (moving() || sampleFrame) sampleSoon(true);
+    else if (visible()) {
+      decide(el, surfaceBox(el, stage.getBoundingClientRect()), true);
+      if (el === player) updateReadouts?.();
+    }
+  }
+
   el.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || event.target.closest(interactive)) return;
-    const box = el.getBoundingClientRect();
-    const dx = Number.parseFloat(el.style.getPropertyValue('--dx')) || 0;
-    const dy = Number.parseFloat(el.style.getPropertyValue('--dy')) || 0;
-    start = { x: event.clientX, y: event.clientY, dx, dy, box };
+    if (start || !visible() || event.button !== 0 || event.target.closest(interactive)) return;
+    start = { ...measure(), pointer: event.pointerId, x: event.clientX, y: event.clientY };
     el.setPointerCapture(event.pointerId);
     el.dataset.dragging = '';
     event.preventDefault();
   });
   el.addEventListener('pointermove', (event) => {
-    if (!start) return;
-    const stageBox = stage.getBoundingClientRect();
-    const { box } = start;
-    // Keep at least half the surface on the stage.
-    const moveX = clampTo(event.clientX - start.x, [stageBox.left - box.left - box.width / 2, stageBox.right - box.right + box.width / 2]);
-    const moveY = clampTo(event.clientY - start.y, [stageBox.top - box.top - box.height / 2, stageBox.bottom - box.bottom + box.height / 2]);
-    el.style.setProperty('--dx', `${start.dx + moveX}px`);
-    refraction?.wake();
-    el.style.setProperty('--dy', `${start.dy + moveY}px`);
-    sampleSoon();
+    if (!start || event.pointerId !== start.pointer) return;
+    const x = start.dx + clampTo(event.clientX - start.x, start.horizontal);
+    const y = start.dy + clampTo(event.clientY - start.y, start.vertical);
+    if (!place(x, y)) return;
+    if (!movingSurfaces.has(el)) {
+      movingSurfaces.add(el);
+      syncDragLenses();
+    }
+    // Reuse the latest pixel grid. Playback still refreshes it every 400 ms.
+    if (read.ready && !sampleFrame && !previewFrame) previewFrame = requestAnimationFrame(preview);
   });
-  const end = () => {
-    start = null;
-    delete el.dataset.dragging;
+  const end = event => {
+    if (start && event.pointerId === start.pointer) settle();
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
+  el.addEventListener('lostpointercapture', end);
+  function reset() {
+    if (place(0, 0) || start) settle();
+  }
   // A double click puts it back.
   el.addEventListener('dblclick', (event) => {
-    if (event.target.closest(interactive)) return;
-    el.style.removeProperty('--dx');
-    el.style.removeProperty('--dy');
-    sampleSoon();
+    if (!event.target.closest(interactive)) reset();
   });
+  function fit() {
+    if (!dx && !dy && !start) return;
+    const { horizontal, vertical } = measure();
+    if (place(dx + clampTo(0, horizontal), dy + clampTo(0, vertical)) || start) settle();
+  }
+  return { reset, fit, end: () => { if (start) settle(); } };
+});
+
+function endDrags() {
+  draggables.forEach(item => item.end());
 }
+window.addEventListener('blur', endDrags);
+window.addEventListener('pagehide', endDrags);
 
 // ---------- The controls on the stage ----------
 
@@ -1032,7 +1110,11 @@ const togglePanel = () => {
   // Lets the panel slide, from the first toggle on (see style.css).
   document.body.dataset.uiMotion = '';
   document.body.dataset.ui = document.body.dataset.ui === 'off' ? 'on' : 'off';
+  draggables.forEach(item => item.fit());
   refraction?.wake();
+  // On desktop the cards can shift without resizing the stage. Read their
+  // destination positions before the panel animation applies its transform.
+  if (read.ready) updateGlass(stage.getBoundingClientRect(), true);
   if (reduceMotion.matches) return;
   const root = getComputedStyle(document.documentElement);
   const timing = {
@@ -1127,6 +1209,7 @@ addEventListener('keydown', (event) => {
 
 // The panel opening or closing resizes the stage, which changes --u.
 new ResizeObserver(() => {
+  draggables.forEach(item => item.fit());
   markPills();
   applyLens();
   sampleSoon();
@@ -1285,10 +1368,7 @@ function resetAll() {
   Object.assign(state, DEFAULTS, pick(state, ['theme', 'wallpaper', 'speed', 'paused']));
   for (const kind of ['light', 'dark']) Object.assign(materials[kind], MATERIALS[kind]);
   applyPreset('Lumno');
-  for (const el of surfaces) {
-    el.style.removeProperty('--dx');
-    el.style.removeProperty('--dy');
-  }
+  draggables.forEach(item => item.reset());
 }
 
 async function buildPane() {
