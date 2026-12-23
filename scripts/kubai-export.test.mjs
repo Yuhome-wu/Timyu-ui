@@ -1262,3 +1262,47 @@ test('KubaiExport 面板契约：JellyRadio、失败重试、令牌与禁止项'
     []
   );
 });
+
+test('KubaiExport 窄侧栏排版：按钮分组整齐、标题不被挤压、代码折行且无横向滚动', () => {
+  const source = readSource('src/playground/sections/KubaiExport.jsx');
+
+  // 代码块保留缩进并自动折行，禁止横向滚动，同时保留完整文本复制能力。
+  assert.ok(source.includes("whiteSpace: 'pre-wrap'"));
+  assert.ok(source.includes("overflowWrap: 'anywhere'"));
+  assert.ok(source.includes("wordBreak: 'break-word'"));
+  assert.ok(source.includes('overflow-x-hidden'));
+  assert.ok(source.includes('overflow-y-auto'));
+  assert.ok(source.includes('whitespace-pre-wrap'));
+  assert.ok(source.includes("overflowWrap: 'inherit'"));
+  assert.ok(source.includes('tabSize: 2'));
+  assert.equal(source.includes('ds-code-scroll overflow-auto'), false);
+  assert.ok(source.includes('copyText(item.text)'));
+  assert.ok(source.includes('range.selectNodeContents(node)'));
+
+  // 长图标名不再挤压「代码预览」标题：标题按钮不收缩，名称单行省略并带完整 title。
+  assert.ok(source.includes('inline-flex shrink-0 items-center'));
+  assert.ok(source.includes('min-w-0 flex-1 truncate text-right'));
+  assert.ok(source.includes('title={`${normalized.name} · ${normalized.styleType}`}'));
+  assert.equal(source.includes('break-all'), false);
+
+  // 复制按钮与下载按钮各自成组、等宽网格排列，JSON 占满整行避免首行孤立。
+  assert.equal((source.match(/role="group"/g) ?? []).length, 2);
+  assert.ok(source.includes('aria-label="复制导出代码"'));
+  assert.ok(source.includes('aria-label="下载导出文件"'));
+  assert.equal((source.match(/grid min-w-0 grid-cols-2/g) ?? []).length, 2);
+  assert.ok(source.includes("item.id === 'json' ? 'col-span-2' : ''"));
+  assert.ok(source.includes('w-full min-w-0 px-[var(--ds-space-2)]'));
+  assert.ok(source.includes('下载 SVG'));
+  assert.ok(source.includes('下载 PNG'));
+
+  // 静止快照监听只在布局阶段挂载一次并随卸载清理，不引入轮询或逐帧回调。
+  assert.equal((source.match(/watchPreviewRestState\(/g) ?? []).length, 1);
+  assert.ok(source.includes('useLayoutEffect(() => watchPreviewRestState(previewRef), [previewRef])'));
+  assert.equal(source.includes('setInterval'), false);
+  assert.equal(source.includes('requestAnimationFrame'), false);
+  assert.equal(source.includes('MutationObserver'), false);
+
+  assert.doesNotThrow(() => {
+    transformSync(source, { loader: 'jsx', jsx: 'automatic', format: 'esm', target: 'es2020' });
+  });
+});

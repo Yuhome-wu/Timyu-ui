@@ -32,6 +32,7 @@ import {
   normalizeHexColor,
   resolveKubaiBadgeColor,
   resolveKubaiCssColor,
+  resolveKubaiEffectiveColor,
   resolveKubaiTriggerProps,
 } from '../src/playground/sections/kubaiStudioConfig.js';
 import { toSvg } from '../node_modules/kubai-icons/dist/icon.js';
@@ -63,7 +64,9 @@ test('默认配置符合 Kubai v0.32.1 与协作契约', () => {
   assert.equal(KUBAI_STUDIO_DEFAULTS.name, 'folder');
   assert.equal(KUBAI_STUDIO_DEFAULTS.styleType, 'layered');
   assert.equal(KUBAI_STUDIO_DEFAULTS.trigger, 'hover');
+  assert.equal(KUBAI_STUDIO_DEFAULTS.colorMode, 'auto');
   assert.equal(KUBAI_STUDIO_DEFAULTS.color, 'currentColor');
+  assert.equal(KUBAI_STUDIO_DEFAULTS.badgeMode, 'semantic');
   assert.deepEqual(KUBAI_STYLE_TYPES, ['layered', 'duotone', 'line']);
   assert.deepEqual(
     KUBAI_TRIGGER_OPTIONS.map((item) => item.id),
@@ -103,6 +106,49 @@ test('默认配置符合 Kubai v0.32.1 与协作契约', () => {
     );
   }
   assert.equal(KUBAI_DEFAULT_CUSTOM_BADGE, 'var(--ds-status-danger)');
+});
+
+test('resolveKubaiEffectiveColor 正确区分自动配色与用户显式选色', () => {
+  assert.equal(
+    resolveKubaiEffectiveColor({
+      colorMode: 'auto',
+      customColor: '#2ca59d',
+      autoAccent: 'var(--ds-accent-gold)',
+    }),
+    'var(--ds-accent-gold)'
+  );
+  assert.equal(
+    resolveKubaiEffectiveColor({
+      colorMode: 'auto',
+      customColor: '#2ca59d',
+      autoAccent: '',
+    }),
+    'currentColor'
+  );
+  assert.equal(
+    resolveKubaiEffectiveColor({
+      colorMode: 'custom',
+      customColor: '#2ca59d',
+      autoAccent: 'var(--ds-accent-gold)',
+    }),
+    '#2ca59d'
+  );
+  assert.equal(
+    resolveKubaiEffectiveColor({
+      colorMode: 'custom',
+      customColor: 'currentColor',
+      autoAccent: 'var(--ds-accent-gold)',
+    }),
+    'currentColor'
+  );
+  assert.equal(
+    resolveKubaiEffectiveColor({
+      colorMode: 'custom',
+      customColor: '   ',
+      autoAccent: 'var(--ds-accent-gold)',
+    }),
+    'currentColor'
+  );
 });
 
 test('resolveKubaiCssColor 按计算样式解析 --ds-* 变量并保留 currentColor 与自定义值', () => {
@@ -250,10 +296,10 @@ test('buildKubaiExportConfig 仅在 line 下输出 strokeWidth/variant，仅非�
     size: 96,
     color: 'currentColor',
     trigger: 'hover',
+    badgeColor: 'semantic',
   });
   assert.equal('strokeWidth' in layered, false);
   assert.equal('variant' in layered, false);
-  assert.equal('badgeColor' in layered, false);
 
   const duotone = buildKubaiExportConfig({
     ...KUBAI_STUDIO_DEFAULTS,
@@ -264,6 +310,13 @@ test('buildKubaiExportConfig 仅在 line 下输出 strokeWidth/variant，仅非�
   assert.equal(duotone.badgeColor, 'semantic');
   assert.equal('strokeWidth' in duotone, false);
   assert.equal('variant' in duotone, false);
+
+  const layeredDefault = buildKubaiExportConfig({
+    ...KUBAI_STUDIO_DEFAULTS,
+    color: '   ',
+    badgeMode: 'default',
+  });
+  assert.equal('badgeColor' in layeredDefault, false);
 
   const line = buildKubaiExportConfig({
     ...KUBAI_STUDIO_DEFAULTS,
@@ -420,9 +473,14 @@ test('模式切换、按需懒加载、并行契约与错误重试接线完整',
 
   const studio = readSource('src/playground/sections/KubaiIconStudioSection.jsx');
   assert.ok(studio.includes("from '../../components/KubaiIcon.jsx'"));
+  assert.ok(studio.includes("import { getKubaiAccent } from '../../lib/kubai/palette.js';"));
   assert.ok(studio.includes("from '../../lib/kubai/useKubaiFavorites.js'"));
   assert.ok(studio.includes("from './KubaiBrowser.jsx'"));
   assert.ok(studio.includes("from './KubaiExport.jsx'"));
+  assert.ok(studio.includes('resolveKubaiEffectiveColor'));
+  assert.ok(studio.includes('handleSelectAutoColor'));
+  assert.ok(studio.includes('自动配色（跟随同名图标色）'));
+  assert.ok(studio.includes('tokenSnapshot'));
   assert.ok(studio.includes('usePrefersReducedMotion'));
   assert.ok(studio.includes('useStudioFullscreen'));
   assert.ok(studio.includes('useDocumentHidden'));
@@ -479,8 +537,27 @@ test('模式切换、按需懒加载、并行契约与错误重试接线完整',
     mobileCss,
     /\[data-studio-fullscreen\]\s+\.kubai-studio-body\.is-panel-open\s+\.kubai-browser-wrap\s*\{[^}]*flex:\s*0\s+0\s+auto/
   );
-  // 桌面（>=1280px）：双栏网格保留右侧栏，行轨道用 max-content minmax(0, 1fr)
+  // 桌面（>=1280px）：双栏网格保留右侧栏；普通模式第二行用 1fr + contain: size，防止多余高度分给主图或被列表撑开
   assert.match(desktopCss, /grid-template-areas:\s*'stage panel'\s*'browser panel'/);
+  assert.match(
+    desktopCss,
+    /grid-template-rows:\s*max-content\s+minmax\(clamp\(calc\(var\(--ds-space-12\)\s*\*\s*8\),\s*58vh,\s*calc\(var\(--ds-space-12\)\s*\*\s*15\)\),\s*1fr\)/
+  );
+  assert.match(
+    desktopCss,
+    /\.kubai-browser-wrap\s*\{[^}]*height:\s*100%;[^}]*min-height:\s*0;[^}]*contain:\s*size;/
+  );
+  assert.match(css, /\.kubai-swatch-row\s*\{[^}]*gap:\s*calc\(var\(--ds-space-1\)\s*\/\s*2\)/);
+  assert.match(
+    css,
+    /\.kubai-swatch-btn\s*\{[^}]*width:\s*var\(--ds-space-7\);[^}]*height:\s*var\(--ds-space-7\)/
+  );
+  assert.match(css, /\.kubai-auto-btn:focus-visible\s*\{/);
+  assert.equal(
+    /contain:\s*size/.test(mobileCss),
+    false,
+    'contain: size 仅用于桌面网格，不得影响窄屏纵向流'
+  );
   assert.match(desktopCss, /grid-template-rows:\s*max-content\s+minmax\(0,\s*1fr\)/);
   assert.equal(
     /\.kubai-stage\s*\{[^}]*transition:[^;]*(?<!-)\bcolor\b/.test(mobileCss),

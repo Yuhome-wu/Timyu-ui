@@ -149,6 +149,8 @@ export default function KubaiExport({ config, previewRef }) {
   }, [configKey]);
 
   // 布局阶段先于官方运行时 passive effect 记录静止姿态，动画中途导出也能还原完整图标。
+  // watchPreviewRestState 只监听预览容器/图标的 childList 增删（不监听动画逐帧写入的属性），
+  // 卸载时自动断开，不会在动画播放期间产生持续回调。
   useLayoutEffect(() => watchPreviewRestState(previewRef), [previewRef]);
 
   // 复制失败后才选中文本：等当前视图渲染完成再框选。
@@ -275,12 +277,19 @@ export default function KubaiExport({ config, previewRef }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-space-2)]">
-      <div className="flex flex-wrap items-center gap-[var(--ds-space-1)]">
+      <div
+        role="group"
+        aria-label="复制导出代码"
+        className="grid min-w-0 grid-cols-2 gap-[var(--ds-space-1)]"
+      >
         {codeViews.map((item) => (
           <StudioButton
             key={item.id}
             type="button"
             icon={copied === item.id ? Check : Copy}
+            className={`w-full min-w-0 px-[var(--ds-space-2)] ${
+              item.id === 'json' ? 'col-span-2' : ''
+            }`}
             onClick={() => handleCopy(item.id)}
           >
             {item.copyLabel}
@@ -288,12 +297,17 @@ export default function KubaiExport({ config, previewRef }) {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-[var(--ds-space-1)]">
+      <div
+        role="group"
+        aria-label="下载导出文件"
+        className="grid min-w-0 grid-cols-2 gap-[var(--ds-space-1)]"
+      >
         <StudioButton
           type="button"
           icon={busy === 'svg' ? SpinnerIcon : downloaded === 'svg' ? Check : Download}
           disabled={Boolean(busy)}
           aria-busy={busy === 'svg' ? true : undefined}
+          className="w-full min-w-0 px-[var(--ds-space-2)]"
           onClick={() => handleDownload('svg')}
         >
           下载 SVG
@@ -303,6 +317,7 @@ export default function KubaiExport({ config, previewRef }) {
           icon={busy === 'png' ? SpinnerIcon : downloaded === 'png' ? Check : ImageDown}
           disabled={Boolean(busy)}
           aria-busy={busy === 'png' ? true : undefined}
+          className="w-full min-w-0 px-[var(--ds-space-2)]"
           onClick={() => handleDownload('png')}
         >
           下载 PNG
@@ -333,17 +348,17 @@ export default function KubaiExport({ config, previewRef }) {
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-[var(--ds-space-2)]">
+      <div className="flex min-w-0 items-center justify-between gap-[var(--ds-space-2)]">
         <button
           type="button"
           onClick={() => setCodeOpen((value) => !value)}
           aria-expanded={codeOpen}
           aria-controls={panelId}
-          className={`inline-flex items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] bg-transparent p-0 font-semibold ${STUDIO_FOCUS_CLASS}`}
+          className={`inline-flex shrink-0 items-center gap-[var(--ds-space-1)] whitespace-nowrap rounded-[var(--ds-radius-item)] bg-transparent p-0 font-semibold ${STUDIO_FOCUS_CLASS}`}
           style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-primary)' }}
         >
           <ChevronRight
-            className="size-[var(--ds-space-3)] transition-transform duration-[var(--ds-duration-fast)] motion-reduce:transition-none"
+            className="size-[var(--ds-space-3)] shrink-0 transition-transform duration-[var(--ds-duration-fast)] motion-reduce:transition-none"
             style={{
               transform: codeOpen ? 'rotate(90deg)' : 'none',
               color: 'var(--ds-text-muted)',
@@ -353,7 +368,8 @@ export default function KubaiExport({ config, previewRef }) {
           代码预览
         </button>
         <span
-          className="min-w-0 break-all"
+          className="min-w-0 flex-1 truncate text-right"
+          title={`${normalized.name} · ${normalized.styleType}`}
           style={{
             fontSize: 'var(--ds-font-xs)',
             fontFamily: 'var(--ds-font-mono)',
@@ -367,10 +383,10 @@ export default function KubaiExport({ config, previewRef }) {
       {codeOpen ? (
         <div
           id={panelId}
-          className="min-w-0 overflow-hidden rounded-[var(--ds-radius-control)] border"
+          className="min-w-0 max-w-full overflow-hidden rounded-[var(--ds-radius-control)] border"
           style={{ borderColor: 'var(--ds-border-default)' }}
         >
-          <div className="flex flex-wrap items-center gap-[var(--ds-space-1)] px-[var(--ds-space-2)] py-[var(--ds-space-2)]">
+          <div className="flex min-w-0 flex-wrap items-center gap-[var(--ds-space-1)] px-[var(--ds-space-2)] py-[var(--ds-space-2)]">
             <JellyRadio
               items={codeViews.map((item) => ({
                 value: item.id,
@@ -388,9 +404,15 @@ export default function KubaiExport({ config, previewRef }) {
             ref={codeRef}
             tabIndex={0}
             aria-label={`导出代码 · ${activeView.label}`}
-            className={`ds-code-scroll overflow-auto px-[var(--ds-space-3)] py-[var(--ds-space-2)] ${STUDIO_FOCUS_CLASS}`}
+            className={`ds-code-scroll w-full max-w-full overflow-x-hidden overflow-y-auto px-[var(--ds-space-3)] py-[var(--ds-space-2)] ${STUDIO_FOCUS_CLASS}`}
             style={{
               maxHeight: '42vh',
+              minWidth: 0,
+              margin: 0,
+              tabSize: 2,
+              whiteSpace: 'pre-wrap',
+              overflowWrap: 'anywhere',
+              wordBreak: 'break-word',
               backgroundColor: 'var(--ds-surface-soft)',
               color: 'var(--ds-text-primary)',
               fontFamily: 'var(--ds-font-mono)',
@@ -398,7 +420,12 @@ export default function KubaiExport({ config, previewRef }) {
               lineHeight: 1.7,
             }}
           >
-            <code>{activeText}</code>
+            <code
+              className="block min-w-0 whitespace-pre-wrap"
+              style={{ overflowWrap: 'inherit', wordBreak: 'inherit' }}
+            >
+              {activeText}
+            </code>
           </pre>
         </div>
       ) : null}

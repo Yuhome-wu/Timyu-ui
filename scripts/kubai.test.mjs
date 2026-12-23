@@ -32,6 +32,7 @@ import {
   compareWithInstalledPackage,
   parseMetadataModule,
 } from './kubai-index.mjs';
+import { getKubaiAccent } from '../src/lib/kubai/palette.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -220,11 +221,80 @@ test('KubaiBrowser 保持并行协作契约与内部滚动结构', () => {
   }
   assert.match(source, /import \{[\s\S]*KubaiIcon[\s\S]*\} from '\.\.\/\.\.\/design-system\/primitives\/index\.js'/);
   assert.match(source, /<JellyRadio/);
-  assert.match(source, /<KubaiIcon[\s\S]*trigger="none"[\s\S]*hover=\{animated\}/);
-  assert.match(source, /flex h-full min-h-0 min-w-0 flex-1 flex-col/);
-  assert.match(source, /overflow-y-auto overscroll-contain/);
-  assert.match(source, /onStyleChange\?\.\(result\.styleType, result\.name\)/);
-  assert.match(source, /setVisibleCount\(\(count\) => count \+ LOAD_MORE_STEP\)/);
+  assert.match(source, /<KubaiIcon[\s\S]*trigger="none"[\s\S]*hover=\{animated\}[\s\S]*badgeColor="semantic"/);
+  assert.ok(source.includes("flex h-full min-h-0 min-w-0 flex-1 flex-col"));
+  assert.ok(source.includes('overflow-y-auto overscroll-contain'));
+  assert.ok(source.includes('onStyleChange?.(result.styleType, result.name)'));
+  assert.ok(source.includes('setVisibleCount((count) => count + LOAD_MORE_STEP)'));
   assert.doesNotMatch(source, /transition-?all/i);
   assert.doesNotMatch(source, /#[0-9a-f]{6}/i, '浏览器组件不应硬编码颜色');
+});
+
+test('KubaiBrowser 列表滚动隔离、全量/滞后分层与按名通知 hover', () => {
+  const source = fs.readFileSync(
+    path.join(ROOT, 'src/playground/sections/KubaiBrowser.jsx'),
+    'utf8'
+  );
+
+  for (const snippet of [
+    "transform: 'translateZ(0)'",
+    "willChange: 'scroll-position'",
+    "contain: 'paint'",
+    'ALL_LAYERS_LIMIT = 240',
+    "PROMOTE_MARGIN = '1000px 0px'",
+    "DEMOTE_MARGIN = '1800px 0px'",
+    'data-kubai-all-layers={allLayersPinned ? \'\' : undefined}',
+    'const allLayersPinned = visibleIcons.length <= ALL_LAYERS_LIMIT;',
+    'if (allLayersPinned) {',
+    "tile.removeAttribute('data-kubai-layer')",
+    'new IntersectionObserver',
+    "entry.target.setAttribute('data-kubai-layer', 'near')",
+    "entry.target.removeAttribute('data-kubai-layer')",
+    'promoteObserver.observe(tile)',
+    'demoteObserver.observe(tile)',
+    'data-kubai-tile=""',
+    'svg.kubai-icon',
+    'useSyncExternalStore',
+    'previewStore.isActive(item.name)',
+    'previewStore.subscribe(item.name, onStoreChange)',
+    'previewStore.setHover(item.name)',
+    'previewStore.clearHover(item.name)',
+    'const listeners = new Map()',
+    'const bucket = listeners.get(itemName)',
+    'notify(previousActive)',
+    'notify(nextActive)',
+    'favoriteFilter = favoritesOnly ? favorites : null',
+  ]) {
+    assert.ok(source.includes(snippet), `缺少滚动隔离或轻量预览实现：${snippet}`);
+  }
+  // 全量模式不建观察器；放大模式用进入/离开两个观察器做 1000px→1800px 滞后回收
+  assert.equal((source.match(/new IntersectionObserver/g) ?? []).length, 2);
+  assert.ok(source.includes("[data-kubai-browser][data-kubai-all-layers] [data-kubai-tile] svg.kubai-icon"));
+  assert.ok(source.includes("[data-kubai-browser] [data-kubai-tile][data-kubai-layer='near'] svg.kubai-icon"));
+  assert.doesNotMatch(source, /hoverPreview|setHoverPreview|setFocusPreview/);
+  // 列表节点保持挂载，观察器只切换合成层属性，不因滚动卸载/重载图标组件
+  assert.doesNotMatch(source, /removeChild|replaceChildren/);
+});
+
+test('KubaiBrowser 接入令牌主色与 semantic 徽章，选中项背景保持可读', () => {
+  const source = fs.readFileSync(
+    path.join(ROOT, 'src/playground/sections/KubaiBrowser.jsx'),
+    'utf8'
+  );
+  assert.ok(source.includes("import { getKubaiAccent } from '../../lib/kubai/palette.js';"));
+  assert.ok(source.includes('const accent = getKubaiAccent(item.name);'));
+  assert.ok(source.includes('color={accent}'));
+  assert.ok(source.includes('badgeColor="semantic"'));
+  assert.ok(source.includes("color-mix(in srgb, ${accent} 14%, var(--ds-surface-card))"));
+  assert.ok(source.includes("color: 'var(--ds-text-primary)'"));
+
+  for (const styleType of KUBAI_STYLE_TYPES) {
+    for (const item of KUBAI_ICONS_BY_STYLE[styleType]) {
+      assert.match(
+        getKubaiAccent(item.name),
+        /^var\(--ds-[a-z0-9-]+\)$/,
+        `${styleType}:${item.name} 主色必须为 --ds-* 令牌`
+      );
+    }
+  }
 });

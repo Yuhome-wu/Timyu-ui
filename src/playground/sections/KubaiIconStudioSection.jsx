@@ -2,6 +2,7 @@ import './KubaiIconStudioSection.css';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PanelRightClose, PanelRightOpen, Pause, Play, RotateCcw, Star } from 'lucide-react';
 import KubaiIcon from '../../components/KubaiIcon.jsx';
+import { getKubaiAccent } from '../../lib/kubai/palette.js';
 import useKubaiFavorites from '../../lib/kubai/useKubaiFavorites.js';
 import usePrefersReducedMotion from '../../lib/usePrefersReducedMotion.js';
 import { dsFeedbackToast } from '../../design-system/patterns/index.js';
@@ -42,33 +43,22 @@ import {
   normalizeHexColor,
   resolveKubaiBadgeColor,
   resolveKubaiCssColor,
+  resolveKubaiEffectiveColor,
   resolveKubaiTriggerProps,
 } from './kubaiStudioConfig.js';
 
 /**
- * 读取根元素计算样式并把 CSS 令牌或自定义颜色解析为真实色值；
- * 若遇到 `rebeccapurple` / `hsl()` 等非 hex 颜色且仅用于原生取色器时，由调用方兜底解析。
+ * 在浏览器中用临时隐藏节点将非 hex / 非 var() 合法 CSS 颜色转为 6 位 hex（供原生 color input 同步）。
+ * 优先复用缓存的根样式对象，避免重复触发 getComputedStyle。
  *
  * @param {string} rawValue
+ * @param {{ getPropertyValue?: (name: string) => string } | null} styleProxy
  * @returns {string}
  */
-function readResolvedColor(rawValue) {
-  if (typeof window === 'undefined' || typeof getComputedStyle !== 'function') {
-    return String(rawValue ?? '').trim();
-  }
-  const rootStyle = getComputedStyle(document.documentElement);
-  return resolveKubaiCssColor(rawValue, rootStyle);
-}
-
-/**
- * 在浏览器中用临时隐藏节点将任意合法 CSS 颜色转为 6 位 hex（供原生 color input 同步）。
- * @param {string} rawValue
- * @returns {string}
- */
-function resolveColorInputHex(rawValue) {
+function resolveColorInputHex(rawValue, styleProxy) {
   const direct = normalizeHexColor(rawValue);
   if (direct) return direct;
-  const resolved = readResolvedColor(rawValue);
+  const resolved = resolveKubaiCssColor(rawValue, styleProxy);
   const resolvedHex = cssColorToPickerHex(resolved);
   if (resolvedHex) return resolvedHex;
   if (
@@ -128,6 +118,7 @@ export default function KubaiIconStudioSection() {
   const [name, setName] = useState(KUBAI_STUDIO_DEFAULTS.name);
   const [styleType, setStyleType] = useState(KUBAI_STUDIO_DEFAULTS.styleType);
   const [size, setSize] = useState(KUBAI_STUDIO_DEFAULTS.size);
+  const [colorMode, setColorMode] = useState(KUBAI_STUDIO_DEFAULTS.colorMode);
   const [color, setColor] = useState(KUBAI_STUDIO_DEFAULTS.color);
   const [trigger, setTrigger] = useState(KUBAI_STUDIO_DEFAULTS.trigger);
   const [backdrop, setBackdrop] = useState(KUBAI_STUDIO_DEFAULTS.backdrop);
@@ -156,30 +147,55 @@ export default function KubaiIconStudioSection() {
     semanticSupported: false,
   });
 
-  const rawIconColor = color.trim() || 'currentColor';
-  // 监听主题切换时重新按计算样式解析 --ds-* 令牌，避免 var() 传给官方包不被识别。
-  const iconColorProp = useMemo(
-    () => readResolvedColor(rawIconColor) || 'currentColor',
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rawIconColor, themeRevision]
-  );
-  const resolvedCustomBadgeColor = useMemo(
-    () => readResolvedColor(customBadgeColor),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [customBadgeColor, themeRevision]
-  );
-  const swatchHexMap = useMemo(() => {
+  // 仅在主题变更时读取并缓存根元素令牌计算样式，避免无关交互重复计算。
+  const tokenSnapshot = useMemo(() => {
     const rootStyle =
       typeof window !== 'undefined' && typeof getComputedStyle === 'function'
         ? getComputedStyle(document.documentElement)
         : null;
-    const entries = [...KUBAI_COLOR_SWATCHES, ...KUBAI_BADGE_SWATCHES].map((swatch) => [
-      swatch.token,
-      cssColorToPickerHex(resolveKubaiCssColor(swatch.value, rootStyle)),
-    ]);
-    return Object.fromEntries(entries);
+    const cache = new Map();
+    const styleProxy = rootStyle
+      ? {
+          getPropertyValue: (tokenName) => {
+            if (cache.has(tokenName)) return cache.get(tokenName);
+            const value = rootStyle.getPropertyValue(tokenName).trim();
+            cache.set(tokenName, value);
+            return value;
+          },
+        }
+      : null;
+    const swatchHexMap = Object.fromEntries(
+      [...KUBAI_COLOR_SWATCHES, ...KUBAI_BADGE_SWATCHES].map((swatch) => [
+        swatch.token,
+        cssColorToPickerHex(resolveKubaiCssColor(swatch.value, styleProxy)),
+      ])
+    );
+    return { styleProxy, swatchHexMap };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [themeRevision]);
+
+  const { styleProxy, swatchHexMap } = tokenSnapshot;
+  const autoAccentToken = useMemo(() => getKubaiAccent(name) || '', [name]);
+  const rawCustomColor = color.trim() || 'currentColor';
+  const rawIconColor = resolveKubaiEffectiveColor({
+    colorMode,
+    customColor: rawCustomColor,
+    autoAccent: autoAccentToken,
+  });
+
+  // 按缓存的根令牌计算样式解析真实色值，确保主预览、取色器与导出一致，且不把 var() 传给官方包。
+  const iconColorProp = useMemo(
+    () => resolveKubaiCssColor(rawIconColor, styleProxy) || 'currentColor',
+    [rawIconColor, styleProxy]
+  );
+  const autoAccentHex = useMemo(
+    () => cssColorToPickerHex(resolveKubaiCssColor(autoAccentToken, styleProxy)),
+    [autoAccentToken, styleProxy]
+  );
+  const resolvedCustomBadgeColor = useMemo(
+    () => resolveKubaiCssColor(customBadgeColor, styleProxy),
+    [customBadgeColor, styleProxy]
+  );
 
   const stopPlayback = useCallback(() => {
     setClickActive(false);
@@ -204,9 +220,10 @@ export default function KubaiIconStudioSection() {
     return () => observer.disconnect();
   }, []);
 
-  // 实时读取主图容器真实解析后的 color，并在 transitionend / transitioncancel 后二次同步，
-  // 确保切换浅深底色或主题后 currentColor / CSS 变量在取色器中与画面完全一致。
+  // 仅在主色非 6 位 hex（如 currentColor 或命名色）时读取容器真实解析色，并在过渡结束后二次同步。
+  const directIconHex = useMemo(() => normalizeHexColor(iconColorProp), [iconColorProp]);
   useLayoutEffect(() => {
+    if (directIconHex) return undefined;
     const node = previewRef.current;
     const stageNode = stageRef.current;
     if (!node || typeof window === 'undefined' || typeof getComputedStyle !== 'function') {
@@ -214,7 +231,7 @@ export default function KubaiIconStudioSection() {
     }
     const readColor = () => {
       const hex = cssColorToPickerHex(getComputedStyle(node).color);
-      if (hex) setResolvedPickerHex(hex);
+      if (hex) setResolvedPickerHex((prev) => (prev === hex ? prev : hex));
     };
     readColor();
     const rafId = window.requestAnimationFrame(readColor);
@@ -228,7 +245,7 @@ export default function KubaiIconStudioSection() {
       stageNode?.removeEventListener('transitionend', onTransitionDone);
       stageNode?.removeEventListener('transitioncancel', onTransitionDone);
     };
-  }, [iconColorProp, backdrop, themeRevision]);
+  }, [directIconHex, iconColorProp, backdrop, themeRevision]);
 
   // 基于当前实际渲染的 Kubai SVG DOM 检测是否包含徽章层及语义 tone。
   useEffect(() => {
@@ -326,6 +343,7 @@ export default function KubaiIconStudioSection() {
     setName(KUBAI_STUDIO_DEFAULTS.name);
     setStyleType(KUBAI_STUDIO_DEFAULTS.styleType);
     setSize(KUBAI_STUDIO_DEFAULTS.size);
+    setColorMode(KUBAI_STUDIO_DEFAULTS.colorMode);
     setColor(KUBAI_STUDIO_DEFAULTS.color);
     setTrigger(KUBAI_STUDIO_DEFAULTS.trigger);
     setBackdrop(KUBAI_STUDIO_DEFAULTS.backdrop);
@@ -394,35 +412,59 @@ export default function KubaiIconStudioSection() {
   const isFavorite = favorites.includes(favoriteKey);
   const styleLabel = KUBAI_STYLE_LABELS[styleType] ?? styleType;
   const triggerLabel = KUBAI_TRIGGER_LABELS[trigger] ?? trigger;
-  const pickerColor = normalizeHexColor(iconColorProp) || resolvedPickerHex || KUBAI_DEFAULT_PICKER_HEX;
+  const pickerColor = directIconHex || resolvedPickerHex || KUBAI_DEFAULT_PICKER_HEX;
   const pickerBadgeColor =
     useMemo(
-      () => resolveColorInputHex(resolvedCustomBadgeColor || KUBAI_DEFAULT_CUSTOM_BADGE),
-      [resolvedCustomBadgeColor]
+      () => resolveColorInputHex(resolvedCustomBadgeColor || KUBAI_DEFAULT_CUSTOM_BADGE, styleProxy),
+      [resolvedCustomBadgeColor, styleProxy]
     ) || KUBAI_DEFAULT_PICKER_HEX;
 
-  const handleSelectColorSwatch = useCallback((swatch) => {
-    const resolved = readResolvedColor(swatch.value);
-    setColor(resolved || swatch.value);
+  const handleSelectAutoColor = useCallback(() => {
+    setColorMode('auto');
   }, []);
 
-  const handleSelectBadgeSwatch = useCallback((swatch) => {
-    const resolved = readResolvedColor(swatch.value);
-    setCustomBadgeColor(resolved || swatch.value);
+  const handleSelectCurrentColor = useCallback(() => {
+    setColorMode('custom');
+    setColor('currentColor');
   }, []);
 
-  const handleBadgeModeChange = useCallback((nextMode) => {
-    setBadgeMode(nextMode);
-    if (nextMode === 'custom') {
-      setCustomBadgeColor((current) => {
-        const trimmed = String(current ?? '').trim();
-        if (!trimmed || trimmed === KUBAI_DEFAULT_CUSTOM_BADGE) {
-          return readResolvedColor(KUBAI_DEFAULT_CUSTOM_BADGE);
-        }
-        return current;
-      });
-    }
+  const handleSelectColorSwatch = useCallback(
+    (swatch) => {
+      const resolved = resolveKubaiCssColor(swatch.value, styleProxy);
+      setColorMode('custom');
+      setColor(resolved || swatch.value);
+    },
+    [styleProxy]
+  );
+
+  const handleColorInputChange = useCallback((nextValue) => {
+    setColorMode('custom');
+    setColor(nextValue);
   }, []);
+
+  const handleSelectBadgeSwatch = useCallback(
+    (swatch) => {
+      const resolved = resolveKubaiCssColor(swatch.value, styleProxy);
+      setCustomBadgeColor(resolved || swatch.value);
+    },
+    [styleProxy]
+  );
+
+  const handleBadgeModeChange = useCallback(
+    (nextMode) => {
+      setBadgeMode(nextMode);
+      if (nextMode === 'custom') {
+        setCustomBadgeColor((current) => {
+          const trimmed = String(current ?? '').trim();
+          if (!trimmed || trimmed === KUBAI_DEFAULT_CUSTOM_BADGE) {
+            return resolveKubaiCssColor(KUBAI_DEFAULT_CUSTOM_BADGE, styleProxy);
+          }
+          return current;
+        });
+      }
+    },
+    [styleProxy]
+  );
 
   const statusLabel = reducedMotion
     ? '已减少动态 · 静止'
@@ -629,15 +671,38 @@ export default function KubaiIconStudioSection() {
                 </div>
 
                 <div className="space-y-[var(--ds-space-2)]">
-                  <StudioFieldLabel label="Color" hint="主色" value={rawIconColor} />
+                  <StudioFieldLabel
+                    label="Color"
+                    hint="主色"
+                    value={colorMode === 'auto' ? `自动 · ${iconColorProp}` : rawCustomColor}
+                  />
                   <div role="group" aria-label="主色预设" className="kubai-swatch-row">
+                    <button
+                      type="button"
+                      className="kubai-auto-btn"
+                      aria-label="自动配色（跟随同名图标色）"
+                      title={
+                        autoAccentHex
+                          ? `自动配色 · 跟随同名图标色 ${autoAccentHex}`
+                          : '自动配色 · 跟随同名图标色'
+                      }
+                      aria-pressed={colorMode === 'auto'}
+                      onClick={handleSelectAutoColor}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="kubai-auto-dot"
+                        style={{ backgroundColor: autoAccentToken || 'var(--ds-text-primary)' }}
+                      />
+                      <span>自动</span>
+                    </button>
                     <button
                       type="button"
                       className="kubai-swatch-btn"
                       aria-label="跟随文字色 currentColor"
                       title="跟随文字色 currentColor"
-                      aria-pressed={rawIconColor === 'currentColor'}
-                      onClick={() => setColor('currentColor')}
+                      aria-pressed={colorMode === 'custom' && rawCustomColor === 'currentColor'}
+                      onClick={handleSelectCurrentColor}
                     >
                       <span
                         aria-hidden="true"
@@ -648,7 +713,8 @@ export default function KubaiIconStudioSection() {
                     {KUBAI_COLOR_SWATCHES.map((swatch) => {
                       const swatchHex = swatchHexMap[swatch.token] || '';
                       const selected = Boolean(
-                        swatchHex &&
+                        colorMode === 'custom' &&
+                          swatchHex &&
                           (cssColorToPickerHex(iconColorProp) || '').toLowerCase() ===
                             swatchHex.toLowerCase()
                       );
@@ -677,15 +743,15 @@ export default function KubaiIconStudioSection() {
                       type="color"
                       aria-label="选择主色"
                       value={pickerColor}
-                      onChange={(event) => setColor(event.target.value)}
+                      onChange={(event) => handleColorInputChange(event.target.value)}
                       className="kubai-color-input"
                     />
                     <input
                       type="text"
                       aria-label="主色 CSS 值"
-                      value={color}
+                      value={colorMode === 'auto' ? iconColorProp : color}
                       placeholder="currentColor"
-                      onChange={(event) => setColor(event.target.value)}
+                      onChange={(event) => handleColorInputChange(event.target.value)}
                       className="kubai-color-text"
                     />
                   </div>
@@ -756,7 +822,7 @@ export default function KubaiIconStudioSection() {
                           lineHeight: 1.5,
                         }}
                       >
-                        当前图标无预设语义色，可切换「自定义」指定颜色。
+                        当前图标无预设语义色，保留原色；可切换「自定义」指定颜色。
                       </p>
                     ) : null}
                     {badgeMode === 'custom' ? (

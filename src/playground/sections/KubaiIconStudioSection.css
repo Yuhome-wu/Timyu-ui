@@ -110,7 +110,7 @@
   .kubai-studio-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: max-content minmax(0, 1fr);
+    grid-template-rows: max-content minmax(clamp(calc(var(--ds-space-12) * 8), 58vh, calc(var(--ds-space-12) * 15)), 1fr);
     grid-template-areas:
       'stage'
       'browser';
@@ -132,8 +132,11 @@
     overscroll-behavior: contain;
   }
 
+  /* 列表铺满行轨道且不向网格回传图标总数高度：收起时维持合理视口高，右侧代码展开时自动填满无留白。 */
   .kubai-browser-wrap {
-    height: clamp(calc(var(--ds-space-12) * 8), 58vh, calc(var(--ds-space-12) * 15));
+    height: 100%;
+    min-height: 0;
+    contain: size;
   }
 
   [data-studio-fullscreen] .kubai-studio-body {
@@ -286,11 +289,56 @@ button.kubai-hotspot:focus-visible {
   gap: var(--ds-space-2);
 }
 
+.kubai-auto-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ds-space-1) / 2);
+  height: var(--ds-space-7);
+  padding: 0 calc(var(--ds-space-1) * 1.5);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-pill);
+  background-color: var(--ds-surface-card);
+  color: var(--ds-text-subtle);
+  font-size: var(--ds-font-xs);
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) ease, border-color var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease;
+}
+
+.kubai-auto-btn:hover {
+  background-color: var(--ds-surface-hover);
+  border-color: var(--ds-border-hover);
+  color: var(--ds-text-primary);
+}
+
+.kubai-auto-btn:focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 2px;
+}
+
+.kubai-auto-btn[aria-pressed='true'] {
+  border-color: var(--ds-border-hover);
+  background-color: var(--ds-surface-option-active);
+  color: var(--ds-text-primary);
+  font-weight: 600;
+}
+
+.kubai-auto-dot {
+  display: inline-block;
+  width: var(--ds-space-2);
+  height: var(--ds-space-2);
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-border-default);
+  flex-shrink: 0;
+}
+
 .kubai-swatch-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ds-space-1);
+  gap: calc(var(--ds-space-1) / 2);
 }
 
 .kubai-swatch-btn {
@@ -400,6 +448,7 @@ button.kubai-hotspot:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .kubai-stage,
   .kubai-hotspot,
+  .kubai-auto-btn,
   .kubai-swatch-btn {
     transition: none;
   }

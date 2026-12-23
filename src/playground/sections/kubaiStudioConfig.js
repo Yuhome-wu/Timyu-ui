@@ -10,6 +10,7 @@
 
 /**
  * @typedef {'layered' | 'duotone' | 'line'} KubaiStyleType
+ * @typedef {'auto' | 'custom'} KubaiColorMode
  * @typedef {'hover' | 'click' | 'manual'} KubaiDemoTrigger
  * @typedef {'outline' | 'line-duo' | 'fill' | 'solid-tint'} KubaiLineVariant
  * @typedef {'soft' | 'light' | 'dark' | 'grid'} KubaiBackdropId
@@ -110,19 +111,38 @@ export const KUBAI_BADGE_SWATCHES = [
 export const KUBAI_SIZE_RANGE = { min: 16, max: 160, step: 4 };
 export const KUBAI_STROKE_RANGE = { min: 0.5, max: 4, step: 0.25 };
 
-/** 工坊初始默认值：默认静止，图标 folder / layered。 */
+/** 工坊初始默认值：默认静止、图标 folder / layered、主色自动跟随同名色、徽章默认 semantic。 */
 export const KUBAI_STUDIO_DEFAULTS = {
   name: 'folder',
   styleType: /** @type {KubaiStyleType} */ ('layered'),
   size: 96,
+  colorMode: /** @type {KubaiColorMode} */ ('auto'),
   color: 'currentColor',
   trigger: /** @type {KubaiDemoTrigger} */ ('hover'),
   backdrop: /** @type {KubaiBackdropId} */ ('soft'),
   strokeWidth: 2,
   variant: /** @type {KubaiLineVariant} */ ('outline'),
-  badgeMode: /** @type {KubaiBadgeMode} */ ('default'),
+  badgeMode: /** @type {KubaiBadgeMode} */ ('semantic'),
   customBadgeColor: KUBAI_DEFAULT_CUSTOM_BADGE,
 };
+
+/**
+ * 计算当前主图/取色器/导出共用的主色来源值：
+ * - `colorMode === 'auto'` 时采用 `getKubaiAccent(name)` 返回的令牌变量（缺省回退 `currentColor`）。
+ * - `colorMode === 'custom'` 时保留用户显式选中的颜色（含 `currentColor` 或自定义 CSS 值）。
+ *
+ * @param {Object} state
+ * @param {KubaiColorMode} state.colorMode
+ * @param {string} state.customColor
+ * @param {string} state.autoAccent
+ * @returns {string}
+ */
+export function resolveKubaiEffectiveColor({ colorMode, customColor, autoAccent }) {
+  if (colorMode === 'auto') {
+    return String(autoAccent ?? '').trim() || 'currentColor';
+  }
+  return String(customColor ?? '').trim() || 'currentColor';
+}
 
 /**
  * 判断字符串是否为完整 6 位十六进制颜色，供原生 color input 同步使用。

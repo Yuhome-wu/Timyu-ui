@@ -1,4 +1,12 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { Check, ChevronsUpDown, LayoutGrid, Search, Star } from 'lucide-react';
 import usePrefersReducedMotion from '@/lib/usePrefersReducedMotion';
 import {
@@ -19,6 +27,7 @@ import {
   resolveKubaiStyleSwitch,
   toKubaiFavoriteKey,
 } from '../../design-system/fixtures/kubai.fixtures.js';
+import { getKubaiAccent } from '../../lib/kubai/palette.js';
 import { STUDIO_FOCUS_CLASS, StudioButton } from '../StudioFrame.jsx';
 
 // 控制首屏动态模块请求量：只渲染当前批次，其余由“加载更多”按需追加
@@ -36,27 +45,117 @@ const CATEGORY_BY_ID = Object.fromEntries(
 
 const FOCUS_RING_CLASS = STUDIO_FOCUS_CLASS;
 
+// 常见批量（<=240 项）直接全部保持图层；更大列表用视口附近分批 + 滞后回收
+const ALL_LAYERS_LIMIT = 240;
+const PROMOTE_MARGIN = '1000px 0px';
+const DEMOTE_MARGIN = '1800px 0px';
+
+const KUBAI_BROWSER_LAYER_CSS = `
+[data-kubai-browser][data-kubai-all-layers] [data-kubai-tile] svg.kubai-icon,
+[data-kubai-browser] [data-kubai-tile][data-kubai-layer='near'] svg.kubai-icon {
+  transform: translateZ(0);
+}
+`;
+
+/**
+ * 悬停/聚焦预览的极轻量外置状态：按图标名分桶订阅，
+ * 状态变化只通知前后两个图标，父级不重渲染、不重跑整张列表 map。
+ */
+function createPreviewStore() {
+  let hover = null;
+  let focus = null;
+  const listeners = new Map();
+  const notify = (itemName) => {
+    if (!itemName) return;
+    const bucket = listeners.get(itemName);
+    if (!bucket) return;
+    for (const listener of bucket) listener();
+  };
+  const notifyActiveChange = (previousActive, nextActive) => {
+    if (previousActive === nextActive) return;
+    notify(previousActive);
+    notify(nextActive);
+  };
+  return {
+    subscribe(itemName, listener) {
+      let bucket = listeners.get(itemName);
+      if (!bucket) {
+        bucket = new Set();
+        listeners.set(itemName, bucket);
+      }
+      bucket.add(listener);
+      return () => {
+        bucket.delete(listener);
+        if (bucket.size === 0) listeners.delete(itemName);
+      };
+    },
+    isActive(itemName) {
+      return (hover ?? focus) === itemName;
+    },
+    setHover(itemName) {
+      if (hover === itemName) return;
+      const previousActive = hover ?? focus;
+      hover = itemName;
+      notifyActiveChange(previousActive, hover ?? focus);
+    },
+    clearHover(itemName) {
+      if (hover !== itemName) return;
+      const previousActive = hover ?? focus;
+      hover = null;
+      notifyActiveChange(previousActive, hover ?? focus);
+    },
+    setFocus(itemName) {
+      if (focus === itemName) return;
+      const previousActive = hover ?? focus;
+      focus = itemName;
+      notifyActiveChange(previousActive, hover ?? focus);
+    },
+    clearFocus(itemName) {
+      if (focus !== itemName) return;
+      const previousActive = hover ?? focus;
+      focus = null;
+      notifyActiveChange(previousActive, hover ?? focus);
+    },
+    clear() {
+      if (hover === null && focus === null) return;
+      const previousActive = hover ?? focus;
+      hover = null;
+      focus = null;
+      notifyActiveChange(previousActive, null);
+    },
+  };
+}
+
 function formatCategoryLabel(category) {
   return category?.zh || category?.en || '全部分类';
 }
 
-/** 网格单元：父级用 memo 隔离悬停状态，静止时只有当前悬停/聚焦项播放动画。 */
+/** 网格单元：memo 隔离，悬停/聚焦只让当前项订阅变化，不触发父级整表重渲染。 */
 const KubaiTile = memo(function KubaiTile({
   item,
   styleType,
   selected,
   favorite,
-  animated,
+  reducedMotion,
+  previewStore,
   onSelect,
   onToggleFavorite,
-  onPreview,
-  onPreviewEnd,
-  onFocusPreview,
-  onFocusEnd,
 }) {
   const label = item.zh ? `${item.name}（${item.zh}）` : item.name;
+  const accent = getKubaiAccent(item.name);
+  const subscribePreview = useCallback(
+    (onStoreChange) => previewStore.subscribe(item.name, onStoreChange),
+    [previewStore, item.name]
+  );
+  const isPreviewActive = useSyncExternalStore(
+    subscribePreview,
+    () => previewStore.isActive(item.name),
+    () => false
+  );
+  const animated = isPreviewActive && !reducedMotion;
+
   return (
-    <div className="group/tile relative min-w-0">
+    <div className="group/tile relative min-w-0" data-kubai-tile="">
       <button
         type="button"
         title={`${label} · ${item.categoryZh}`}
@@ -64,16 +163,26 @@ const KubaiTile = memo(function KubaiTile({
         aria-pressed={selected}
         onClick={() => onSelect(item.name)}
         onPointerEnter={(event) => {
-          if (event.pointerType !== 'touch') onPreview(item.name);
+          if (event.pointerType !== 'touch') previewStore.setHover(item.name);
         }}
-        onPointerLeave={() => onPreviewEnd(item.name)}
-        onFocus={() => onFocusPreview(item.name)}
-        onBlur={() => onFocusEnd(item.name)}
-        className={`flex w-full min-w-0 cursor-pointer flex-col items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] px-[var(--ds-space-1)] py-[var(--ds-space-2)] transition-colors duration-[var(--ds-duration-fast)] motion-reduce:transition-none ${FOCUS_RING_CLASS} ${
+        onPointerLeave={() => previewStore.clearHover(item.name)}
+        onFocus={() => previewStore.setFocus(item.name)}
+        onBlur={() => previewStore.clearFocus(item.name)}
+        className={`flex w-full min-w-0 cursor-pointer flex-col items-center gap-[var(--ds-space-1)] rounded-[var(--ds-radius-item)] border border-transparent px-[var(--ds-space-1)] py-[var(--ds-space-2)] transition-colors duration-[var(--ds-duration-fast)] motion-reduce:transition-none ${FOCUS_RING_CLASS} ${
           selected
-            ? 'bg-[var(--ds-text-primary)] text-[var(--ds-text-inverse)]'
+            ? 'text-[var(--ds-text-primary)]'
             : 'text-[var(--ds-text-subtle)] hover:bg-[var(--ds-surface-pill)] hover:text-[var(--ds-text-primary)] focus-visible:bg-[var(--ds-surface-pill)] focus-visible:text-[var(--ds-text-primary)]'
         }`}
+        style={
+          selected
+            ? {
+                backgroundColor: `color-mix(in srgb, ${accent} 14%, var(--ds-surface-card))`,
+                borderColor: accent,
+                color: 'var(--ds-text-primary)',
+                boxShadow: 'var(--ds-shadow-float)',
+              }
+            : undefined
+        }
       >
         <span
           aria-hidden="true"
@@ -83,9 +192,10 @@ const KubaiTile = memo(function KubaiTile({
             name={item.name}
             styleType={styleType}
             size={26}
-            color="currentColor"
+            color={accent}
             trigger="none"
             hover={animated}
+            badgeColor="semantic"
           />
         </span>
         <span
@@ -161,23 +271,25 @@ export default function KubaiBrowser({
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
   const [notice, setNotice] = useState('');
-  const [hoverPreview, setHoverPreview] = useState(null);
-  const [focusPreview, setFocusPreview] = useState(null);
+  const [previewStore] = useState(createPreviewStore);
   const searchInputRef = useRef(null);
+  const listRef = useRef(null);
 
   const safeStyleType = KUBAI_STYLE_TYPES.includes(styleType) ? styleType : 'layered';
 
-  // 风格或筛选条件变化后回到首批，避免切换后一次请求过多模块
+  // 风格或筛选条件变化后回到首批，避免切换后一次请求过多模块，并清掉旧预览
   useEffect(() => {
     setVisibleCount(INITIAL_VISIBLE_COUNT);
-  }, [safeStyleType, query, categoryId, favoritesOnly]);
+    previewStore.clear();
+  }, [safeStyleType, query, categoryId, favoritesOnly, previewStore]);
 
   useEffect(() => {
-    setHoverPreview(null);
-    setFocusPreview(null);
-  }, [safeStyleType]);
+    if (reducedMotion) previewStore.clear();
+  }, [reducedMotion, previewStore]);
 
   const favoriteSet = useMemo(() => new Set(favorites), [favorites]);
+  // 未开启“仅收藏”时不让收藏数组变化触发筛选与观察器重连
+  const favoriteFilter = favoritesOnly ? favorites : null;
 
   const filteredIcons = useMemo(
     () =>
@@ -185,9 +297,9 @@ export default function KubaiBrowser({
         query,
         category: categoryId,
         favoritesOnly,
-        favorites,
+        favorites: favoriteFilter ?? [],
       }),
-    [safeStyleType, query, categoryId, favoritesOnly, favorites]
+    [safeStyleType, query, categoryId, favoritesOnly, favoriteFilter]
   );
 
   const categoryCounts = useMemo(
@@ -195,15 +307,56 @@ export default function KubaiBrowser({
       getKubaiCategoryCounts(safeStyleType, {
         query,
         favoritesOnly,
-        favorites,
+        favorites: favoriteFilter ?? [],
       }),
-    [safeStyleType, query, favoritesOnly, favorites]
+    [safeStyleType, query, favoritesOnly, favoriteFilter]
   );
 
   const visibleIcons = useMemo(
     () => filteredIcons.slice(0, visibleCount),
     [filteredIcons, visibleCount]
   );
+
+  const allLayersPinned = visibleIcons.length <= ALL_LAYERS_LIMIT;
+
+  /**
+   * 列表高度有限（<=240 项）时由根节点直接给全部图标保持图层，不创建观察器；
+   * 更大列表按 1000px 进入、1800px 离开的滞后区间分批提升/回收，节点不卸载、
+   * 图标模块不重复请求，滚动时不会每帧创建销毁图层。
+   */
+  useEffect(() => {
+    const root = listRef.current;
+    const tiles = root ? Array.from(root.querySelectorAll('[data-kubai-tile]')) : [];
+    if (allLayersPinned) {
+      for (const tile of tiles) tile.removeAttribute('data-kubai-layer');
+      return undefined;
+    }
+    if (!root || typeof IntersectionObserver === 'undefined') return undefined;
+    const promoteObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) entry.target.setAttribute('data-kubai-layer', 'near');
+        }
+      },
+      { root, rootMargin: PROMOTE_MARGIN, threshold: 0 }
+    );
+    const demoteObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) entry.target.removeAttribute('data-kubai-layer');
+        }
+      },
+      { root, rootMargin: DEMOTE_MARGIN, threshold: 0 }
+    );
+    for (const tile of tiles) {
+      promoteObserver.observe(tile);
+      demoteObserver.observe(tile);
+    }
+    return () => {
+      promoteObserver.disconnect();
+      demoteObserver.disconnect();
+    };
+  }, [visibleIcons, allLayersPinned, safeStyleType]);
 
   const favoriteCountInStyle = useMemo(
     () =>
@@ -235,30 +388,6 @@ export default function KubaiBrowser({
     [onToggleFavorite]
   );
 
-  const handleHoverPreview = useCallback(
-    (nextName) => {
-      if (reducedMotion) return;
-      setHoverPreview(nextName);
-    },
-    [reducedMotion]
-  );
-
-  const handleHoverEnd = useCallback((itemName) => {
-    setHoverPreview((current) => (current === itemName ? null : current));
-  }, []);
-
-  const handleFocusPreview = useCallback(
-    (nextName) => {
-      if (reducedMotion) return;
-      setFocusPreview(nextName);
-    },
-    [reducedMotion]
-  );
-
-  const handleFocusEnd = useCallback((itemName) => {
-    setFocusPreview((current) => (current === itemName ? null : current));
-  }, []);
-
   const handleStyleChange = (rawStyle) => {
     const nextStyle = String(rawStyle);
     if (!KUBAI_STYLE_TYPES.includes(nextStyle) || nextStyle === safeStyleType) return;
@@ -269,8 +398,7 @@ export default function KubaiBrowser({
     });
     setNotice(result.notice);
     setCategoryOpen(false);
-    setHoverPreview(null);
-    setFocusPreview(null);
+    previewStore.clear();
     onStyleChange?.(result.styleType, result.name);
   };
 
@@ -285,7 +413,12 @@ export default function KubaiBrowser({
   const styleLabel = KUBAI_STYLE_LABELS[safeStyleType] ?? safeStyleType;
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-[var(--ds-space-3)] p-[var(--ds-space-4)] sm:p-[var(--ds-space-5)]">
+    <div
+      data-kubai-browser=""
+      data-kubai-all-layers={allLayersPinned ? '' : undefined}
+      className="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-[var(--ds-space-3)] p-[var(--ds-space-4)] sm:p-[var(--ds-space-5)]"
+    >
+      <style>{KUBAI_BROWSER_LAYER_CSS}</style>
       <div className="flex shrink-0 flex-wrap items-center gap-[var(--ds-space-2)]">
         <Popover open={categoryOpen} onOpenChange={setCategoryOpen}>
           <PopoverTrigger asChild>
@@ -460,7 +593,15 @@ export default function KubaiBrowser({
         </p>
       ) : null}
 
-      <div className="ds-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-[var(--ds-space-1)]">
+      <div
+        ref={listRef}
+        className="ds-sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pr-[var(--ds-space-1)]"
+        style={{
+          transform: 'translateZ(0)',
+          willChange: 'scroll-position',
+          contain: 'paint',
+        }}
+      >
         {filteredIcons.length === 0 ? (
           <div className="flex flex-col items-start gap-[var(--ds-space-2)] py-[var(--ds-space-4)]">
             <p style={{ fontSize: 'var(--ds-font-sm)', color: 'var(--ds-text-subtle)' }}>
@@ -482,17 +623,10 @@ export default function KubaiBrowser({
                   styleType={safeStyleType}
                   selected={item.name === safeName}
                   favorite={favoriteSet.has(toKubaiFavoriteKey(safeStyleType, item.name))}
-                  animated={
-                    !reducedMotion &&
-                    (hoverPreview === item.name ||
-                      (!hoverPreview && focusPreview === item.name))
-                  }
+                  reducedMotion={reducedMotion}
+                  previewStore={previewStore}
                   onSelect={handleSelectName}
                   onToggleFavorite={handleToggleFavorite}
-                  onPreview={handleHoverPreview}
-                  onPreviewEnd={handleHoverEnd}
-                  onFocusPreview={handleFocusPreview}
-                  onFocusEnd={handleFocusEnd}
                 />
               ))}
             </div>
