@@ -44,7 +44,7 @@ export const HOME_RECENT_UPDATES = [
   },
 ];
 
-/** 实验室入口：只保留两个可用工坊，避免空占位卡片。
+/** 实验室入口：只保留可用的三个工坊，避免空占位卡片。
  * @type {HomeNavEntry[]} */
 export const LAB_ENTRIES = [
   {
@@ -58,5 +58,11 @@ export const LAB_ENTRIES = [
     label: '动态图标',
     note: '切换体验图标变形与 Kubai 动态图标。',
     section: 'morphicons',
+  },
+  {
+    id: 'glasswork',
+    label: '液态玻璃',
+    note: '调节 Glasswork 液态玻璃的着色、模糊与边缘折射，复制当前 CSS。',
+    section: 'glasswork',
   },
 ];

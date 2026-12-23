@@ -1,7 +1,7 @@
 /**
  * 实验室（#lab）展示元数据与可收藏资产定义（纯数据，与界面实现解耦）。
  *
- * - 两个实验入口直接复用 `LAB_ENTRIES`，不改变首页或路由结构。
+ * - 三个实验入口直接复用 `LAB_ENTRIES`，不改变首页或路由结构。
  * - 四组渐变直接复用 `PALETTE_FIXTURES` 与 `COLOR_TOKENS.gradient`，保证复制值与真实令牌同源。
  *
  * @typedef {Object} LabExperimentItem
@@ -40,6 +40,10 @@ const EXPERIMENT_META = {
     meta: 'MorphIcon · Kubai',
     actionLabel: '进入工坊',
   },
+  glasswork: {
+    meta: 'Glasswork · Liquid Glass',
+    actionLabel: '进入工坊',
+  },
 };
 
 const PALETTE_GRADIENT_KEY = {
@@ -49,7 +53,7 @@ const PALETTE_GRADIENT_KEY = {
   'apricot-ice': 'apricotIce',
 };
 
-/** 实验室交互实验条目（2 项）
+/** 实验室交互实验条目（3 项）
  * @type {LabExperimentItem[]} */
 export const LAB_EXPERIMENTS = LAB_ENTRIES.map((entry) => {
   const extra = EXPERIMENT_META[entry.id] ?? { meta: 'Interactive', actionLabel: '进入工坊' };
@@ -82,7 +86,7 @@ export const LAB_PALETTES = PALETTE_FIXTURES.map((palette) => {
   };
 });
 
-/** 本期允许在本机收藏的全部 6 个资产 ID（按页面展示顺序排列）
+/** 本期允许在本机收藏的全部 7 个资产 ID（按页面展示顺序排列）
  * @type {string[]} */
 export const LAB_ASSET_IDS = [
   ...LAB_EXPERIMENTS.map((item) => item.id),

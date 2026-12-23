@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Bookmark, Check, Copy, Maximize2, Play, Star } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, Copy, Maximize2, Play, Sparkles, Star } from 'lucide-react';
 import { Shapes as LucideShapes, Sparkles as LucideSparkles } from 'lucide';
 import {
   Button,
@@ -99,6 +99,154 @@ function BackgroundArtworkPreview() {
           <polygon points="336,104 344,112 336,120 328,112" fill="currentColor" fillOpacity="0.22" />
         </g>
       </svg>
+    </div>
+  );
+}
+
+/**
+ * 液态玻璃入口的静态原创预览：只用站内渐变令牌、SVG 光带与半透明卡面示意材质，
+ * 不加载 iframe、WebGL 引擎、上游脚本或任何 Apple 壁纸图片。
+ */
+function GlassworkArtworkPreview() {
+  return (
+    <div
+      aria-hidden="true"
+      className="relative h-[calc(var(--ds-space-12)*4.5)] w-full overflow-hidden border-b sm:h-[calc(var(--ds-space-12)*5)]"
+      style={{
+        borderColor: 'var(--ds-border-default)',
+        backgroundColor: 'var(--ds-surface-soft)',
+      }}
+    >
+      <span
+        className="pointer-events-none absolute inset-0"
+        style={{ backgroundImage: 'var(--ds-gradient-aqua-blush)', opacity: 0.9 }}
+      />
+      <span
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: 'var(--ds-gradient-mist-peach)',
+          opacity: 0.72,
+          maskImage: 'radial-gradient(ellipse 68% 82% at 16% 18%, black 10%, transparent 76%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 68% 82% at 16% 18%, black 10%, transparent 76%)',
+        }}
+      />
+      <span
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: 'var(--ds-gradient-apricot-ice)',
+          opacity: 0.64,
+          maskImage: 'radial-gradient(ellipse 62% 76% at 88% 84%, black 8%, transparent 74%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 62% 76% at 88% 84%, black 8%, transparent 74%)',
+        }}
+      />
+
+      <svg
+        viewBox="0 0 480 240"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full motion-safe:transition-transform motion-safe:duration-[var(--ds-duration-enter)] motion-safe:ease-out motion-safe:group-hover:scale-[1.03]"
+        style={{ color: 'var(--ds-text-primary)' }}
+      >
+        <defs>
+          <linearGradient id="lab-glasswork-rim" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.34" />
+            <stop offset="48%" stopColor="currentColor" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.26" />
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#lab-glasswork-rim)" strokeWidth="1.2">
+          <path d="M40 168 C 128 96, 208 196, 304 118 S 424 84, 452 132" />
+          <path d="M28 198 C 132 132, 228 218, 328 154 S 430 122, 460 162" strokeOpacity="0.55" />
+          <path d="M74 74 C 156 32, 238 96, 332 54 S 416 42, 446 64" strokeOpacity="0.5" />
+        </g>
+        <g fill="currentColor" fillOpacity="0.12">
+          <circle cx="86" cy="58" r="24" />
+          <circle cx="392" cy="178" r="30" fillOpacity="0.09" />
+        </g>
+      </svg>
+
+      <div className="relative z-10 flex h-full w-full flex-col items-center justify-center gap-[var(--ds-space-3)] px-[var(--ds-space-4)]">
+        <div
+          className="flex w-full max-w-[calc(var(--ds-space-12)*5.5)] items-center gap-[var(--ds-space-3)] rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-3)] py-[var(--ds-space-2)]"
+          style={{
+            borderColor: 'var(--ds-border-default)',
+            backgroundColor: 'var(--ds-surface-glass-card)',
+            boxShadow: 'var(--ds-shadow-float)',
+          }}
+        >
+          <span
+            className="grid size-[var(--ds-space-6)] shrink-0 place-items-center rounded-[var(--ds-radius-pill)] border"
+            style={{
+              borderColor: 'var(--ds-border-default)',
+              backgroundColor: 'var(--ds-surface-card)',
+              color: 'var(--ds-text-primary)',
+            }}
+          >
+            <Sparkles className="size-[var(--ds-space-3)]" strokeWidth={1.7} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-[var(--ds-space-1)]">
+            <span
+              className="block h-[var(--ds-space-1)] w-3/5 rounded-[var(--ds-radius-pill)]"
+              style={{ backgroundColor: 'var(--ds-text-primary)', opacity: 0.72 }}
+            />
+            <span
+              className="block h-[var(--ds-space-1)] w-4/5 rounded-[var(--ds-radius-pill)]"
+              style={{ backgroundColor: 'var(--ds-text-muted)', opacity: 0.34 }}
+            />
+          </span>
+          <span
+            className="grid size-[var(--ds-space-6)] shrink-0 place-items-center rounded-[var(--ds-radius-pill)] border"
+            style={{
+              borderColor: 'var(--ds-border-default)',
+              backgroundColor: 'var(--ds-surface-glass-card)',
+              color: 'var(--ds-text-subtle)',
+            }}
+          >
+            <Play className="size-[var(--ds-space-3)]" strokeWidth={1.7} />
+          </span>
+        </div>
+
+        <div className="flex w-full max-w-[calc(var(--ds-space-12)*5.5)] items-center justify-between gap-[var(--ds-space-3)]">
+          <div
+            className="flex min-w-0 flex-1 items-center gap-[var(--ds-space-2)] rounded-[var(--ds-radius-inner)] border px-[var(--ds-space-3)] py-[var(--ds-space-2)]"
+            style={{
+              borderColor: 'var(--ds-border-default)',
+              backgroundColor: 'var(--ds-surface-glass-card)',
+              boxShadow: 'var(--ds-shadow-float)',
+            }}
+          >
+            <span
+              className="block size-[var(--ds-space-3)] shrink-0 rounded-[var(--ds-radius-pill)] border"
+              style={{
+                borderColor: 'var(--ds-border-default)',
+                backgroundImage: 'var(--ds-gradient-mint-sky)',
+              }}
+            />
+            <span className="min-w-0 flex-1">
+              <span
+                className="block h-[var(--ds-space-1)] w-full rounded-[var(--ds-radius-pill)]"
+                style={{ backgroundColor: 'var(--ds-text-muted)', opacity: 0.28 }}
+              />
+              <span
+                className="mt-[var(--ds-space-1)] block h-[var(--ds-space-1)] w-2/3 rounded-[var(--ds-radius-pill)]"
+                style={{ backgroundColor: 'var(--ds-text-muted)', opacity: 0.2 }}
+              />
+            </span>
+          </div>
+          <span
+            className="shrink-0 rounded-[var(--ds-radius-pill)] border px-[var(--ds-space-2)] py-[var(--ds-space-1)]"
+            style={{
+              borderColor: 'var(--ds-border-default)',
+              backgroundColor: 'var(--ds-surface-glass-card)',
+              color: 'var(--ds-text-subtle)',
+              fontFamily: 'var(--ds-font-mono)',
+              fontSize: 'var(--ds-font-ring)',
+              letterSpacing: '0.08em',
+            }}
+          >
+            GLASS
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -795,16 +943,24 @@ export default function LabSection({ onNavigate }) {
             交互实验
           </h2>
 
-          <div className="grid grid-cols-1 gap-[var(--ds-space-5)] lg:grid-cols-5">
-            {visibleExperiments.map((entry) => {
+          <div
+            className={`grid gap-[var(--ds-space-5)] ${
+              visibleExperiments.length === 1
+                ? 'grid-cols-1'
+                : visibleExperiments.length === 2
+                  ? 'grid-cols-1 md:grid-cols-2'
+                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
+            {visibleExperiments.map((entry, index) => {
               const isCollected = collectedSet.has(entry.id);
               const isBackground = entry.id === 'backgrounds';
+              const isGlasswork = entry.id === 'glasswork';
+              const isMorphIcon = entry.id === 'morphicons';
               const spanClass =
-                visibleExperiments.length === 1
-                  ? 'lg:col-span-5'
-                  : isBackground
-                    ? 'lg:col-span-3'
-                    : 'lg:col-span-2';
+                visibleExperiments.length === 3 && index === 2
+                  ? 'md:col-span-2 lg:col-span-1'
+                  : '';
 
               return (
                 <article
@@ -818,14 +974,16 @@ export default function LabSection({ onNavigate }) {
                   <a
                     href={`#${entry.section}`}
                     onClick={createDocLinkHandler(onNavigate, entry.section)}
-                    onMouseEnter={!isBackground ? () => setMorphHovered(true) : undefined}
-                    onMouseLeave={!isBackground ? () => setMorphHovered(false) : undefined}
-                    onFocus={!isBackground ? () => setMorphHovered(true) : undefined}
-                    onBlur={!isBackground ? () => setMorphHovered(false) : undefined}
+                    onMouseEnter={isMorphIcon ? () => setMorphHovered(true) : undefined}
+                    onMouseLeave={isMorphIcon ? () => setMorphHovered(false) : undefined}
+                    onFocus={isMorphIcon ? () => setMorphHovered(true) : undefined}
+                    onBlur={isMorphIcon ? () => setMorphHovered(false) : undefined}
                     className={`group flex flex-1 flex-col rounded-t-[var(--ds-radius-card)] ${FOCUS_RING_CLASS}`}
                   >
                     {isBackground ? (
                       <BackgroundArtworkPreview />
+                    ) : isGlasswork ? (
+                      <GlassworkArtworkPreview />
                     ) : (
                       <MorphIconArtworkPreview morphed={morphHovered} />
                     )}

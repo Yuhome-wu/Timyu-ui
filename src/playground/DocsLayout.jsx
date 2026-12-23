@@ -29,7 +29,7 @@ const NAV_GROUPS = ['基础规范', '组件资产', '专项工坊'];
 const COMPONENT_GROUP = '组件资产';
 
 /** 实验室子页：与实验室入口共用高亮，并提供「返回实验室」入口；站点分区判定只认这一份列表。 */
-const LAB_CHILD_IDS = ['backgrounds', 'morphicons'];
+const LAB_CHILD_IDS = ['backgrounds', 'morphicons', 'glasswork'];
 
 /** 顶栏一级导航：全部是原生 hash 链接，修饰点击 / 中键新标签页交给浏览器。 */
 const PRIMARY_NAV = [

@@ -1,0 +1,228 @@
+/* Glasswork 液态玻璃工坊外壳样式：仅消费 --ds-* 语义令牌，兼容浅色/深色、窄屏与页内全屏。 */
+
+.glasswork-studio {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--ds-space-6);
+}
+
+.glasswork-studio-card {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.glasswork-toolbar-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--ds-space-1);
+}
+
+.glasswork-label-full {
+  display: inline-grid;
+  text-align: left;
+}
+
+.glasswork-label-short {
+  display: none;
+  text-align: left;
+}
+
+.glasswork-label-spacer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.glasswork-label-text {
+  grid-area: 1 / 1;
+}
+
+/* 窄屏优先保障单行工具栏与可用预览高度（含内置底部参数抽屉展开空间）。 */
+.glasswork-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: clamp(calc(var(--ds-space-12) * 10), 70dvh, calc(var(--ds-space-12) * 15));
+  min-height: calc(var(--ds-space-12) * 9);
+  background-color: var(--ds-surface-soft);
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .glasswork-stage {
+    height: clamp(calc(var(--ds-space-12) * 12), 74vh, calc(var(--ds-space-12) * 18));
+  }
+}
+
+@media (max-width: 639px) {
+  .glasswork-studio-card > div:first-child {
+    flex-wrap: nowrap;
+    gap: var(--ds-space-2);
+    padding-inline: var(--ds-space-3);
+    padding-block: var(--ds-space-2);
+  }
+
+  .glasswork-studio-card > div:first-child > div:first-child {
+    overflow: hidden;
+  }
+
+  .glasswork-studio-card > div:first-child > div:first-child > p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .glasswork-studio-card > div:first-child > div:last-child {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+
+  .glasswork-toolbar-actions .glasswork-toolbar-btn {
+    padding-inline: var(--ds-space-2);
+  }
+
+  .glasswork-label-full {
+    display: none;
+  }
+
+  .glasswork-label-short {
+    display: inline-grid;
+  }
+}
+
+@media (max-width: 369px) {
+  /* 极窄屏（如 320px）退化为仅图标按钮，保留 aria-label 与 title，始终维持单行。 */
+  .glasswork-toolbar-actions .glasswork-toolbar-btn {
+    width: var(--ds-space-8);
+    min-width: var(--ds-space-8);
+    justify-content: center;
+    padding-inline: 0;
+    gap: 0;
+  }
+
+  .glasswork-label-short {
+    display: none;
+  }
+}
+
+.glasswork-iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background-color: var(--ds-surface-soft);
+}
+
+.glasswork-stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ds-z-base);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-6);
+  text-align: center;
+  background-color: var(--ds-surface-soft);
+  color: var(--ds-text-muted);
+}
+
+.glasswork-error-title {
+  max-width: calc(var(--ds-space-12) * 9);
+  font-size: var(--ds-font-body);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--ds-text-primary);
+}
+
+.glasswork-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-2);
+}
+
+.glasswork-manual-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  border-bottom: 1px solid var(--ds-border-default);
+  background-color: var(--ds-surface-soft);
+}
+
+.glasswork-manual-copy-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  font-size: var(--ds-font-xs);
+  color: var(--ds-text-muted);
+}
+
+.glasswork-manual-copy-code {
+  display: block;
+  width: 100%;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border: 1px solid var(--ds-border-default);
+  border-radius: var(--ds-radius-control);
+  background-color: var(--ds-surface-card);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-font-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.glasswork-manual-copy-code:focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 2px;
+}
+
+.glasswork-manual-dismiss {
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  border-radius: var(--ds-radius-item);
+  background-color: transparent;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-font-xs);
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) ease, color var(--ds-duration-fast) ease;
+}
+
+.glasswork-manual-dismiss:hover {
+  background-color: var(--ds-surface-hover);
+  color: var(--ds-text-primary);
+}
+
+.glasswork-manual-dismiss:focus-visible {
+  outline: 2px solid var(--ds-border-focus);
+  outline-offset: 2px;
+}
+
+/* 页内全屏：同一套 DOM 铺满视口，工具栏常驻顶部，iframe 占满剩余空间，保留实时预览状态。 */
+[data-studio-fullscreen] .glasswork-studio-card {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+[data-studio-fullscreen] .glasswork-stage {
+  flex: 1 1 0%;
+  height: auto;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glasswork-manual-dismiss {
+    transition: none;
+  }
+}

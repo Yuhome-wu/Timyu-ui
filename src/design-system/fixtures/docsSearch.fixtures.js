@@ -278,7 +278,7 @@ export function filterComponentCatalogItems(items = COMPONENT_CATALOG_ITEMS, que
 /**
  * 站点入口与实验室直达项：不挂示例卡 `data-doc-id`，点击进入板块顶部。
  * 只参与命令检索与路由，不进 DOC_SECTIONS 的侧栏目录。
- * 背景与图标工坊不在这里重复建条目：它们属于文档板块，别名写在 DOC_SECTIONS.keywords 里。
+ * 背景、图标与液态玻璃工坊不在这里重复建条目：它们属于文档板块，别名写在 DOC_SECTIONS.keywords 里。
  *
  * @typedef {Object} DocSearchSiteTarget
  * @property {string} id 条目唯一 id
@@ -338,6 +338,10 @@ export const DOC_SEARCH_SECTION_TRAITS = {
   morphicons: {
     category: '工坊与案例',
     aliases: ['Kubai', 'Kubai Icons', 'kubai-icons', '图标工坊', '分层图标', '双色图标', '线性图标'],
+  },
+  glasswork: {
+    category: '工坊与案例',
+    aliases: ['Glasswork', 'Liquid Glass', '液态玻璃', '液态玻璃工坊', '玻璃', '折射'],
   },
   templates: { category: '站点' },
 };

@@ -23,6 +23,7 @@ import ChartsSection from './sections/ChartsSection.jsx';
 import MotionSection from './sections/MotionSection.jsx';
 import BackgroundStudioSection from './sections/BackgroundStudioSection.jsx';
 import IconStudioSection from './sections/IconStudioSection.jsx';
+import GlassworkStudioSection from './sections/GlassworkStudioSection.jsx';
 import TemplatesSection from './sections/TemplatesSection.jsx';
 
 export default function UiPlayground() {
@@ -174,6 +175,8 @@ export default function UiPlayground() {
         return <BackgroundStudioSection />;
       case 'morphicons':
         return <IconStudioSection target={target} />;
+      case 'glasswork':
+        return <GlassworkStudioSection />;
       case 'templates':
         return <TemplatesSection target={target} onNavigate={navigateToSection} />;
       default:

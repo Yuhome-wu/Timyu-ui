@@ -3,6 +3,7 @@ import {
   BookOpen,
   Boxes,
   Compass,
+  GlassWater,
   Grid2x2,
   Layers,
   LayoutGrid,
@@ -41,10 +42,11 @@ export const DOC_SECTIONS = [
   { id: 'backgrounds', group: '专项工坊', index: '10', label: 'Background Studio', icon: Wand2, keywords: ['动态背景', '背景', '画布'] },
   { id: 'morphicons', group: '专项工坊', index: '11', label: 'MorphIcon Studio', icon: Shapes, keywords: ['动态图标', '图标变形', '图标动画'] },
   { id: 'templates', group: '站点', index: '12', label: '作品', icon: BookOpen, keywords: ['参考案例', '案例'] },
+  { id: 'glasswork', group: '专项工坊', index: '13', label: '液态玻璃', icon: GlassWater, keywords: ['Glasswork', 'Liquid Glass', '玻璃', '折射', '液态玻璃工坊'] },
 ];
 
 /**
- * 组件总览：独立站内路由（`#components`），不占 12 个原有板块的序号与顺序。
+ * 组件总览：独立站内路由（`#components`），不占原有文档板块的序号与顺序。
  * 侧栏「组件资产」分组的首项由 DocsLayout 注入，其余板块元数据保持原样。
  *
  * @typedef {Object} DocExtraRoute
@@ -68,7 +70,7 @@ export function getSectionTitle(id) {
 }
 
 /**
- * 站点级入口：不属于 12 个文档板块，也不进侧栏目录，但同属 Hash 路由。
+ * 站点级入口：不属于文档板块，也不进侧栏目录，但同属 Hash 路由。
  * @typedef {Object} SiteRoute
  * @property {string} id Hash 路由标识
  * @property {string} label 顶栏与页面文案
@@ -91,7 +93,7 @@ const KNOWN_ROUTE_IDS = new Set([
 
 /**
  * @param {string} id Hash 路由标识
- * @returns {boolean} 是否为可路由入口（2 个站点入口 + 12 个文档板块 + 组件总览）
+ * @returns {boolean} 是否为可路由入口（2 个站点入口 + 13 个文档板块 + 组件总览）
  */
 export function isKnownRoute(id) {
   return KNOWN_ROUTE_IDS.has(id);

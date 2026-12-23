@@ -45,9 +45,9 @@ test('根路径、空 Hash 与未知板块都回落到首页', () => {
   assert.deepEqual(readRouteFromHash('#home'), { section: 'home', target: '' });
 });
 
-test('首页与实验室是站点入口，不挤进 DOC_SECTIONS 的 12 项', () => {
+test('首页与实验室是站点入口，不挤进 DOC_SECTIONS 的 13 项', () => {
   assert.deepEqual(SITE_IDS, ['home', 'lab']);
-  assert.equal(DOC_SECTIONS.length, 12);
+  assert.equal(DOC_SECTIONS.length, 13);
   for (const id of SITE_IDS) {
     assert.ok(!DOC_SECTIONS.some((section) => section.id === id), id);
     assert.ok(isKnownRoute(id), id);
@@ -55,13 +55,14 @@ test('首页与实验室是站点入口，不挤进 DOC_SECTIONS 的 12 项', ()
   assert.equal(isKnownRoute('nope'), false);
 });
 
-test('原有 12 个板块、实验室两个工坊与子目标全部仍可路由', () => {
+test('原有 12 个板块、实验室三个工坊与子目标全部仍可路由', () => {
   for (const { id } of DOC_SECTIONS) {
     assert.deepEqual(readRouteFromHash(`#${id}`), { section: id, target: '' }, id);
   }
   assert.deepEqual(readRouteFromHash('#lab'), { section: 'lab', target: '' });
   assert.deepEqual(readRouteFromHash('#backgrounds'), { section: 'backgrounds', target: '' });
   assert.deepEqual(readRouteFromHash('#morphicons'), { section: 'morphicons', target: '' });
+  assert.deepEqual(readRouteFromHash('#glasswork'), { section: 'glasswork', target: '' });
   assert.deepEqual(readRouteFromHash('#templates'), { section: 'templates', target: '' });
   // 子目标原样保留，由集成方负责定位与聚焦
   assert.deepEqual(readRouteFromHash('#patterns/SearchableSelect'), {
@@ -71,10 +72,30 @@ test('原有 12 个板块、实验室两个工坊与子目标全部仍可路由'
   assert.deepEqual(readRouteFromHash('#motion/MagicCard'), { section: 'motion', target: 'MagicCard' });
 });
 
+test('液态玻璃工坊追加为第 13 项，与旧工坊平级且只有一个入口', () => {
+  assert.equal(isKnownRoute('glasswork'), true);
+  assert.equal(isKnownHash('#glasswork'), true);
+  assert.equal(getRouteLabel('glasswork'), '液态玻璃');
+  assert.equal(getSectionTitle('glasswork'), '13. 液态玻璃');
+  const section = DOC_SECTIONS.find((entry) => entry.id === 'glasswork');
+  assert.ok(section, '缺少 glasswork 板块元数据');
+  assert.equal(section.group, '专项工坊');
+  assert.equal(section.index, '13');
+  assert.equal(section.label, '液态玻璃');
+  assert.ok(section.keywords.includes('Glasswork'));
+  assert.ok(section.keywords.includes('折射'));
+  assert.equal(
+    DOC_SEARCH_SITE_TARGETS.some((entry) => entry.section === 'glasswork'),
+    false,
+    '液态玻璃不应在站点入口里重复建条目'
+  );
+});
+
 test('isKnownHash 只对显式有效 Hash 返回 true', () => {
   assert.equal(isKnownHash('#home'), true);
   assert.equal(isKnownHash('#lab'), true);
   assert.equal(isKnownHash('#colors'), true);
+  assert.equal(isKnownHash('#glasswork'), true);
   assert.equal(isKnownHash(''), false);
   assert.equal(isKnownHash('#'), false);
   assert.equal(isKnownHash('#nope'), false);
@@ -84,7 +105,9 @@ test('路由标签与板块标题保持同源', () => {
   assert.equal(getRouteLabel('home'), '首页');
   assert.equal(getRouteLabel('lab'), '实验室');
   assert.equal(getRouteLabel('principles'), '设计概览');
+  assert.equal(getRouteLabel('glasswork'), '液态玻璃');
   assert.equal(getSectionTitle('principles'), '01. 设计概览');
+  assert.equal(getSectionTitle('templates'), '12. 作品');
   assert.equal(getRouteLabel('nope'), '');
 });
 
@@ -93,8 +116,8 @@ test('过滤后的站点入口只有首页、实验室与组件总览，工坊�
     DOC_SEARCH_SITE_TARGETS.map((entry) => entry.section),
     ['home', 'lab', 'components']
   );
-  // 背景与图标工坊各只有一条入口（板块条目本身）
-  for (const section of ['backgrounds', 'morphicons']) {
+  // 背景、图标与液态玻璃工坊各只有一条入口（板块条目本身）
+  for (const section of ['backgrounds', 'morphicons', 'glasswork']) {
     const hits = ITEMS.filter((item) => item.section === section);
     assert.equal(hits.length, 1, `${section} 出现 ${hits.length} 条重复入口`);
     assert.equal(hits[0].id, `section-${section}`);
@@ -116,12 +139,16 @@ test('作品首条是作品页顶部，案例只作为二级结果', () => {
   }
 });
 
-test('实验室两个工坊词首条回到原板块', () => {
+test('实验室三个工坊词首条回到原板块', () => {
   assert.equal(topIds('动态背景')[0], 'section-backgrounds');
   assert.equal(topIds('动态图标')[0], 'section-morphicons');
   // 与首页「最近更新」用的是同一个目标，不再多第二条入口
   assert.deepEqual(topIds('动态背景'), ['section-backgrounds']);
   assert.deepEqual(topIds('动态图标'), ['section-morphicons']);
+  for (const query of ['Glasswork', '液态玻璃', '折射']) {
+    assert.equal(topIds(query)[0], 'section-glasswork', query);
+    assert.deepEqual(topIds(query), ['section-glasswork'], query);
+  }
 });
 
 test('新增入口不改变原有内容的首位命中', () => {
@@ -140,8 +167,8 @@ test('空输入的精选 6 行不被站点入口占据', () => {
   }
 });
 
-test('组件总览是独立路由：不改变 DOC_SECTIONS 的 12 项与顺序', () => {
-  assert.equal(DOC_SECTIONS.length, 12);
+test('组件总览是独立路由：原 12 项顺序不变，glasswork 追加为第 13 项', () => {
+  assert.equal(DOC_SECTIONS.length, 13);
   assert.deepEqual(
     DOC_SECTIONS.map((section) => section.id),
     [
@@ -157,8 +184,11 @@ test('组件总览是独立路由：不改变 DOC_SECTIONS 的 12 项与顺序',
       'backgrounds',
       'morphicons',
       'templates',
+      'glasswork',
     ]
   );
+  assert.equal(DOC_SECTIONS.find((section) => section.id === 'templates').index, '12');
+  assert.equal(DOC_SECTIONS.find((section) => section.id === 'glasswork').index, '13');
   assert.deepEqual(readRouteFromHash('#components'), { section: 'components', target: '' });
   assert.equal(isKnownRoute('components'), true);
   assert.equal(isKnownHash('#components'), true);

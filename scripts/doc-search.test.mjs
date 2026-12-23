@@ -92,6 +92,25 @@ test('中文板块名正常命中', () => {
   assert.equal(topId('图表规范'), 'section-charts');
 });
 
+test('Glasswork、液态玻璃与折射只命中液态玻璃工坊', () => {
+  for (const query of ['Glasswork', 'glasswork', '液态玻璃', '折射']) {
+    assert.equal(topId(query), 'section-glasswork', query);
+    assert.deepEqual(
+      search(query).map((entry) => entry.item.id),
+      ['section-glasswork'],
+      query
+    );
+  }
+  const item = ITEMS.find((entry) => entry.id === 'section-glasswork');
+  assert.ok(item, '缺少液态玻璃工坊搜索条目');
+  assert.equal(item.section, 'glasswork');
+  assert.equal(item.target, '');
+  assert.equal(item.category, '工坊与案例');
+  assert.ok(item.keywords.includes('id:glasswork'));
+  assert.ok(item.keywords.includes('zh:液态玻璃'));
+  assert.ok(item.keywords.includes('alias:折射'));
+});
+
 test('案例 tags 只作低优先级，不抢占真实组件名', () => {
   assert.equal(topId('MagicCard'), 'motion/MagicCard');
   assert.equal(topId('SearchableSelect'), 'patterns/SearchableSelect');
